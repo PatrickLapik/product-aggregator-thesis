@@ -1,0 +1,47 @@
+services:
+  # frontend:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/frontend.dockerfile
+  #   container_name: agregator-frontend
+  #   working_dir: "/frontend"
+  #   env_file:
+  #     - ./frontend/.env
+  #   ports:
+  #     - "${FRONTEND_PORT:-3000}:${FRONTEND_PORT:-3000}"
+  #   restart: unless-stopped
+  #   command: npm run dev
+  #   volumes:
+  #     - ./frontend:/frontend
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.dockerfile
+    container_name: agregator-backend
+    working_dir: "/backend"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-agregator};Username=${POSTGRES_USER:-admin};Password=${POSTGRES_PASSWORD:-password}
+    ports:
+      - "${BACKEND_PORT:-5000}:${BACKEND_PORT:-5000}"
+    restart: unless-stopped
+    command: dotnet watch run --no-launch-profile
+    volumes:
+      - ./backend:/backend
+
+  db:
+    image: postgres:18.1
+    container_name: agregator-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-agregator}
+    ports:
+      - "${POSTGRES_PORT:-5432}:${POSTGRES_PORT:-5432}"
+    volumes:
+      - db-data:/var/lib/pgsql/data
+
+volumes:
+  db-data:
