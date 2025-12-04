@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProductAggregator.Infrastructure.Data.Models;
 
-public class Vendor : BaseModel
+public class VendorEF : BaseModel
 {
     public Guid Id { get; set; } 
 

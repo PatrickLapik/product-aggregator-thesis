@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace ProductAggregator.Infrastructure.Data.Models;
 
 [Table("ScrapeLog")]
-public class ScrapeLog : BaseModel
+public class ScrapeLogEF : BaseModel
 {
     public Guid Id { get; set; }
 
