@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ProductAggregator.Data\ProductAggregator.Data.csproj" />
+    <ProjectReference Include="..\ProductAggregator.Infrastructure\ProductAggregator.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

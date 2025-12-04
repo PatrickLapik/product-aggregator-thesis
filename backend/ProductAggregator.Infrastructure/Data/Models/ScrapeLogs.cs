@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ProductAggregator.Data.Models;
+namespace ProductAggregator.Infrastructure.Data.Models;
 
 [Table("ScrapeLog")]
 public class ScrapeLog : BaseModel

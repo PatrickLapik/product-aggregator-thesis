@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ProductAggregator.Data.Models;
+namespace ProductAggregator.Infrastructure.Data.Models;
 
 public class Vendor : BaseModel
 {

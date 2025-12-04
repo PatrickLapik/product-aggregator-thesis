@@ -4,7 +4,7 @@ VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Data", "ProductAggregator.Data\ProductAggregator.Data.csproj", "{126E8D68-ECBB-0898-C33F-74B0681E440A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Infrastructure", "ProductAggregator.Infrastructure\ProductAggregator.Infrastructure.csproj", "{126E8D68-ECBB-0898-C33F-74B0681E440A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Api", "ProductAggregator.Api\ProductAggregator.Api.csproj", "{6D3BE1C7-0D16-47A9-982B-6D103B02B4EF}"
 EndProject

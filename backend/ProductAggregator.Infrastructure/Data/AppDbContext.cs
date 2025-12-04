@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using ProductAggregator.Data.Models;
+using ProductAggregator.Infrastructure.Data.Models;
 
-namespace ProductAggregator.Data;
+namespace ProductAggregator.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

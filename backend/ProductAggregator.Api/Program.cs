@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ProductAggregator.Data;
+using ProductAggregator.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 

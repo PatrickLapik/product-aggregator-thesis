@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ProductAggregator.Data.Migrations
+namespace ProductAggregator.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AddVendorsAndScrapeLogs : Migration

@@ -1,4 +1,4 @@
-namespace ProductAggregator.Data.Models;
+namespace ProductAggregator.Infrastructure.Data.Models;
 
 public class BaseModel
 {
