@@ -7,7 +7,7 @@ namespace ProductAggregator.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public DbSet<ScrapeLogEF> ScrapeLogs { get; set; }
+    public DbSet<VendorEF> Vendors { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,12 +21,4 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             }
         }
     }
-
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
-    {
-        base.ConfigureConventions(configurationBuilder);
-        
-        configurationBuilder.RegisterAllInVogenEfCoreConverters();
-    }
-
 }

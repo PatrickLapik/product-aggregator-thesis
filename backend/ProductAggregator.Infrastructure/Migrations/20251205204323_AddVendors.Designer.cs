@@ -12,8 +12,8 @@ using ProductAggregator.Infrastructure;
 namespace ProductAggregator.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251203225432_AddVendorsAndScrapeLogs")]
-    partial class AddVendorsAndScrapeLogs
+    [Migration("20251205204323_AddVendors")]
+    partial class AddVendors
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ namespace ProductAggregator.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Models.ScrapeLog", b =>
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Models.VendorEF", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -36,19 +36,17 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("NOW()");
 
-                    b.Property<string>("RequestBody")
-                        .HasColumnType("text");
-
-                    b.Property<string>("RequestUrl")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ResponseBody")
+                    b.Property<string>("WebsiteUrl")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ScrapeLog");
+                    b.ToTable("Vendor");
                 });
 #pragma warning restore 612, 618
         }

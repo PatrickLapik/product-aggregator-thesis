@@ -6,24 +6,23 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ProductAggregator.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddVendorsAndScrapeLogs : Migration
+    public partial class AddVendors : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ScrapeLog",
+                name: "Vendor",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    RequestUrl = table.Column<string>(type: "text", nullable: false),
-                    RequestBody = table.Column<string>(type: "text", nullable: true),
-                    ResponseBody = table.Column<string>(type: "text", nullable: true),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    WebsiteUrl = table.Column<string>(type: "text", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ScrapeLog", x => x.Id);
+                    table.PrimaryKey("PK_Vendor", x => x.Id);
                 });
         }
 
@@ -31,7 +30,7 @@ namespace ProductAggregator.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ScrapeLog");
+                name: "Vendor");
         }
     }
 }
