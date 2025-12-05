@@ -31,8 +31,14 @@ services:
       - ./backend:/backend
       - /backend/ProductAggregator.Api/bin
       - /backend/ProductAggregator.Api/obj
+      - /backend/ProductAggregator.Application/bin
+      - /backend/ProductAggregator.Application/obj
       - /backend/ProductAggregator.Infrastructure/bin
       - /backend/ProductAggregator.Infrastructure/obj
+      - /backend/ProductAggregator.Domain/bin
+      - /backend/ProductAggregator.Domain/obj
+      - /backend/ProductAggregator.Test/bin
+      - /backend/ProductAggregator.Test/obj
 
   db:
     image: postgres:18.1
