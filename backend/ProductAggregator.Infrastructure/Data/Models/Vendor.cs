@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ProductAggregator.Infrastructure.Data.Models;
 
+[Table("Vendor")]
 public class VendorEF : BaseModel
 {
     public Guid Id { get; set; } 

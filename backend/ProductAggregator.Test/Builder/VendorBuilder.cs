@@ -1,6 +1,5 @@
-using System.Reflection.Metadata.Ecma335;
-using Microsoft.VisualBasic;
 using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Test.Builder;
 
@@ -8,6 +7,7 @@ public class VendorBuilder
 {
     VendorId Id = VendorId.From(Guid.NewGuid());
     VendorName Name = VendorName.From("Rimi");
+    Url WebsiteUrl = Url.From("https://rimi.ee");
     
     public VendorBuilder WithId(Guid id)
     {
@@ -21,8 +21,14 @@ public class VendorBuilder
         return this;
     }
     
+    public VendorBuilder WithWebsiteUrl(string url)
+    {
+        WebsiteUrl = Url.From(url);
+        return this;
+    }
+    
     public Vendor Build()
     {
-        return new Vendor(Id, Name);
+        return new Vendor(Id, Name, WebsiteUrl);
     }
 }
