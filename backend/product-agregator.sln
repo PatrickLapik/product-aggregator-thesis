@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Api", "Pr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Domain", "ProductAggregator.Domain\ProductAggregator.Domain.csproj", "{B256471D-6298-4FF1-B994-936CA3E457F4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAggregator.Test", "ProductAggregator.Test\ProductAggregator.Test.csproj", "{D6D83057-5091-4155-92B5-DB1E2F0E902D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,6 +30,10 @@ Global
 		{B256471D-6298-4FF1-B994-936CA3E457F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B256471D-6298-4FF1-B994-936CA3E457F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B256471D-6298-4FF1-B994-936CA3E457F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D6D83057-5091-4155-92B5-DB1E2F0E902D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D6D83057-5091-4155-92B5-DB1E2F0E902D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D6D83057-5091-4155-92B5-DB1E2F0E902D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D6D83057-5091-4155-92B5-DB1E2F0E902D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

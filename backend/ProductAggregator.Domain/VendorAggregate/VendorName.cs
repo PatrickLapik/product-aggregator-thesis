@@ -2,7 +2,7 @@ using Vogen;
 
 namespace ProductAggregator.Domain.VendorAggregate;
 
-[ValueObject<string>(conversions: Conversions.EfCoreValueConverter)]
+[ValueObject<string>]
 public readonly partial struct VendorName
 {
     private static Validation Validate(string name)
