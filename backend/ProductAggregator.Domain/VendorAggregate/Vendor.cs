@@ -5,6 +5,13 @@ namespace ProductAggregator.Domain.VendorAggregate;
 public class Vendor : IAggregateRoot
 {
     private Vendor() {}
-    public VendorId Id { get; init; }
-    public VendorName Name { get; init; }
+    
+    public Vendor(VendorId id, VendorName name)
+    {
+        Id = id;
+        Name = name;
+    }
+    public VendorId Id { get; private set; }
+    public VendorName Name { get; private set; }
+    
 } 

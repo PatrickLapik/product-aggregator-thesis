@@ -22,4 +22,14 @@ public class VendorNameShould
         
         Assert.Throws<ValueObjectValidationException>(() => VendorName.From(name));
     }
+    
+    [Fact]
+    public void BeTrimmed()
+    {
+        var name = " Selver   ";
+        
+        var vendorName = VendorName.From(name);
+        
+        Assert.Equal("Selver", vendorName.Value);
+    }
 }
