@@ -21,6 +21,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\ProductAggregator.Domain\ProductAggregator.Domain.csproj" />
+    <ProjectReference Include="..\ProductAggregator.Application\ProductAggregator.Application.csproj" />
   </ItemGroup>
 
 </Project>

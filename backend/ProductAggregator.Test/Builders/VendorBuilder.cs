@@ -1,7 +1,7 @@
 using ProductAggregator.Domain.VendorAggregate;
 using ProductAggregator.Domain.Common;
 
-namespace ProductAggregator.Test.Builder;
+namespace ProductAggregator.Test.Builders;
 
 public class VendorBuilder
 {

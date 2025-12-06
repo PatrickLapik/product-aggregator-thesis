@@ -1,0 +1,29 @@
+using ProductAggregator.Application.Vendors.Commands;
+
+namespace ProductAggregator.Test.Builders;
+
+public class VendorCommandBuilder
+{
+    string Name = "Rimi"; 
+    string WebsiteUrl = "https://rimi.ee";
+    
+    public VendorCommandBuilder WithName(string name)
+    {
+        Name = name;
+        return this;
+    }
+    
+    public VendorCommandBuilder WithWebsiteUrl(string url)
+    {
+        WebsiteUrl = url;
+        return this;
+    }
+    
+    public CreateVendorCommand Build()
+    {
+        return new CreateVendorCommand(
+            Name,
+            WebsiteUrl
+        );
+    }
+}

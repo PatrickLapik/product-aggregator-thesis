@@ -17,6 +17,7 @@ public partial class VendorMapper
     private static VendorName MapVendorName(string name) => VendorName.From(name);
 
     private static Url MapWebsiteUrl(string websiteUrl) => Url.From(websiteUrl);
+
     
     [MapperIgnoreTarget(nameof(VendorEF.CreatedAt))]
     public partial VendorEF ToEF(Vendor aggregate);
