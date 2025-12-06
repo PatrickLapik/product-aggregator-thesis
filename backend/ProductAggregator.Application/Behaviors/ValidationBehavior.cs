@@ -19,7 +19,7 @@ public class ValidationBehavior<TRequest, TResponse>
             var validationResults = await Task.WhenAll(
                 validators.Select(v =>
                     v.ValidateAsync(context, cancellationToken)
-                )).ConfigureAwait(false);
+                ));
             
             var failures = validationResults
                 .Where(r => r.Errors.Count > 0)
@@ -30,6 +30,6 @@ public class ValidationBehavior<TRequest, TResponse>
                 throw new ValidationException(failures);
         }
         
-        return await next(cancellationToken).ConfigureAwait(false);
+        return await next(cancellationToken);
     }
 }
