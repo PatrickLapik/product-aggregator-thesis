@@ -1,7 +1,7 @@
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 using Vogen;
 
-namespace ProductAggregator.Test.Domain.VendorAggregate;
+namespace ProductAggregator.Test.Domain.Entities.VendorAggregate;
 
 public class VendorNameShould
 {

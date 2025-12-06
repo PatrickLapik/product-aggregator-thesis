@@ -1,6 +1,6 @@
 using ProductAggregator.Domain.Common;
 
-namespace ProductAggregator.Domain.VendorAggregate;
+namespace ProductAggregator.Domain.Entities.VendorAggregate;
 
 public class Vendor : IAggregateRoot
 {

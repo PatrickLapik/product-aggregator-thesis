@@ -1,7 +1,7 @@
 using Moq;
-using ProductAggregator.Application.Vendors.Commands;
+using ProductAggregator.Application.Vendors.Commands.Create;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Test.Builders;
 using Vogen;
 

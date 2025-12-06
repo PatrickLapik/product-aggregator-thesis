@@ -1,6 +1,6 @@
 using System;
 using ProductAggregator.Domain.Common;
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Infrastructure.Data.Models;
 using Riok.Mapperly.Abstractions;
 

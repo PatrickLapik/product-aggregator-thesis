@@ -1,7 +1,7 @@
 using ProductAggregator.Domain.Common;
 using Vogen;
 
-namespace ProductAggregator.Test.Domain.VendorAggregate;
+namespace ProductAggregator.Test.Domain.Entities.VendorAggregate;
 
 public class WebsiteUrlShould
 {

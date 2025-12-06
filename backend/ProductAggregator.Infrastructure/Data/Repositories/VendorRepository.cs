@@ -1,6 +1,6 @@
 using ProductAggregator.Application.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 

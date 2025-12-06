@@ -1,4 +1,4 @@
-using ProductAggregator.Application.Vendors.Commands;
+using ProductAggregator.Application.Vendors.Commands.Create;
 
 namespace ProductAggregator.Test.Builders;
 

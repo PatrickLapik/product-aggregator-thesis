@@ -1,9 +1,9 @@
 using MediatR;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Common;
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
-namespace ProductAggregator.Application.Vendors.Commands;
+namespace ProductAggregator.Application.Vendors.Commands.Create;
 
 public class CreateVendorHandler(IVendorRepository _repo) : IRequestHandler<CreateVendorCommand, VendorId>
 {

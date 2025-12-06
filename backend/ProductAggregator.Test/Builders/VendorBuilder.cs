@@ -1,4 +1,4 @@
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Test.Builders;

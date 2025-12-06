@@ -1,6 +1,6 @@
 using Vogen;
 
-namespace ProductAggregator.Domain.VendorAggregate;
+namespace ProductAggregator.Domain.Entities.VendorAggregate;
 
 [ValueObject<string>]
 public readonly partial struct VendorName
