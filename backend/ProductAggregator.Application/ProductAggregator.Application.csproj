@@ -8,7 +8,6 @@
   
   <ItemGroup>
     <ProjectReference Include="..\ProductAggregator.Domain\ProductAggregator.Domain.csproj" />
-    <ProjectReference Include="..\ProductAggregator.Infrastructure\ProductAggregator.Infrastructure.csproj" />
   </ItemGroup>
   
   <ItemGroup>
