@@ -13,10 +13,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.4" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ProductAggregator.Infrastructure\ProductAggregator.Infrastructure.csproj" />
+    <ProjectReference Include="..\ProductAggregator.Application\ProductAggregator.Application.csproj" />
   </ItemGroup>
 
 </Project>

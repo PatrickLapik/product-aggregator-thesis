@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ProductAggregator.Application.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
 
@@ -12,8 +13,11 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(opts =>
            opts.UseNpgsql(connectionString)
         );
-        
+        //repos        
         services.AddScoped<IVendorRepository, VendorRepository>();
+        
+        //mappers
+        services.AddScoped<VendorMapper>();
 
         return services;
     }
