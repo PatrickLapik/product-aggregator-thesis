@@ -2,7 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using ProductAggregator.Api.Dtos.Vendors.Requests;
 using ProductAggregator.Api.Dtos.Vendors.Responses;
-using ProductAggregator.Application.Vendors.Commands.Create;
+using ProductAggregator.Application.Features.Vendors.Commands.Create;
 
 namespace ProductAggregator.Api.Controllers.Vendors;
 

@@ -1,5 +1,5 @@
 using Moq;
-using ProductAggregator.Application.Vendors.Commands.Create;
+using ProductAggregator.Application.Features.Vendors.Commands.Create;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Test.Builders;

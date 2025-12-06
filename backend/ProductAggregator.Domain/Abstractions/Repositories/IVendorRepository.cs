@@ -1,4 +1,4 @@
-using ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Domain.Abstractions.Repositories;
 
