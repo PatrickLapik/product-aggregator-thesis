@@ -10,5 +10,9 @@
     <ProjectReference Include="..\ProductAggregator.Domain\ProductAggregator.Domain.csproj" />
     <ProjectReference Include="..\ProductAggregator.Infrastructure\ProductAggregator.Infrastructure.csproj" />
   </ItemGroup>
+  
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="12.5.0" />
+  </ItemGroup>
 
 </Project>

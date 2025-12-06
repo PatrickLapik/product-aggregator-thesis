@@ -1,6 +1,8 @@
-namespace ProductAggregator.Domain.VendorAggregate;
+using ProductAggregator.Domain.VendorAggregate;
+
+namespace ProductAggregator.Domain.Abstractions.Repositories;
 
 public interface IVendorRepository
 {
-    Task<VendorId> CreateAsync(Vendor vendor);
+    Task<VendorId> CreateAsync(Vendor vendor, CancellationToken token = default);
 }

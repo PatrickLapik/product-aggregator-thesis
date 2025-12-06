@@ -1,12 +1,13 @@
-
+using MediatR;
+using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.VendorAggregate;
 
 namespace ProductAggregator.Application.Vendors.Commands;
 
-public class CreateVendorCommandHandler(IVendorRepository _repo)
+public class CreateVendorHandler(IVendorRepository _repo) : IRequestHandler<CreateVendorCommand, VendorId>
 {
-    public async Task<VendorId> Handle(CreateVendorCommand command)
+    public async Task<VendorId> Handle(CreateVendorCommand command, CancellationToken cancellationToken)
     {
         var vendor = new Vendor(
             VendorId.From(Guid.NewGuid()),
@@ -14,8 +15,8 @@ public class CreateVendorCommandHandler(IVendorRepository _repo)
             Url.From(command.WebsiteUrl)
         );
 
-        var vendorId = await _repo.CreateAsync(vendor);
+        var vendorId = await _repo.CreateAsync(vendor, cancellationToken);
         
         return vendorId;
-    } 
+    }
 }
