@@ -12,7 +12,7 @@ using ProductAggregator.Infrastructure;
 namespace ProductAggregator.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251205204323_AddVendors")]
+    [Migration("20251206232057_AddVendors")]
     partial class AddVendors
     {
         /// <inheritdoc />
@@ -20,7 +20,7 @@ namespace ProductAggregator.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "9.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -46,7 +46,7 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Vendor");
+                    b.ToTable("Vendors");
                 });
 #pragma warning restore 612, 618
         }

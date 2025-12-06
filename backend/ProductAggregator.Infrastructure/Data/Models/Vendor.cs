@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ProductAggregator.Infrastructure.Data.Models;
 
-[Table("Vendor")]
+[Table("Vendors")]
 public class VendorEF : BaseModel
 {
     public Guid Id { get; set; } 
