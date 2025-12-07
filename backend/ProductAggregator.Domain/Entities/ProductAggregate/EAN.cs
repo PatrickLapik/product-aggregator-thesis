@@ -3,7 +3,7 @@ using Vogen;
 namespace ProductAggregator.Domain.Entities.ProductAggregate;
  
 [ValueObject<string>]
-public readonly partial struct EAN
+public readonly partial struct Ean
 {
     private static Validation Validate(string ean)
     {

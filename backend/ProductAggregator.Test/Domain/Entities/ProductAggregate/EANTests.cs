@@ -8,25 +8,25 @@ public class EANShould
     [Fact]
     public void ThrowWhenEmptyString()
     {
-        Assert.Throws<ValueObjectValidationException>(() => EAN.From("   "));
+        Assert.Throws<ValueObjectValidationException>(() => Ean.From("   "));
     }
     
     [Fact]
     public void ThrowWhenStringContainsNonDigits()
     {
-        Assert.Throws<ValueObjectValidationException>(() => EAN.From("Hello World"));
+        Assert.Throws<ValueObjectValidationException>(() => Ean.From("Hello World"));
     }
     
     [Fact]
     public void ThrowWhenStringIsLongerThan13Digits()
     {
-        Assert.Throws<ValueObjectValidationException>(() => EAN.From("12345678910114"));
+        Assert.Throws<ValueObjectValidationException>(() => Ean.From("12345678910114"));
     }
     
     [Fact]
     public void ThrowWhenInvalidCheckSum()
     {
-        Assert.Throws<ValueObjectValidationException>(() => EAN.From("1234567891011"));
+        Assert.Throws<ValueObjectValidationException>(() => Ean.From("1234567891011"));
     }
     
     [Fact]
@@ -34,7 +34,7 @@ public class EANShould
     {
         var validEAN = "4742870010944";    
         
-        var ean = EAN.From(validEAN);
+        var ean = Ean.From(validEAN);
         
         Assert.Equal(validEAN, ean.Value);
     }

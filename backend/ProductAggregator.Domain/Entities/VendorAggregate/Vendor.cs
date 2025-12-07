@@ -15,4 +15,4 @@ public class Vendor : IAggregateRoot
     public VendorId Id { get; private set; }
     public VendorName Name { get; private set; }
     public Url WebsiteUrl { get; private set; }
-} 
+}
