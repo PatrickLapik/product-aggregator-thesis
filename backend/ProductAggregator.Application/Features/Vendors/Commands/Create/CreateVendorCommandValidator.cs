@@ -8,7 +8,7 @@ public class CreateVendorCommandValidator : AbstractValidator<CreateVendorComman
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Vendor name must not be empty.")
-            .Length(100).WithMessage("Vendor name can be longer than 100 character");
+            .MaximumLength(100).WithMessage("Vendor name can be longer than 100 character");
 
         RuleFor(x => x.WebsiteUrl)
             .NotEmpty().WithMessage("Website URL must not be empty.")

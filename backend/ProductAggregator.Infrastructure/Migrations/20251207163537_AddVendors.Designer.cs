@@ -12,7 +12,7 @@ using ProductAggregator.Infrastructure;
 namespace ProductAggregator.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251206232057_AddVendors")]
+    [Migration("20251207163537_AddVendors")]
     partial class AddVendors
     {
         /// <inheritdoc />
@@ -32,13 +32,14 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("NOW()");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("WebsiteUrl")
                         .IsRequired()

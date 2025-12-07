@@ -9,15 +9,33 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<VendorEF> Vendors { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public override int SaveChanges()
     {
-        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        ApplyTimestamps();
+        return base.SaveChanges();
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyTimestamps();
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+    
+    private void ApplyTimestamps()
+    {
+        var utcNow = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<BaseModel>())
         {
-            if (typeof(BaseModel).IsAssignableFrom(entityType.ClrType))
+            if (entry.State == EntityState.Added)
             {
-                modelBuilder.Entity(entityType.ClrType)
-                    .Property(nameof(BaseModel.CreatedAt))
-                    .HasDefaultValueSql("NOW()");
+                entry.Entity.CreatedAt = utcNow;
+                entry.Entity.UpdatedAt = utcNow;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Property(x => x.CreatedAt).IsModified = false;
+                entry.Entity.UpdatedAt = utcNow;
             }
         }
     }
