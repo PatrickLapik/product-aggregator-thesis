@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ProductAggregator.Infrastructure.Data.Models;
-using ProductAggregator.Infrastructure.Data;
+using ProductAggregator.Infrastructure.Data.Entities;
 
 
 namespace ProductAggregator.Infrastructure;
@@ -8,6 +7,7 @@ namespace ProductAggregator.Infrastructure;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<VendorEF> Vendors { get; set; }
+    public DbSet<ProductEF> Products { get; set; }
 
     public override int SaveChanges()
     {
@@ -25,7 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         var utcNow = DateTime.UtcNow;
 
-        foreach (var entry in ChangeTracker.Entries<BaseModel>())
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
         {
             if (entry.State == EntityState.Added)
             {

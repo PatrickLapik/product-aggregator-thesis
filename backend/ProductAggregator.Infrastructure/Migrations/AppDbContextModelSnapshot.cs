@@ -22,7 +22,28 @@ namespace ProductAggregator.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Models.VendorEF", b =>
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Ean")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
