@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using ProductAggregator.Infrastructure;
+using ProductAggregator.Infrastructure.Data.Entities;
 
 #nullable disable
 
@@ -33,6 +34,9 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.Property<string>("Ean")
                         .HasColumnType("text");
+
+                    b.Property<ProductMetaEf>("Meta")
+                        .HasColumnType("jsonb");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
