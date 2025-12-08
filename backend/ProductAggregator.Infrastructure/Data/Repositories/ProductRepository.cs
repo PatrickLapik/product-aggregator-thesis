@@ -1,4 +1,4 @@
-using ProductAggregator.Application.Mappers;
+using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 

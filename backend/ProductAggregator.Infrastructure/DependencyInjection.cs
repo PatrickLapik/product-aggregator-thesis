@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ProductAggregator.Application.Mappers;
+using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
 

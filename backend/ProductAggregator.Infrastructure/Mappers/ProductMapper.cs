@@ -2,7 +2,7 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Infrastructure.Data.Entities;
 using Riok.Mapperly.Abstractions;
 
-namespace ProductAggregator.Application.Mappers;
+namespace ProductAggregator.Infrastructure.Mappers;
 
 [Mapper]
 public partial class ProductMapper
