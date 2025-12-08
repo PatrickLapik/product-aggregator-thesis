@@ -15,9 +15,11 @@ public static class DependencyInjection
         );
         //repos        
         services.AddScoped<IVendorRepository, VendorRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
         
         //mappers
         services.AddScoped<VendorMapper>();
+        services.AddScoped<ProductMapper>();
 
         return services;
     }

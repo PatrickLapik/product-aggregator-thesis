@@ -22,7 +22,7 @@ public readonly partial struct Ean
         return Validation.Ok;
     }
     private static string NormalizeInput(string ean) => ean.Trim();
-    private static bool IsValidChecksum(string ean)
+    public static bool IsValidChecksum(string ean)
     {
         var sum = 0;
         
