@@ -6,7 +6,7 @@ public class Product : IAggregateRoot
 {
     private Product() {}
     
-    public Product(ProductId id, Ean ean)
+    public Product(ProductId id, Ean? ean)
     {
         Id = id;
         Ean = ean;
@@ -14,5 +14,5 @@ public class Product : IAggregateRoot
     
     public ProductId Id { get; private set; }
     
-    public Ean Ean { get; private set; }
+    public Ean? Ean { get; private set; }
 }

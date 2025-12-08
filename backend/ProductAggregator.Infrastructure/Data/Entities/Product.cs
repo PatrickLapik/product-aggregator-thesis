@@ -7,6 +7,5 @@ namespace ProductAggregator.Infrastructure.Data.Entities;
 public class ProductEF : BaseEntity
 {
     public Guid Id { get; set; }
-    [Required]
-    public required string Ean { get; set; }
+    public string? Ean { get; set; }
 }

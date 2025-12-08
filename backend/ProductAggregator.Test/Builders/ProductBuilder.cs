@@ -5,7 +5,7 @@ namespace ProductAggregator.Test.Builders;
 public class ProductBuilder
 {
     ProductId Id = ProductId.From(Guid.NewGuid());
-    Ean Ean = Ean.From("4006381333931");
+    Ean? EAN = Ean.From("4006381333931");
 
     public ProductBuilder WithId(Guid id)
     {
@@ -13,9 +13,9 @@ public class ProductBuilder
         return this;
     }
 
-    public ProductBuilder WithEan(string ean)
+    public ProductBuilder WithEan(string? ean)
     {
-        Ean = Ean.From(ean);
+        EAN = ean is null ? null : Ean.From(ean);
         return this;
     }
 
@@ -23,7 +23,7 @@ public class ProductBuilder
     {
         return new Product(
             Id,
-            Ean
+            EAN
         );
     }
 }
