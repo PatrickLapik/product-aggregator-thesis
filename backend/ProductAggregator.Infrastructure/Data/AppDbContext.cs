@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<VendorEF> Vendors { get; set; }
     public DbSet<ProductEF> Products { get; set; }
+    public DbSet<ProductNutritionEf> ProductNutritions { get; set; }
+    public DbSet<ProductVolumeEf> ProductVolumes { get; set; }
 
     public override int SaveChanges()
     {

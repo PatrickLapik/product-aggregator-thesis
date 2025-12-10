@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(opts =>
            opts.UseNpgsql(connectionString)
         );
+
         //repos        
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();

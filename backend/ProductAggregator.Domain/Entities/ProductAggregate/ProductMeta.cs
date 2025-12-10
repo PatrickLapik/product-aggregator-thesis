@@ -1,0 +1,24 @@
+namespace ProductAggregator.Domain.Entities.ProductAggregate;
+
+public class ProductMeta
+{
+    private ProductMeta() { }
+
+    public ProductMeta(
+        string? origin = null,
+        string? ingredients = null,
+        string? allergens = null,
+        string? storageConditionAndUse = null
+        )
+    {
+        Origin = origin;
+        Ingredients = ingredients;
+        Allergens = allergens;
+        StorageConditionAndUse = storageConditionAndUse;
+    }
+
+    public string? Origin { get; private set; }
+    public string? Ingredients { get; private set; }
+    public string? Allergens { get; private set; }
+    public string? StorageConditionAndUse { get; private set; }
+}
