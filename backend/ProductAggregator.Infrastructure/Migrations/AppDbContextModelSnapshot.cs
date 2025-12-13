@@ -45,6 +45,9 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Ean")
+                        .IsUnique();
+
                     b.ToTable("Products");
                 });
 

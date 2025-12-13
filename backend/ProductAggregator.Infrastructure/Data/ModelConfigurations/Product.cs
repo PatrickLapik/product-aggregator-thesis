@@ -16,5 +16,9 @@ public class ProductEFTypeConfiguration : IEntityTypeConfiguration<ProductEF>
         builder
             .Property(e => e.Meta)
             .HasColumnType("jsonb");
+        
+        builder
+            .HasIndex(e => e.Ean)
+            .IsUnique();
     } 
 }
