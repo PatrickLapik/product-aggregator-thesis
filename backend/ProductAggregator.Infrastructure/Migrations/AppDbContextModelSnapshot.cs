@@ -46,6 +46,82 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double?>("Alcohol")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Calories")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Carbohydrates")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Fat")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Fiber")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double?>("Proteins")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Salt")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("SaturatedFat")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Sodium")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Sugars")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("ProductNutritions");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double?>("Amount")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("NormalizedAmount")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("NormalizedUnit")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("ProductVolumes");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
                 {
                     b.Property<Guid>("Id")
@@ -69,6 +145,35 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vendors");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", b =>
+                {
+                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
+                        .WithOne("Nutrition")
+                        .HasForeignKey("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", b =>
+                {
+                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
+                        .WithOne("Volume")
+                        .HasForeignKey("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
+                {
+                    b.Navigation("Nutrition");
+
+                    b.Navigation("Volume");
                 });
 #pragma warning restore 612, 618
         }
