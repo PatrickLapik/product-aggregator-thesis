@@ -33,7 +33,9 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Ean")
-                        .HasColumnType("text");
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
 
                     b.Property<ProductMetaEf>("Meta")
                         .HasColumnType("jsonb");
@@ -133,7 +135,8 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -145,6 +148,40 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vendors");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
+                {
+                    b.Property<Guid>("VendorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sku")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("VendorId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("VendorProducts");
                 });
 
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", b =>
@@ -169,11 +206,37 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
+                {
+                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
+                        .WithMany("VendorProducts")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.VendorEF", "Vendor")
+                        .WithMany("VendorProducts")
+                        .HasForeignKey("VendorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Vendor");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
                 {
                     b.Navigation("Nutrition");
 
+                    b.Navigation("VendorProducts");
+
                     b.Navigation("Volume");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
+                {
+                    b.Navigation("VendorProducts");
                 });
 #pragma warning restore 612, 618
         }

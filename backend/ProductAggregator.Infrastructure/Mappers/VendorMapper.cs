@@ -8,8 +8,10 @@ namespace ProductAggregator.Infrastructure.Mappers;
 [Mapper]
 public partial class VendorMapper
 {
+    [MapperIgnoreSource(nameof(VendorEF.VendorProducts))]
     public partial Vendor ToAggregate(VendorEF ef);
 
+    [MapperIgnoreTarget(nameof(VendorEF.VendorProducts))]
     public partial VendorEF ToEF(Vendor aggregate);
 
     private static VendorId MapVendorId(Guid id) => VendorId.From(id);

@@ -1,0 +1,16 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace ProductAggregator.Infrastructure.Data.Entities;
+
+[Table("VendorProducts")]
+public class VendorProductEF : BaseEntity
+{
+    public Guid VendorId { get; set; }
+    public Guid ProductId { get; set; }
+    public VendorEF Vendor { get; set; } = null!;
+    public ProductEF Product { get; set; } = null!;
+    public string Url { get; set; } = null!;
+    public string? Sku { get; set; }
+    public string? Title { get; set; }
+    public string? Description { get; set; }
+}

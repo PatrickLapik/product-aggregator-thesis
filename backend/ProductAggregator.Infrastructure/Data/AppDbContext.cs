@@ -10,6 +10,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductEF> Products { get; set; }
     public DbSet<ProductNutritionEf> ProductNutritions { get; set; }
     public DbSet<ProductVolumeEf> ProductVolumes { get; set; }
+    public DbSet<VendorProductEF> VendorProducts { get; set; }
+    
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
 
     public override int SaveChanges()
     {

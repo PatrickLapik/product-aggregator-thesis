@@ -9,7 +9,6 @@ public class ProductNutritionEf
 {
     [MapperIgnore]
     public Guid Id { get; set; }
-    [MapperIgnore]
     public Guid ProductId { get; set; }
     public double? Fat { get; set; }
     public double? SaturatedFat { get; set; }
@@ -21,6 +20,5 @@ public class ProductNutritionEf
     public double? Sodium { get; set; }
     public double? Alcohol { get; set; }
     public double? Calories { get; set; }
-    [MapperIgnore]
     public ProductEF Product { get; set; } = null!;
 }

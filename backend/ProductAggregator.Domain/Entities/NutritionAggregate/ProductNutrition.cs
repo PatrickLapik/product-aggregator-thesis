@@ -1,3 +1,5 @@
+using ProductAggregator.Domain.Entities.ProductAggregate;
+
 namespace ProductAggregator.Domain.Entities.NutritionAggregate;
 
 public class ProductNutrition
@@ -5,6 +7,7 @@ public class ProductNutrition
     private ProductNutrition() { }
 
     public ProductNutrition(
+        ProductId productId,
         NutrientAmount? fat = null,
         NutrientAmount? saturatedFat = null,
         NutrientAmount? carbohydrates = null,
@@ -17,6 +20,7 @@ public class ProductNutrition
         NutrientAmount? calories = null
         )
     {
+        ProductId = productId;
         Fat = fat;
         SaturatedFat = saturatedFat;
         Carbohydrates = carbohydrates;
@@ -29,6 +33,7 @@ public class ProductNutrition
         Calories = calories;
     }
 
+    public ProductId ProductId { get; private set; }
     public NutrientAmount? Fat { get; private set; }
     public NutrientAmount? SaturatedFat { get; private set; }
     public NutrientAmount? Carbohydrates { get; private set; }
