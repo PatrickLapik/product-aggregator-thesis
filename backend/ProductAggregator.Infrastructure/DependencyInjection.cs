@@ -21,6 +21,7 @@ public static class DependencyInjection
         //mappers
         services.AddScoped<VendorMapper>();
         services.AddScoped<ProductMapper>();
+        services.AddScoped<VendorProductMapper>();
 
         return services;
     }

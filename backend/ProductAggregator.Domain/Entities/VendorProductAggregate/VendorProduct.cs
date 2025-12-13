@@ -1,0 +1,34 @@
+using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+
+namespace ProductAggregator.Domain.Entities.VendorProductAggregate;
+
+public class VendorProduct
+{
+    private VendorProduct() { }
+
+    public VendorProduct(
+        VendorId vendorId,
+        ProductId productId,
+        Url url,
+        Text? sku = null,
+        Text? title = null,
+        Text? description = null
+        )
+    {
+        VendorId = vendorId;
+        ProductId = productId;
+        Url = url;
+        Sku = sku;
+        Title = title;
+        Description = description;
+    }
+    
+    public VendorId VendorId { get; private set; }
+    public ProductId ProductId { get; private set; }
+    public Url Url { get; private set; }
+    public Text? Sku { get; private set; }
+    public Text? Title { get; private set; }
+    public Text? Description { get; private set; }
+}
