@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FluentValidation;
 using ProductAggregator.Application.Extensions.Validators;
 using ProductAggregator.Domain.Entities.ProductAggregate;
@@ -17,18 +18,26 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
             .SetValidator(new CreateVendorProductModelValidator());
     }
 
-    private sealed class CreateVendorProductModelValidator : AbstractValidator<CreateVendorProductModel>
+    public sealed class CreateVendorProductModelValidator : AbstractValidator<CreateVendorProductModel>
     {
         public CreateVendorProductModelValidator()
         {
             RuleFor(x => x.Url)
                 .NotEmpty()
                 .WithMessage("Url is required");
-            
-            RuleForEach(x => new[] { x.Sku, x.Title, x.Description })
+
+            RuleFor(x => x.Title)
                 .OptionalNotEmpty()
-                .WithMessage("{PropertyName} cannot be empty if provided");
+                .WithMessage("Title cannot be empty if provided");
+
+            RuleFor(x => x.Description)
+                .OptionalNotEmpty()
+                .WithMessage("Description cannot be empty if provided");
             
+            RuleFor(x => x.Sku)
+                .OptionalNotEmpty()
+                .WithMessage("SKU cannot be empty if provided");
+
             When(x => x.Product is not null, () =>
             {
                 RuleFor(x => x.Product!)
@@ -37,7 +46,7 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
         }
     }
 
-    private sealed class ProductModelValidator : AbstractValidator<ProductModel>
+    public sealed class ProductModelValidator : AbstractValidator<ProductModel>
     {
         public ProductModelValidator()
         {
@@ -46,98 +55,69 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .WithMessage("EAN cannot be empty if provided")
                 .Length(13)
                 .WithMessage("EAN must be 13 digits long")
-                .Must(HaveValidChecksum)
+                .Must(Ean.IsValidChecksum)
                 .WithMessage("EAN must have a valid checksum");
 
-            // When(x => x.Volume is not null, () =>
-            // {
-            //     RuleFor(x => x.Volume!)
-            //         .SetValidator(new ProductVolumeModelValidator());
-            // });
+            When(x => x.Volume is not null, () =>
+            {
+                RuleFor(x => x.Volume!)
+                    .SetValidator(new ProductVolumeModelValidator());
+            });
 
-            // When(x => x.Nutrition is not null, () =>
-            // {
-            //     RuleFor(x => x.Nutrition!)
-            //         .SetValidator(new ProductNutritionModelValidator());
-            // });
+            When(x => x.Nutrition is not null, () =>
+            {
+                RuleFor(x => x.Nutrition!)
+                    .SetValidator(new ProductNutritionModelValidator());
+            });
         }
     }
 
-    // private sealed class ProductVolumeModelValidator : AbstractValidator<ProductVolumeModel>
-    // {
-    //     public ProductVolumeModelValidator()
-    //     {
-    //         When(x => x.Amount.HasValue, () =>
-    //         {
-    //             RuleFor(x => x.Amount!.Value)
-    //                 .Custom((amount, context) =>
-    //                 {
-    //                     if (!VolumeAmount.TryValidate(amount, out var errorMessage))
-    //                         context.AddFailure(errorMessage ?? "Volume is invalid");
-    //                 });
-    //         });
-
-    //         When(x => x.NormalizedAmount.HasValue, () =>
-    //         {
-    //             RuleFor(x => x.NormalizedAmount!.Value)
-    //                 .Custom((amount, context) =>
-    //                 {
-    //                     if (!VolumeAmount.TryValidate(amount, out var errorMessage))
-    //                         context.AddFailure(errorMessage ?? "Volume is invalid");
-    //                 });
-    //         });
-
-    //         When(x => !string.IsNullOrWhiteSpace(x.NormalizedUnit), () =>
-    //         {
-    //             RuleFor(x => x.NormalizedUnit!)
-    //                 .Custom((unit, context) =>
-    //                 {
-    //                     if (!VolumeUnit.TryValidate(unit, out var errorMessage))
-    //                         context.AddFailure(errorMessage ?? "Volume unit is invalid");
-    //                 });
-    //         });
-    //     }
-
-    //     private static bool HaveBothNormalizedFieldsOrNone(ProductVolumeModel model)
-    //     {
-    //         var hasAmount = model.NormalizedAmount.HasValue;
-    //         var hasUnit = !string.IsNullOrWhiteSpace(model.NormalizedUnit);
-    //         return hasAmount == hasUnit;
-    //     }
-    // }
-
-    // private sealed class ProductNutritionModelValidator : AbstractValidator<ProductNutritionModel>
-    // {
-    //     public ProductNutritionModelValidator()
-    //     {
-    //         When(x => x.Fat.HasValue, () => AddRule(x => x.Fat!.Value));
-    //         When(x => x.SaturatedFat.HasValue, () => AddRule(x => x.SaturatedFat!.Value));
-    //         When(x => x.Carbohydrates.HasValue, () => AddRule(x => x.Carbohydrates!.Value));
-    //         When(x => x.Sugars.HasValue, () => AddRule(x => x.Sugars!.Value));
-    //         When(x => x.Fiber.HasValue, () => AddRule(x => x.Fiber!.Value));
-    //         When(x => x.Proteins.HasValue, () => AddRule(x => x.Proteins!.Value));
-    //         When(x => x.Salt.HasValue, () => AddRule(x => x.Salt!.Value));
-    //         When(x => x.Sodium.HasValue, () => AddRule(x => x.Sodium!.Value));
-    //         When(x => x.Alcohol.HasValue, () => AddRule(x => x.Alcohol!.Value));
-    //         When(x => x.Calories.HasValue, () => AddRule(x => x.Calories!.Value));
-    //     }
-
-    //     private void AddRule(System.Linq.Expressions.Expression<Func<ProductNutritionModel, double>> selector)
-    //     {
-    //         RuleFor(selector)
-    //             .Custom((amount, context) =>
-    //             {
-    //                 if (!NutrientAmount.TryValidate(amount, out var errorMessage))
-    //                     context.AddFailure(errorMessage ?? "Nutrient amount is invalid");
-    //             });
-    //     }
-    // }
-
-    private static bool HaveValidChecksum(string? ean)
+    public sealed class ProductVolumeModelValidator : AbstractValidator<ProductVolumeModel>
     {
-        if (string.IsNullOrWhiteSpace(ean) || ean.Length != 13)
-            return false;
+        public ProductVolumeModelValidator()
+        {
+            RuleFor(x => x.Amount)
+                .Must((model, amount) =>
+                    (!amount.HasValue && string.IsNullOrWhiteSpace(model.Unit)) ||
+                    (amount.HasValue && !string.IsNullOrWhiteSpace(model.Unit) && amount > 0))
+                .WithMessage("Amount must be greater than zero when unit is provided");
 
-        return Ean.IsValidChecksum(ean);
+            RuleFor(x => x.Unit)
+                .Must((model, unit) =>
+                    (string.IsNullOrWhiteSpace(unit) && !model.Amount.HasValue) ||
+                    (!string.IsNullOrWhiteSpace(unit) && model.Amount.HasValue))
+                .WithMessage("Unit is required when amount is provided");
+        }
+    }
+
+    public sealed class ProductNutritionModelValidator : AbstractValidator<ProductNutritionModel>
+    {
+        public ProductNutritionModelValidator()
+        {
+            ApplyNonNegativeRule(
+                x => x.Fat,
+                x => x.SaturatedFat,
+                x => x.Carbohydrates,
+                x => x.Sugars,
+                x => x.Fiber,
+                x => x.Proteins,
+                x => x.Salt,
+                x => x.Sodium,
+                x => x.Alcohol,
+                x => x.Calories
+            );
+        }
+
+        private void ApplyNonNegativeRule(
+            params Expression<Func<ProductNutritionModel, double?>>[] selectors
+        )
+        {
+            foreach (var selector in selectors)
+            {
+                RuleFor(selector)
+                    .Must(v => v == null || v >= 0)
+                    .WithMessage("{PropertyName} must be non-negative");
+            }
+        }
     }
 }

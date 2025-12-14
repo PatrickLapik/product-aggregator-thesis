@@ -28,8 +28,6 @@ public sealed class ProductVolumeModel
 {
     public double? Amount { get; init; }
     public string? Unit { get; init; }
-    public double? NormalizedAmount { get; init; }
-    public string? NormalizedUnit { get; init; }
 }
 
 public sealed class ProductNutritionModel
