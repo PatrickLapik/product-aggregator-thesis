@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="ProductAggregator.Api/ProductAggregator.Api.csproj" />
+    <Project Path="ProductAggregator.Infrastructure/ProductAggregator.Infrastructure.csproj" />
+  </Folder>
+  <Project Path="ProductAggregator.Application/ProductAggregator.Application.csproj" />
+  <Project Path="ProductAggregator.Domain/ProductAggregator.Domain.csproj" />
+  <Project Path="ProductAggregator.Test/ProductAggregator.Test.csproj" />
+</Solution>
