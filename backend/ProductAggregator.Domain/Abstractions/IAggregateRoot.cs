@@ -1,4 +1,4 @@
-namespace ProductAggregator.Domain.Common;
+namespace ProductAggregator.Domain.Abstractions;
 
 /// <summary>
 /// Marker interface for aggregate roots.

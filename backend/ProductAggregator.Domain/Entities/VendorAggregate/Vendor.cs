@@ -1,4 +1,5 @@
 using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Abstractions;
 
 namespace ProductAggregator.Domain.Entities.VendorAggregate;
 

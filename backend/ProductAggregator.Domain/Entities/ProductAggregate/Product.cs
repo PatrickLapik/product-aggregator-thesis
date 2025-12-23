@@ -1,4 +1,4 @@
-using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.VolumeAggregate;
 
