@@ -1,6 +1,3 @@
-using ProductAggregator.Test.Builders;
-using Vogen;
-
 namespace ProductAggregator.Test.Domain.Entities.VendorAggregate;
 
 public class VendorAggreateShould

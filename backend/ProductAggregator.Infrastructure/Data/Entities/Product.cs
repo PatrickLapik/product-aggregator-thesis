@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Riok.Mapperly.Abstractions;
 
 namespace ProductAggregator.Infrastructure.Data.Entities;
 
@@ -11,6 +10,8 @@ public class ProductEF : BaseEntity
     public ProductVolumeEf? Volume { get; set; }
     public ProductNutritionEf? Nutrition { get; set; }
     public List<VendorProductEF> VendorProducts { get; } = [];
+    public List<ProductMediaEF> Media { get; } = [];
+    public List<CategoryEF> Categories { get; } = [];
     public ProductMetaEf? Meta { get; set; }
 }
 

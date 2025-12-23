@@ -11,10 +11,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductNutritionEf> ProductNutritions { get; set; }
     public DbSet<ProductVolumeEf> ProductVolumes { get; set; }
     public DbSet<VendorProductEF> VendorProducts { get; set; }
+    public DbSet<CategoryEF> Categories { get; set; }
+    public DbSet<MediaEF> Media { get; set; }
+    public DbSet<ProductMediaEF> ProductMedia { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.HasPostgresExtension("vector");
     }
 
     public override int SaveChanges()

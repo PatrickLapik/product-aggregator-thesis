@@ -1,0 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProductAggregator.Infrastructure.Data.Entities;
+
+namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
+
+public class CategoryEFTypeConfig : IEntityTypeConfiguration<CategoryEF>
+{
+    public void Configure(EntityTypeBuilder<CategoryEF> builder)
+    {
+        builder
+            .Property(e => e.Name)
+            .IsRequired();
+    } 
+}

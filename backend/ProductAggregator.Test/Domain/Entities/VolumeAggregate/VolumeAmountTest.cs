@@ -1,5 +1,3 @@
-using Vogen;
-
 namespace ProductAggregator.Test.Domain.Entities.VolumeAggregate;
 
 public class VolumeAmountShould

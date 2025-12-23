@@ -1,5 +1,4 @@
 using ProductAggregator.Domain.Entities.ProductAggregate;
-using Vogen;
 
 namespace ProductAggregator.Test.Domain.Entities.ProductAggregate;
 

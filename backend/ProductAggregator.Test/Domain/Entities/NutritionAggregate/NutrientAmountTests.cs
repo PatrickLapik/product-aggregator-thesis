@@ -1,5 +1,3 @@
-using Vogen;
-
 namespace ProductAggregator.Test.Domain.Entities.NutritionAggregate;
 
 public class NutrientAmountShould

@@ -10,6 +10,8 @@ namespace ProductAggregator.Infrastructure.Mappers;
 public partial class ProductMapper
 {
     [MapperIgnoreSource(nameof(ProductEF.VendorProducts))]
+    [MapperIgnoreSource(nameof(ProductEF.Categories))]
+    [MapperIgnoreSource(nameof(ProductEF.Media))]
     public partial Product ToAggregate(ProductEF ef);
     public partial ProductEF ToEF(Product aggregate);
 

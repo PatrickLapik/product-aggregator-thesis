@@ -1,5 +1,3 @@
-using ProductAggregator.Test.Builders;
-
 namespace ProductAggregator.Test.Domain.Entities.ProductAggregate;
 
 public class ProdcutShould
