@@ -15,5 +15,10 @@ public class CategoryEFTypeConfig : IEntityTypeConfiguration<CategoryEF>
         builder
             .Property(e => e.Embedding)
             .HasColumnType("vector(768)");
+        
+        builder
+            .HasIndex(e => e.Name)
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops");
     } 
 }

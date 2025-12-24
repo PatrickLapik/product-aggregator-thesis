@@ -22,6 +22,16 @@ public class VendroProductEFTypeConfiguration : IEntityTypeConfiguration<VendorP
             .HasForeignKey(vp => vp.ProductId);
         
         builder
+            .HasIndex(e => e.Title)
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops");
+        
+        builder
+            .HasIndex(e => e.Description)
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops");
+        
+        builder
             .Property(e => e.Embedding)
             .HasColumnType("vector(768)");
     } 
