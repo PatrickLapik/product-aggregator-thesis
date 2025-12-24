@@ -10,7 +10,7 @@ public record CreateVendorProductCommand(
 public sealed class CreateVendorProductModel
 {
     public string Url { get; init; } = null!;
-    public string? Sku { get; init; }
+    public string Sku { get; init; } = null!;
     public string? Title { get; init; }
     public string? Description { get; init; }
     public ProductModel? Product { get; init; }

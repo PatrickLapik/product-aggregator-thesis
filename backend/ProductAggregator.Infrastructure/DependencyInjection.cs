@@ -6,9 +6,7 @@ using ProductAggregator.Infrastructure.Data.Repositories;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Logging;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -33,6 +31,7 @@ public static class DependencyInjection
         //repos        
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IVendorProductRepository, VendorProductRepository>();
         
         //mappers
         services.AddScoped<VendorMapper>();

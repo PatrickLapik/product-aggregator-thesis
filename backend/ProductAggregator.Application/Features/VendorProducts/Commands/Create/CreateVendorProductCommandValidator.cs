@@ -35,8 +35,8 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .WithMessage("Description cannot be empty if provided");
             
             RuleFor(x => x.Sku)
-                .OptionalNotEmpty()
-                .WithMessage("SKU cannot be empty if provided");
+                .NotEmpty()
+                .WithMessage("SKU is required");
 
             When(x => x.Product is not null, () =>
             {
