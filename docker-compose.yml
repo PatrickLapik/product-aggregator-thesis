@@ -41,7 +41,7 @@ services:
       - /backend/ProductAggregator.Test/obj
 
   db:
-    image: postgres:17
+    image: pgvector/pgvector:pg18-trixie
     container_name: aggregator-database
     restart: unless-stopped
     environment:
@@ -51,7 +51,7 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:${POSTGRES_PORT:-5432}"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
 
 volumes:
   db-data:
