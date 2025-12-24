@@ -19,6 +19,7 @@ public sealed class CreateVendorProductModel
 public sealed class ProductModel
 {
     public string? Ean { get; init; }
+    public List<ProductMediaModel>? Media { get; init; }
     public ProductVolumeModel? Volume { get; init; }
     public ProductNutritionModel? Nutrition { get; init; }
     public ProductMetaModel? Meta { get; init; }
@@ -50,4 +51,9 @@ public sealed class ProductMetaModel
     public string? Ingredients { get; init; }
     public string? Allergens { get; init; }
     public string? StorageConditionAndUse { get; init; }
+}
+
+public sealed class ProductMediaModel
+{
+    public string Url { get; init; } = null!;
 }

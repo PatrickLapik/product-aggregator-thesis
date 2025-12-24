@@ -3,6 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
+using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Infrastructure.Services.AI;
+using ProductAggregator.Infrastructure.Options;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -13,7 +19,17 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(opts =>
            opts.UseNpgsql(connectionString)
         );
-
+        
+        services.AddOptionsWithValidateOnStart<OllamaEmbeddingOptions>()
+            .BindConfiguration("Ollama:Embedding");
+        
+        services.AddHttpClient<IEmbeddingGenerator, OllamaEmbeddingGenerator>((serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<OllamaEmbeddingOptions>>().Value; 
+            
+            client.BaseAddress = new Uri(options.BaseUrl);
+        });
+        
         //repos        
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();

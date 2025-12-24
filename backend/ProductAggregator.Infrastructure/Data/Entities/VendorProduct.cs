@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Pgvector;
 
 namespace ProductAggregator.Infrastructure.Data.Entities;
 
@@ -13,4 +14,5 @@ public class VendorProductEF : BaseEntity
     public string? Sku { get; set; }
     public string? Title { get; set; }
     public string? Description { get; set; }
+    public Vector Embedding { get; set; } = null!;
 }

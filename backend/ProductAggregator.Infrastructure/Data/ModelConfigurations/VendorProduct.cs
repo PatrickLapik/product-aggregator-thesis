@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProductAggregator.Infrastructure.Data.Entities;
@@ -21,5 +20,9 @@ public class VendroProductEFTypeConfiguration : IEntityTypeConfiguration<VendorP
             .HasOne(vp => vp.Product)
             .WithMany(p => p.VendorProducts)
             .HasForeignKey(vp => vp.ProductId);
+        
+        builder
+            .Property(e => e.Embedding)
+            .HasColumnType("vector(768)");
     } 
 }

@@ -11,5 +11,9 @@ public class CategoryEFTypeConfig : IEntityTypeConfiguration<CategoryEF>
         builder
             .Property(e => e.Name)
             .IsRequired();
+        
+        builder
+            .Property(e => e.Embedding)
+            .HasColumnType("vector(768)");
     } 
 }
