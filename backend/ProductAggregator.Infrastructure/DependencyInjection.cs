@@ -18,12 +18,12 @@ public static class DependencyInjection
            opts.UseNpgsql(connectionString, o => o.UseVector())
         );
         
-        services.AddOptionsWithValidateOnStart<OllamaEmbeddingOptions>()
-            .BindConfiguration("Ollama:Embedding");
+        services.AddOptionsWithValidateOnStart<OllamaOptions>()
+            .BindConfiguration("Ollama");
         
         services.AddHttpClient<IEmbeddingGenerator, OllamaEmbeddingGenerator>((serviceProvider, client) =>
         {
-            var options = serviceProvider.GetRequiredService<IOptions<OllamaEmbeddingOptions>>().Value; 
+            var options = serviceProvider.GetRequiredService<IOptions<OllamaOptions>>().Value; 
             
             client.BaseAddress = new Uri(options.BaseUrl);
         });

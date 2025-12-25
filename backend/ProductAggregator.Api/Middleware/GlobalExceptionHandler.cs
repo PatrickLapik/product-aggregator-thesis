@@ -42,7 +42,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         }
         else
         {
-            problemDetails.Title = exception.Message;
+            problemDetails.Title = "Internal server error occured";
         }
 
         logger.LogError("{ProblemDetailsTitle}", problemDetails.Title);
