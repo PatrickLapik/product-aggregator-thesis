@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
-using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Abstractions.AI;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
 using Microsoft.Extensions.Options;
@@ -21,7 +21,7 @@ public static class DependencyInjection
         services.AddOptionsWithValidateOnStart<OllamaOptions>()
             .BindConfiguration("Ollama");
         
-        services.AddHttpClient<IEmbeddingGenerator, OllamaEmbeddingGenerator>((serviceProvider, client) =>
+        services.AddHttpClient<IEmbeddingService, OllamaEmbeddingService>((serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<OllamaOptions>>().Value; 
             

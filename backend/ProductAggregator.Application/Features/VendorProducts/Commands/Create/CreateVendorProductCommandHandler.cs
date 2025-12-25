@@ -1,4 +1,6 @@
 using MediatR;
+using ProductAggregator.Application.Extensions;
+using ProductAggregator.Domain.Abstractions.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
@@ -6,7 +8,8 @@ namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductHandler(
     IVendorProductRepository vendorProductRepository,
-    IProductRepository productRepository
+    IProductRepository productRepository,
+    IEmbeddingService embeddingService
     ) : IRequestHandler<CreateVendorProductCommand>
 {
     public async Task Handle(CreateVendorProductCommand command, CancellationToken cancellationToken)
@@ -24,13 +27,15 @@ public class CreateVendorProductHandler(
         var ean = command.VendorProduct.Product?.Ean;
         
         if (ean != null)
-        {
             existingProduct = await productRepository
                 .GetByEanAsync(ean, cancellationToken);
-        }
+        
+        var embedding = await embeddingService
+            .GenerateEmbeddingAsync(command.VendorProduct.ToEmbeddingFormat(), cancellationToken);
         
         if (existingProduct == null)
         {
+            // Find similar vendorproducts
             // Find with AI an existing product
         }
         

@@ -1,18 +1,21 @@
 using System.Net.Http.Json;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Abstractions.AI;
 using ProductAggregator.Infrastructure.Options;
 
 namespace ProductAggregator.Infrastructure.Services.AI;
 
-public class OllamaEmbeddingGenerator(HttpClient client, IOptions<OllamaOptions> options, ILogger<OllamaEmbeddingGenerator> logger) : IEmbeddingGenerator
+public class OllamaEmbeddingService(HttpClient client, IOptions<OllamaOptions> options) : IEmbeddingService
 {
     public async Task<float[]> GenerateEmbeddingAsync(string input, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Client base url {baseUrl}", client.BaseAddress);
+        var request = new
+        {
+            model = options.Value.Embedding.Model,
+            input
+        };
 
-        using HttpResponseMessage response = await client.PostAsJsonAsync("embed", new { model = options.Value.Embedding.Model, input }, cancellationToken);
+        using HttpResponseMessage response = await client.PostAsJsonAsync("embed", request, cancellationToken);
         
         response.EnsureSuccessStatusCode();
 
