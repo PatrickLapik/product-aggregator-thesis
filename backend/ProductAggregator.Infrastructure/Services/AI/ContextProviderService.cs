@@ -60,7 +60,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
             LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
             ORDER BY "Rank" DESC
-            LIMIT 15
+            LIMIT 10
             """);
 
         return await query.ToListAsync(cancellationToken);

@@ -31,7 +31,7 @@ public class ProductRepository(AppDbContext context, ProductMapper mapper) : IPr
     public async Task<Product?> GetById(ProductId id, CancellationToken cancellationToken)
     {
         var product = await context.Products    
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == id.Value, cancellationToken);
         
         if (product is null)
             return null;

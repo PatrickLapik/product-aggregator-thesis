@@ -1,7 +1,8 @@
+using Microsoft.Extensions.AI;
+
 namespace ProductAggregator.Application.Abstractions.AI;
 
 public interface IPrompt<TRequest>
 {
-    string SystemInstructions { get; }
-    string BuildUserPrompt(TRequest request);
+    IEnumerable<ChatMessage> BuildMessages(TRequest request);
 }

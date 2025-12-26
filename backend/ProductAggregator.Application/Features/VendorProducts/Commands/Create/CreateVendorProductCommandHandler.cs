@@ -12,6 +12,7 @@ public class CreateVendorProductHandler(
     IVendorProductRepository vendorProductRepository,
     IProductRepository productRepository,
     IContextProviderService contextProviderService,
+    IPrompt<VendorProductMatchRequest> promptBuilder,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     IChatClient chatClient
     ) : IRequestHandler<CreateVendorProductCommand>
@@ -39,7 +40,7 @@ public class CreateVendorProductHandler(
         
         if (existingProduct is null)
         {
-            CreateVendorProductModelWithEmbedding searchable = new(
+            var searchable = new CreateVendorProductModelWithEmbedding(
                 command.VendorProduct,
                 new Pgvector.Vector(embedding.Vector)
             );
@@ -47,18 +48,20 @@ public class CreateVendorProductHandler(
             var canditates = await contextProviderService
                 .GetSimilarVendorProductsAsync(searchable, cancellationToken);
             
-            VendorProductMatchRequest data = new()
+            var promptData = new VendorProductMatchRequest()
             {
                 Target = command.VendorProduct,
                 Canditates = canditates 
             };
             
+            var prompt = promptBuilder.BuildMessages(promptData);
+            
             var match = await chatClient
-                .GetResponseAsync<VendorProductMatchResponse>("penis", cancellationToken: cancellationToken);
+                .GetResponseAsync<VendorProductMatchResponse>(prompt, cancellationToken: cancellationToken);
             
             if (match.Result.ProductId.HasValue)
                 existingProduct = await productRepository
-                    .GetById(match.Result.ProductId.Value, cancellationToken);
+                    .GetById(ProductId.From(match.Result.ProductId.Value), cancellationToken);
         }
         
         if (existingProduct is null)

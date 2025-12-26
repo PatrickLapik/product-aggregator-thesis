@@ -1,0 +1,31 @@
+using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+using ProductAggregator.Application.Abstractions.AI;
+using Microsoft.Extensions.AI;
+using System.Text.Json;
+
+namespace ProductAggregator.Infrastructure.Services.AI.Prompts;
+
+public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
+{
+    public IEnumerable<ChatMessage> BuildMessages(VendorProductMatchRequest request)
+    {
+        yield return new ChatMessage(ChatRole.System, "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product.");
+        
+        var userContent = 
+        $"""
+        # STRICT RULES
+        1. A "PERFECT MATCH" requires the Title, Category, and Product Type to align.
+        2. If no candidate is an exact match for the TARGET, you must return exactly: "NO_MATCH". Do not explain.
+
+        ## CANDIDATES:
+
+        {string.Join(Environment.NewLine, request.Canditates.Select(c => JsonSerializer.Serialize(c)))}
+
+        ## TARGET:
+
+        {JsonSerializer.Serialize(request.Target)}
+        """;
+        
+        yield return new ChatMessage(ChatRole.User, userContent);
+    }
+}

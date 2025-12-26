@@ -10,6 +10,7 @@ using Microsoft.Extensions.AI;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using OllamaSharp;
 using Microsoft.Extensions.Options;
+using ProductAggregator.Infrastructure.Services.AI.Prompts;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -30,7 +31,7 @@ public static class DependencyInjection
             
             var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Chat.Model);
 
-            return (IChatClient)client;
+            return client;
         });
         
         services.AddEmbeddingGenerator(sp =>
@@ -39,8 +40,11 @@ public static class DependencyInjection
             
             var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Embedding.Model);
             
-            return (IEmbeddingGenerator<string, Embedding<float>>)client;
+            return client;
         });
+        
+        //prompts
+        services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
 
         //services
         services.AddScoped<IContextProviderService, ContextProviderService>();
