@@ -1,4 +1,4 @@
-namespace ProductAggregator.Domain.Abstractions.AI;
+namespace ProductAggregator.Application.Abstractions.AI;
 
 public interface IEmbeddingService
 {

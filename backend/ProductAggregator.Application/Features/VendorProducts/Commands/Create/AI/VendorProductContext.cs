@@ -1,8 +1,8 @@
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 
 public record VendorProductContext(
+    Guid VendorId,
     Guid ProductId,
-    string VendorId,
     string Title,
     string Description,
     int UnitPrice,

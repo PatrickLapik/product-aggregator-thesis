@@ -1,6 +1,6 @@
 using System.Text.Json;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
-using ProductAggregator.Domain.Abstractions.AI;
+using ProductAggregator.Application.Abstractions.AI;
 
 namespace ProductAggregator.Infrastructure.Services.AI.Prompts;
 

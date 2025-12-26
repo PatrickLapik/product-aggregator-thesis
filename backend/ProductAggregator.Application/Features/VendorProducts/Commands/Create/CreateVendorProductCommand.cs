@@ -1,4 +1,5 @@
 using MediatR;
+using Pgvector;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 

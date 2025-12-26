@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
 using Microsoft.Extensions.Options;
-using ProductAggregator.Domain.Abstractions.AI;
+using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Infrastructure.Options;
 
 namespace ProductAggregator.Infrastructure.Services.AI;

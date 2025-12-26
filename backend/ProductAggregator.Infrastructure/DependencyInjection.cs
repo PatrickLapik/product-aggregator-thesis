@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
-using ProductAggregator.Domain.Abstractions.AI;
+using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
 using Microsoft.Extensions.Options;
