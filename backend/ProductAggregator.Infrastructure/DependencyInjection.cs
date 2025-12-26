@@ -6,8 +6,10 @@ using ProductAggregator.Infrastructure.Data.Repositories;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.AI;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+using OllamaSharp;
+using Microsoft.Extensions.Options;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -22,16 +24,26 @@ public static class DependencyInjection
         services.AddOptionsWithValidateOnStart<OllamaOptions>()
             .BindConfiguration("Ollama");
         
-        services.AddHttpClient<IEmbeddingService, OllamaEmbeddingService>((serviceProvider, client) =>
+        services.AddChatClient(sp =>
         {
-            var options = serviceProvider.GetRequiredService<IOptions<OllamaOptions>>().Value; 
+            var settings = sp.GetRequiredService<IOptions<OllamaOptions>>().Value;
             
-            client.BaseAddress = new Uri(options.BaseUrl);
+            var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Chat.Model);
+
+            return (IChatClient)client;
         });
         
+        services.AddEmbeddingGenerator(sp =>
+        {
+            var settings = sp.GetRequiredService<IOptions<OllamaOptions>>().Value;  
+            
+            var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Embedding.Model);
+            
+            return (IEmbeddingGenerator<string, Embedding<float>>)client;
+        });
+
         //services
         services.AddScoped<IContextProviderService, ContextProviderService>();
-        services.AddScoped<IReasoningService<VendorProductMatchingData, VendorProductMatchResponse>, ReasoningService>();
 
         //repos
         services.AddScoped<IVendorRepository, VendorRepository>();

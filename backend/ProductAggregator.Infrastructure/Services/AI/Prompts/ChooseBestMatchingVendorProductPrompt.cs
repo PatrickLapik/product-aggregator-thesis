@@ -4,11 +4,11 @@ using ProductAggregator.Application.Abstractions.AI;
 
 namespace ProductAggregator.Infrastructure.Services.AI.Prompts;
 
-public class ChooseBestMatchingVendorProductPrompt : IPrompt<VendorProductMatchingData>
+public class ChooseBestMatchingVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 {
     public string SystemInstructions { get; } = "You are a product matching expert, you have to find a single best match for the TARGET product from a list of CANDITATE products!";
     
-    public string BuildUserPrompt(VendorProductMatchingData data)
+    public string BuildUserPrompt(VendorProductMatchRequest data)
     {
         var prompt = "Here are the CANDITATE products: \n"; 
         

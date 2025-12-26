@@ -4,19 +4,16 @@ using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+using Microsoft.Extensions.AI;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductHandler(
     IVendorProductRepository vendorProductRepository,
     IProductRepository productRepository,
-    IEmbeddingService embeddingService,
     IContextProviderService contextProviderService,
-    IReasoningService<
-        VendorProductMatchingData,
-        VendorProductMatchResponse
-        >
-        reasoningService
+    IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+    IChatClient chatClient
     ) : IRequestHandler<CreateVendorProductCommand>
 {
     public async Task Handle(CreateVendorProductCommand command, CancellationToken cancellationToken)
@@ -37,30 +34,31 @@ public class CreateVendorProductHandler(
             existingProduct = await productRepository
                 .GetByEanAsync(ean, cancellationToken);
         
-        var embedding = await embeddingService
-            .GenerateEmbeddingAsync(command.VendorProduct.ToEmbeddingFormat(), cancellationToken);
+        var embedding = await embeddingGenerator
+            .GenerateAsync(command.VendorProduct.ToEmbeddingFormat(), cancellationToken: cancellationToken);
         
         if (existingProduct is null)
         {
             CreateVendorProductModelWithEmbedding searchable = new(
                 command.VendorProduct,
-                new Pgvector.Vector(embedding)               
+                new Pgvector.Vector(embedding.Vector)
             );
 
             var canditates = await contextProviderService
                 .GetSimilarVendorProductsAsync(searchable, cancellationToken);
             
-            VendorProductMatchingData data = new()
+            VendorProductMatchRequest data = new()
             {
                 Target = command.VendorProduct,
                 Canditates = canditates 
             };
             
-            var match = await reasoningService.DecideMatchAsync(data, cancellationToken);
+            var match = await chatClient
+                .GetResponseAsync<VendorProductMatchResponse>("penis", cancellationToken: cancellationToken);
             
-            if (match.ProductId.HasValue)
+            if (match.Result.ProductId.HasValue)
                 existingProduct = await productRepository
-                    .GetById(match.ProductId.Value, cancellationToken);
+                    .GetById(match.Result.ProductId.Value, cancellationToken);
         }
         
         if (existingProduct is null)
