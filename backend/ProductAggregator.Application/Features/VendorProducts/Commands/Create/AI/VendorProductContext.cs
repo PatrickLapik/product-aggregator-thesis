@@ -7,5 +7,6 @@ public record VendorProductContext(
     string Description,
     int UnitPrice,
     string Unit,
-    double Volume
+    double Volume,
+    double Rank
 );

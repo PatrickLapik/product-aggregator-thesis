@@ -2,13 +2,12 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using ProductAggregator.Api.Dtos.Common;
 using ProductAggregator.Api.Dtos.Vendors.Requests;
+using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Application.Features.Vendors.Commands.Create;
-using ProductAggregator.Domain.Abstractions.AI;
-using ProductAggregator.Infrastructure.Services.AI.Prompts;
 
 namespace ProductAggregator.Api.Controllers.Vendors;
 
-public class VendorsController(IMediator mediator, IEmbeddingService embed) : ApiControllerBase
+public class VendorsController(IMediator mediator) : ApiControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateVendorRequest request)
@@ -18,11 +17,29 @@ public class VendorsController(IMediator mediator, IEmbeddingService embed) : Ap
         return Ok(new CommonCreateResponse(vendorId.Value));
     }
     
-    [HttpGet("hello")]
-    public async Task<IActionResult> Embed()
+    [HttpGet]
+    public async Task<IActionResult> Test()
     {
-        var embedding = await embed.GenerateEmbeddingAsync("Hello world!");
-        
-        return Ok(embedding);
+        var command = new CreateVendorProductCommand(
+            Guid.NewGuid(),
+            new CreateVendorProductModel
+            {
+                Url = "https://example.com/apple-gaia",
+                Sku = "selver-sdf2",
+                Title = "Apple Gaia, kg",
+                Description = "Crunchy red delicous apple",
+                Product = new ProductModel
+                {
+                    Volume = new ProductVolumeModel
+                    {
+                        Amount = 100,
+                        Unit = "ml"
+                    }
+                }
+            });
+
+        await mediator.Send(command);
+
+        return Ok(); 
     }
 }

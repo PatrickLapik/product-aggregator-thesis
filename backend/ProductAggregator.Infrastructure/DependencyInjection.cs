@@ -7,6 +7,7 @@ using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
 using Microsoft.Extensions.Options;
+using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -28,7 +29,11 @@ public static class DependencyInjection
             client.BaseAddress = new Uri(options.BaseUrl);
         });
         
-        //repos        
+        //services
+        services.AddScoped<IContextProviderService, ContextProviderService>();
+        services.AddScoped<IReasoningService<VendorProductMatchingData, VendorProductMatchResponse>, ReasoningService>();
+
+        //repos
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();

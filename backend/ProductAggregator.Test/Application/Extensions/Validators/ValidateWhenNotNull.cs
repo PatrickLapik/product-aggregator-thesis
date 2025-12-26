@@ -1,11 +1,10 @@
 using FluentValidation;
 using FluentValidation.TestHelper;
 using ProductAggregator.Application.Extensions.Validators;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 namespace ProductAggregator.Test.Application.Extensions.Validators;
 
-public class OptionalNotEmptyShould
+public class ValidateWhenNotNullShould
 {
     private readonly TestModelValidator _validator = new();
 
@@ -59,7 +58,11 @@ public sealed class TestModelValidator : AbstractValidator<TestModel>
     public TestModelValidator()
     {
         RuleFor(x => x.Value)
-            .OptionalNotEmpty();
+            .NotEmpty()
+            .WithMessage("Not null mister")
+            .MinimumLength(5)
+            .WithMessage("Should not be shorter than 5 characters")
+            .ValidateWhenNotNull();
     }
 }
 

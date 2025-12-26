@@ -27,22 +27,22 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .WithMessage("Url is required");
 
             RuleFor(x => x.Title)
-                .OptionalNotEmpty()
-                .WithMessage("Title cannot be empty if provided");
+                .NotEmpty()
+                .WithMessage("Title cannot be empty if provided")
+                .ValidateWhenNotNull();
 
             RuleFor(x => x.Description)
-                .OptionalNotEmpty()
-                .WithMessage("Description cannot be empty if provided");
+                .NotEmpty()
+                .WithMessage("Description cannot be empty if provided")
+                .ValidateWhenNotNull();
             
             RuleFor(x => x.Sku)
                 .NotEmpty()
                 .WithMessage("SKU is required");
 
-            When(x => x.Product is not null, () =>
-            {
-                RuleFor(x => x.Product!)
-                    .SetValidator(new ProductModelValidator());
-            });
+            RuleFor(x => x.Product!)
+                .SetValidator(new ProductModelValidator())
+                .ValidateWhenNotNull();
         }
     }
 
@@ -51,24 +51,22 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
         public ProductModelValidator()
         {
             RuleFor(x => x.Ean)
-                .OptionalNotEmpty()
+                .NotEmpty()
                 .WithMessage("EAN cannot be empty if provided")
                 .Length(13)
                 .WithMessage("EAN must be 13 digits long")
                 .Must(Ean.IsValidChecksum)
-                .WithMessage("EAN must have a valid checksum");
+                .WithMessage("EAN must have a valid checksum")
+                .ValidateWhenNotNull();
 
-            When(x => x.Volume is not null, () =>
-            {
-                RuleFor(x => x.Volume!)
-                    .SetValidator(new ProductVolumeModelValidator());
-            });
+            RuleFor(x => x.Volume!)
+                .SetValidator(new ProductVolumeModelValidator())
+                .ValidateWhenNotNull();
 
-            When(x => x.Nutrition is not null, () =>
-            {
-                RuleFor(x => x.Nutrition!)
-                    .SetValidator(new ProductNutritionModelValidator());
-            });
+            RuleFor(x => x.Nutrition!)
+                .SetValidator(new ProductNutritionModelValidator())
+                .ValidateWhenNotNull();
+
         }
     }
 

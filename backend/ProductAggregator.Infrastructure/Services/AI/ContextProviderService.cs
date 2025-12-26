@@ -15,14 +15,14 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
         var query = context.Database.SqlQuery<VendorProductContext>($"""
             WITH semantic AS (
                 SELECT "VendorId", "ProductId",
-                       ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
+                ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
                 FROM "VendorProducts"
                 ORDER BY "Embedding" <=> {embedding}
                 LIMIT 50
             ),
             title_match AS (
                 SELECT "VendorId", "ProductId",
-                       ROW_NUMBER() OVER (ORDER BY similarity("Title", {title}) DESC) as rank_title
+                ROW_NUMBER() OVER (ORDER BY similarity("Title", {title}) DESC) as rank_title
                 FROM "VendorProducts"
                 WHERE "Title" IS NOT NULL
                 ORDER BY similarity("Title", {title}) DESC
@@ -30,7 +30,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             ),
             desc_match AS (
                 SELECT "VendorId", "ProductId",
-                       ROW_NUMBER() OVER (ORDER BY similarity("Description", {description}) DESC) as rank_desc
+                ROW_NUMBER() OVER (ORDER BY similarity("Description", {description}) DESC) as rank_desc
                 FROM "VendorProducts"
                 WHERE "Description" IS NOT NULL
                 ORDER BY similarity("Description", {description}) DESC
@@ -44,11 +44,14 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 SELECT "VendorId", "ProductId" FROM desc_match
             )
             SELECT vp."VendorId", vp."ProductId", 
-                   COALESCE(vp."Title", '') as "Title", 
-                   COALESCE(vp."Description", '') as "Description", 
-                   0 as "UnitPrice",
-                   COALESCE(pv."Unit", '') as "Unit", 
-                   COALESCE(pv."Amount", 0) as "Volume"
+                COALESCE(vp."Title", '') as "Title", 
+                COALESCE(vp."Description", '') as "Description", 
+                0 as "UnitPrice",
+                COALESCE(pv."Unit", '') as "Unit", 
+                COALESCE(pv."Amount", 0) as "Volume",
+                (COALESCE(1.0 / (60 + s.rank_semantic), 0) +
+                    COALESCE(1.0 / (60 + t.rank_title), 0) +
+                    COALESCE(1.0 / (60 + d.rank_desc), 0)) as "Rank"
             FROM all_ids a
             JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
             LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
@@ -56,9 +59,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
             LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
             LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
-            ORDER BY (COALESCE(1.0 / (60 + s.rank_semantic), 0) +
-                      COALESCE(1.0 / (60 + t.rank_title), 0) +
-                      COALESCE(1.0 / (60 + d.rank_desc), 0)) DESC
+            ORDER BY "Rank" DESC
             LIMIT 15
             """);
 
