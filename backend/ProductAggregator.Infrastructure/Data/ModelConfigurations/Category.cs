@@ -20,5 +20,8 @@ public class CategoryEFTypeConfig : IEntityTypeConfiguration<CategoryEF>
             .HasIndex(e => e.Name)
             .HasMethod("gin")
             .HasOperators("gin_trgm_ops");
+        
+        builder
+            .HasData()
     } 
 }

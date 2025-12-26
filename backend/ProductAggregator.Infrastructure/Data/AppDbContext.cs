@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Infrastructure.Data.Entities;
 
-
 namespace ProductAggregator.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)

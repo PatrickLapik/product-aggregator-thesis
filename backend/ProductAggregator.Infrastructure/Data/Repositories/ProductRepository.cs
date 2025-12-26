@@ -27,4 +27,15 @@ public class ProductRepository(AppDbContext context, ProductMapper mapper) : IPr
         
         return mapper.ToAggregate(product);
     }
+    
+    public async Task<Product?> GetById(ProductId id, CancellationToken cancellationToken)
+    {
+        var product = await context.Products    
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        
+        if (product is null)
+            return null;
+        
+        return mapper.ToAggregate(product);
+    }
 }

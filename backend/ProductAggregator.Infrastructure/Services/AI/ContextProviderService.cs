@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+using ProductAggregator.Application.Abstractions.AI;
+using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+
+namespace ProductAggregator.Infrastructure.Services.AI;
+
+public class ContextProviderService(AppDbContext context) : IContextProviderService
+{
+    public async Task<List<VendorProductContext>> GetSimilarVendorProductsAsync(CreateVendorProductModelWithEmbedding vendorProduct, CancellationToken cancellationToken)
+    {
+        var embedding = vendorProduct.Embedding;
+        var title = vendorProduct.Model.Title ?? "";
+        var description = vendorProduct.Model.Description ?? "";
+
+        var query = context.Database.SqlQuery<VendorProductContext>($"""
+            WITH semantic AS (
+                SELECT "VendorId", "ProductId",
+                       ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
+                FROM "VendorProducts"
+                ORDER BY "Embedding" <=> {embedding}
+                LIMIT 50
+            ),
+            title_match AS (
+                SELECT "VendorId", "ProductId",
+                       ROW_NUMBER() OVER (ORDER BY similarity("Title", {title}) DESC) as rank_title
+                FROM "VendorProducts"
+                WHERE "Title" IS NOT NULL
+                ORDER BY similarity("Title", {title}) DESC
+                LIMIT 50
+            ),
+            desc_match AS (
+                SELECT "VendorId", "ProductId",
+                       ROW_NUMBER() OVER (ORDER BY similarity("Description", {description}) DESC) as rank_desc
+                FROM "VendorProducts"
+                WHERE "Description" IS NOT NULL
+                ORDER BY similarity("Description", {description}) DESC
+                LIMIT 50
+            ),
+            all_ids AS (
+                SELECT "VendorId", "ProductId" FROM semantic
+                UNION
+                SELECT "VendorId", "ProductId" FROM title_match
+                UNION
+                SELECT "VendorId", "ProductId" FROM desc_match
+            )
+            SELECT vp."VendorId", vp."ProductId", 
+                   COALESCE(vp."Title", '') as "Title", 
+                   COALESCE(vp."Description", '') as "Description", 
+                   0 as "UnitPrice",
+                   COALESCE(pv."Unit", '') as "Unit", 
+                   COALESCE(pv."Amount", 0) as "Volume"
+            FROM all_ids a
+            JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
+            LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
+            LEFT JOIN "ProductVolumes" pv ON p."Id" = pv."ProductId"
+            LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
+            LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
+            LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
+            ORDER BY (COALESCE(1.0 / (60 + s.rank_semantic), 0) +
+                      COALESCE(1.0 / (60 + t.rank_title), 0) +
+                      COALESCE(1.0 / (60 + d.rank_desc), 0)) DESC
+            LIMIT 15
+            """);
+
+        return await query.ToListAsync(cancellationToken);
+    } 
+}

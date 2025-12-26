@@ -3,12 +3,7 @@ using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
-using ProductAggregator.Domain.Entities.VendorProductAggregate;
-using ProductAggregator.Domain.Entities.VendorAggregate;
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
-using ProductAggregator.Domain.Entities.NutritionAggregate;
-using ProductAggregator.Domain.Entities.VolumeAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
@@ -29,7 +24,7 @@ public class CreateVendorProductHandler(
         var existingVendorProduct = await vendorProductRepository
             .GetBySkuAsync(command.VendorProduct.Sku, cancellationToken);
         
-        if (existingVendorProduct != null)
+        if (existingVendorProduct is not null)
         {
             // Update price here and early return
         }
@@ -38,14 +33,14 @@ public class CreateVendorProductHandler(
         
         var ean = command.VendorProduct.Product?.Ean;
         
-        if (ean != null)
+        if (ean is not null)
             existingProduct = await productRepository
                 .GetByEanAsync(ean, cancellationToken);
         
         var embedding = await embeddingService
             .GenerateEmbeddingAsync(command.VendorProduct.ToEmbeddingFormat(), cancellationToken);
         
-        if (existingProduct == null)
+        if (existingProduct is null)
         {
             CreateVendorProductModelWithEmbedding searchable = new(
                 command.VendorProduct,
@@ -68,7 +63,7 @@ public class CreateVendorProductHandler(
                     .GetById(match.ProductId.Value, cancellationToken);
         }
         
-        if (existingProduct == null)
+        if (existingProduct is null)
         {
             var product = command.VendorProduct.ToProductAggregate();
 

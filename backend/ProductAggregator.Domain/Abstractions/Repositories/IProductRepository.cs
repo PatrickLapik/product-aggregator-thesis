@@ -6,5 +6,5 @@ public interface IProductRepository
 {
     public Task<ProductId> CreateAsync(Product product, CancellationToken cancellationToken = default);
     public Task<Product?> GetByEanAsync(string ean, CancellationToken cancellationToken = default);
-    Task<Product?> GetById(ProductId productId, CancellationToken cancellationToken);
+    Task<Product?> GetById(ProductId productId, CancellationToken cancellationToken = default);
 }
