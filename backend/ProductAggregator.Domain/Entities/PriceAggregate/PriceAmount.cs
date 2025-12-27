@@ -7,11 +7,13 @@ public partial struct PriceAmount
 {
     private static Validation Validate(decimal value)
     {
-        if (value < 0)
+        var maxDecimalPlaces = 2;
+
+        if (value < 0m)
             return Validation.Invalid("PriceAmount cannot be negative");
         
-        if (decimal.Round(value, 2) != value)
-            return Validation.Invalid("PriceAmount cannot have more than 2 decimal places");
+        if (decimal.Round(value, maxDecimalPlaces) != value)
+            return Validation.Invalid($"PriceAmount cannot have more than {maxDecimalPlaces} decimal places");
         
         return Validation.Ok;
     }

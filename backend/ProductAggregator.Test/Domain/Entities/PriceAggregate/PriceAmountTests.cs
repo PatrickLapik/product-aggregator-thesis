@@ -15,4 +15,12 @@ public class PriceAmountShould
     {
         Assert.Throws<ValueObjectValidationException>(() => PriceAmount.From(12.124m));
     }
+    
+    [Fact]
+    public void CreateWhenValidPrice()
+    {
+        var price = PriceAmount.From(10.00m);
+        
+        Assert.Equal(10.00m, price.Value);
+    }
 }
