@@ -1,0 +1,40 @@
+using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Entities.PriceAggregate;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Domain.Exceptions;
+
+public class Price : IAggregateRoot
+{
+    private Price() {}
+
+    public Price(
+        PriceId id,
+        VendorId vendorId,
+        ProductId productId,
+        PriceAmount amount,
+        PriceMultiplier priceMultiplier,
+        DateTime validFrom,
+        DateTime? validTo = null
+        )
+    {
+        if (validTo.HasValue && validFrom > validTo)
+            throw new DomainException("The end date (ValidTo) must be later than the start date (ValidFrom).");
+
+        Id = id;
+        VendorId = vendorId;   
+        ProductId = productId;
+        Amount = amount;
+        PriceMultiplier = priceMultiplier;
+        ValidFrom = validFrom;
+        ValidTo = validTo;
+    }
+
+    public PriceId Id { get; private set; }
+    public VendorId VendorId { get; private set; }
+    public ProductId ProductId { get; private set; }
+    public PriceAmount Amount { get; private set; }    
+    public PriceMultiplier PriceMultiplier { get; private set; }
+    public DateTime ValidFrom { get; private set; }
+    public DateTime? ValidTo { get; private set; }
+}
