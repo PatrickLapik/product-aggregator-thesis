@@ -1,10 +1,11 @@
 namespace ProductAggregator.Application.Features.Products.Commands.Create;
 
 using MediatR;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
-public class CreateProductCommandHandler(IProductRepository repo) : IRequestHandler<CreateProductCommand, ProductId>
+public class CreateProductCommandHandler(IProductRepository repo, IUnitOfWork unitOfWork) : IRequestHandler<CreateProductCommand, ProductId>
 {
     public async Task<ProductId> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {
@@ -14,6 +15,8 @@ public class CreateProductCommandHandler(IProductRepository repo) : IRequestHand
         );
         
         var productId =  await repo.CreateAsync(product, cancellationToken);
+        
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         
         return productId;
     }

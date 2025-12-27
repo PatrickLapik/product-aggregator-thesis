@@ -11,6 +11,7 @@ using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using OllamaSharp;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Infrastructure.Services.AI.Prompts;
+using ProductAggregator.Domain.Abstractions;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -50,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<IContextProviderService, ContextProviderService>();
 
         //repos
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();

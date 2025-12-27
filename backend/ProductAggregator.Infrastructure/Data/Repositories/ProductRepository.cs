@@ -12,7 +12,6 @@ public class ProductRepository(AppDbContext context, ProductMapper mapper) : IPr
         var productEF = mapper.ToEF(product);
 
         await context.AddAsync(productEF, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
 
         return product.Id;
     }

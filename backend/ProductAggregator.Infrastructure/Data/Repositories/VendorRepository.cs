@@ -11,7 +11,6 @@ public class VendorRepository(AppDbContext context, VendorMapper mapper) : IVend
         var vendorEf = mapper.ToEF(vendor);
 
         await context.AddAsync(vendorEf, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
 
         return vendor.Id;
     }

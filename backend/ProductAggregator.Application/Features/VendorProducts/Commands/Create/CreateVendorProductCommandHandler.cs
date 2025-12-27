@@ -6,10 +6,15 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using Microsoft.Extensions.AI;
 using ProductAggregator.Domain.Entities.PriceAggregate;
+using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Entities.VendorProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductHandler(
+    IUnitOfWork unitOfWork,
     IVendorProductRepository vendorProductRepository,
     IProductRepository productRepository,
     IPriceRepository priceRepository,
@@ -46,6 +51,8 @@ public class CreateVendorProductHandler(
 
                 await priceRepository.CreateAsync(newPrice, cancellationToken);
             }
+            
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             
             return;
         }
@@ -92,12 +99,44 @@ public class CreateVendorProductHandler(
             var product = command.VendorProduct.ToProductAggregate();
 
             await productRepository.CreateAsync(product, cancellationToken);
+            // create categories, upload media to R2
             existingProduct = product;
         }
         
+        Text? title = command.VendorProduct.Title is not null 
+            ? Text.From(command.VendorProduct.Title) : null;
+
+        Text? description = command.VendorProduct.Description is not null 
+            ? Text.From(command.VendorProduct.Description) : null;
         
+        VendorId vendorId = VendorId.From(command.VendorId);
         
-        // Creation pipeline here if not found even with AI
-        // add categories, upload new media to R2, add vendor product, price
+        var vendorProduct = new VendorProduct(
+            vendorId, 
+            existingProduct.Id,
+            Url.From(command.VendorProduct.Url),
+            new Pgvector.Vector(embedding.Vector),
+            Text.From(command.VendorProduct.Sku),
+            title,
+            description
+        );
+        
+        var productPrice = new Price(
+            PriceId.From(Guid.NewGuid()),
+            vendorId,
+            existingProduct.Id,
+            PriceAmount.From(command.VendorProduct.Price.Amount),
+            PriceMultiplier.From(command.VendorProduct.Price.PriceMulitplier),
+            command.VendorProduct.Price.Type,
+            DateTime.UtcNow
+        );
+        
+        await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
+        
+        await priceRepository.CreateAsync(productPrice, cancellationToken);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken); 
+        
+        return;
     }
 }
