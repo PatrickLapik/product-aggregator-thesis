@@ -5,12 +5,14 @@ using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using Microsoft.Extensions.AI;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductHandler(
     IVendorProductRepository vendorProductRepository,
     IProductRepository productRepository,
+    IPriceRepository priceRepository,
     IContextProviderService contextProviderService,
     IPrompt<VendorProductMatchRequest> promptBuilder,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
@@ -24,6 +26,28 @@ public class CreateVendorProductHandler(
         
         if (existingVendorProduct is not null)
         {
+            var currentPrice = await priceRepository
+                .GetCurrentPrice(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
+            
+            var newPrice = new Price(
+                PriceId.From(Guid.NewGuid()),
+                existingVendorProduct.VendorId,
+                existingVendorProduct.ProductId,
+                PriceAmount.From(command.VendorProduct.Price.Amount),
+                PriceMultiplier.From(command.VendorProduct.Price.PriceMulitplier),
+                command.VendorProduct.Price.Type,
+                DateTime.UtcNow
+            );
+            
+            if (currentPrice.IsChanged(newPrice))
+            {
+                currentPrice.Expire();
+                await priceRepository.UpdateAsync(currentPrice, cancellationToken);        
+
+                await priceRepository.CreateAsync(newPrice, cancellationToken);
+            }
+            
+            return;
         }
         
         Product? existingProduct = null;
@@ -70,6 +94,8 @@ public class CreateVendorProductHandler(
             await productRepository.CreateAsync(product, cancellationToken);
             existingProduct = product;
         }
+        
+        
         
         // Creation pipeline here if not found even with AI
         // add categories, upload new media to R2, add vendor product, price

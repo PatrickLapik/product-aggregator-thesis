@@ -32,7 +32,7 @@ public class Price : IAggregateRoot
         ValidTo = validTo;
     }
 
-    public PriceId Id { get; private set; }
+    public PriceId Id { get; private set; } = null!;
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
     public PriceAmount Amount { get; private set; }    
@@ -40,4 +40,14 @@ public class Price : IAggregateRoot
     public PriceType Type { get; private set; }
     public DateTime ValidFrom { get; private set; }
     public DateTime? ValidTo { get; private set; }
+    
+    public bool IsChanged(Price newPrice)
+    {
+        return
+            Amount != newPrice.Amount || 
+            PriceMultiplier != newPrice.PriceMultiplier ||
+            Type != newPrice.Type;
+    }
+    
+    public void Expire() => ValidTo = DateTime.UtcNow;
 }
