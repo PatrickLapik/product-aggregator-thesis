@@ -73,6 +73,6 @@ public class CreateVendorProductHandler(
         }
         
         // Creation pipeline here if not found even with AI
-        // Create product, add categories, upload new media to R2, add vendor product, price
+        // add categories, upload new media to R2, add vendor product, price
     }
 }

@@ -97,6 +97,48 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("Media");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.PriceEF", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("PriceMultiplier")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("VendorId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorId", "ProductId")
+                        .IsUnique()
+                        .HasFilter("\"ValidTo\" IS NULL");
+
+                    b.ToTable("Prices");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
                 {
                     b.Property<Guid>("Id")
@@ -330,6 +372,17 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Navigation("ParentCategory");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.PriceEF", b =>
+                {
+                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", "VendorProduct")
+                        .WithMany("Prices")
+                        .HasForeignKey("VendorId", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("VendorProduct");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
                 {
                     b.HasOne("ProductAggregator.Infrastructure.Data.Entities.MediaEF", "Media")
@@ -404,6 +457,11 @@ namespace ProductAggregator.Infrastructure.Migrations
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
                 {
                     b.Navigation("VendorProducts");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
+                {
+                    b.Navigation("Prices");
                 });
 #pragma warning restore 612, 618
         }
