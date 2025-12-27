@@ -14,6 +14,7 @@ public class Price : IAggregateRoot
         ProductId productId,
         PriceAmount amount,
         PriceMultiplier priceMultiplier,
+        PriceType type,
         DateTime validFrom,
         DateTime? validTo = null
         )
@@ -26,6 +27,7 @@ public class Price : IAggregateRoot
         ProductId = productId;
         Amount = amount;
         PriceMultiplier = priceMultiplier;
+        Type = type;
         ValidFrom = validFrom;
         ValidTo = validTo;
     }
@@ -35,6 +37,7 @@ public class Price : IAggregateRoot
     public ProductId ProductId { get; private set; }
     public PriceAmount Amount { get; private set; }    
     public PriceMultiplier PriceMultiplier { get; private set; }
+    public PriceType Type { get; private set; }
     public DateTime ValidFrom { get; private set; }
     public DateTime? ValidTo { get; private set; }
 }

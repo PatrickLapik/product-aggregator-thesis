@@ -11,6 +11,7 @@ public class PriceBuilder
     VendorId VendorId = VendorId.From(Guid.NewGuid());
     PriceAmount Amount = PriceAmount.From(12.00m);
     PriceMultiplier PriceMultiplier = PriceMultiplier.From(0.90m);
+    PriceType Type = PriceType.Regular;
     DateTime ValidFrom = DateTime.UtcNow;
     DateTime? ValidTo = null;
     
@@ -43,6 +44,12 @@ public class PriceBuilder
         PriceMultiplier = PriceMultiplier.From(value);
         return this;
     }
+
+    public PriceBuilder WithType(PriceType value)
+    {
+        Type = value;
+        return this;
+    }
     
     public PriceBuilder WithValidFrom(DateTime value)
     {
@@ -64,6 +71,7 @@ public class PriceBuilder
             ProductId,
             Amount,
             PriceMultiplier,
+            Type,
             ValidFrom,
             ValidTo
         );

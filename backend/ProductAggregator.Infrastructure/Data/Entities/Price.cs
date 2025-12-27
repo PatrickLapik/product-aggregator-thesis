@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.Entities;
 
@@ -14,11 +15,4 @@ public class PriceEF : BaseEntity
     public DateTime ValidFrom { get; set; }
     public DateTime? ValidTo { get; set; }
     public VendorProductEF VendorProduct { get; set; } = null!;
-}
-
-public enum PriceType
-{
-    Regular, 
-    Member,
-    Campaign
 }

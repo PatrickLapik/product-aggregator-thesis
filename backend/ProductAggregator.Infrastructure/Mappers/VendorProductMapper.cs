@@ -10,6 +10,7 @@ public partial class VendorProductMapper
 {
     [MapperIgnoreSource(nameof(VendorProductEF.Product))]
     [MapperIgnoreSource(nameof(VendorProductEF.Vendor))]
+    [MapperIgnoreSource(nameof(VendorProductEF.Prices))]
     public partial VendorProduct ToAggregate(VendorProductEF ef);
 
     [MapperIgnoreTarget(nameof(VendorProductEF.Product))]
