@@ -1,4 +1,5 @@
 using MediatR;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
@@ -14,6 +15,7 @@ public sealed class CreateVendorProductModel
     public string? Title { get; init; }
     public string? Description { get; init; }
     public ProductModel? Product { get; init; }
+    public PriceModel Price { get; init; } = null!;
 }
 
 public sealed class ProductModel
@@ -23,6 +25,13 @@ public sealed class ProductModel
     public ProductVolumeModel? Volume { get; init; }
     public ProductNutritionModel? Nutrition { get; init; }
     public ProductMetaModel? Meta { get; init; }
+}
+
+public sealed class PriceModel
+{
+    public decimal Amount { get; init; }
+    public decimal PriceMulitplier { get; init; }
+    public PriceType Type { get; init; }
 }
 
 public sealed class ProductVolumeModel

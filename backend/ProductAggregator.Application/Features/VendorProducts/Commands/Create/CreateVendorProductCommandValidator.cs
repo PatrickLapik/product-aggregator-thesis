@@ -45,6 +45,24 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .ValidateWhenNotNull();
         }
     }
+    
+    public sealed class PriceModelValidator : AbstractValidator<PriceModel>
+    {
+        public PriceModelValidator()
+        {
+            RuleFor(x => x.Amount)
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("Amount cannot be negative");
+
+            RuleFor(x => x.PriceMulitplier)
+                .ExclusiveBetween(0m, 1m)
+                .WithMessage("PriceMultiplier must be between 0 to 1");
+            
+            RuleFor(x => x.Type)
+                .IsInEnum()
+                .WithMessage("Type must contain the value from enum");
+        }
+    }
 
     public sealed class ProductModelValidator : AbstractValidator<ProductModel>
     {

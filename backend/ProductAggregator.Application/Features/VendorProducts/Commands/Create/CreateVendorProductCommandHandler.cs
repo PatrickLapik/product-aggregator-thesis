@@ -24,7 +24,6 @@ public class CreateVendorProductHandler(
         
         if (existingVendorProduct is not null)
         {
-            // Update price here and early return
         }
         
         Product? existingProduct = null;
