@@ -97,6 +97,34 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("Media");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.OutboxMessagesEF", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OccuredOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ProcessedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OutboxMessages");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.PriceEF", b =>
                 {
                     b.Property<Guid>("Id")

@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MediaEF> Media { get; set; }
     public DbSet<ProductMediaEF> ProductMedia { get; set; }
     public DbSet<PriceEF> Prices { get; set; }
+    public DbSet<OutboxMessagesEF> OutboxMessages { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

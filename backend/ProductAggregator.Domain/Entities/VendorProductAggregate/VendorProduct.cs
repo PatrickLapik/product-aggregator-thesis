@@ -28,7 +28,7 @@ public class VendorProduct : AggregateRoot
         Title = title;
         Description = description;
     }
-    
+
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
     public Url Url { get; private set; }

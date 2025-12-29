@@ -17,7 +17,7 @@ public class CreateVendorProductHandler(
     IUnitOfWork unitOfWork,
     IVendorProductRepository vendorProductRepository,
     IProductRepository productRepository,
-    IPriceRepository priceRepository,
+    // IPriceRepository priceRepository,
     IContextProviderService contextProviderService,
     IPrompt<VendorProductMatchRequest> promptBuilder,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
@@ -31,8 +31,8 @@ public class CreateVendorProductHandler(
         
         if (existingVendorProduct is not null)
         {
-            var currentPrice = await priceRepository
-                .GetCurrentPrice(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
+            // var currentPrice = await priceRepository
+            //     .GetCurrentPrice(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
             
             var newPrice = new Price(
                 PriceId.From(Guid.NewGuid()),
@@ -44,13 +44,13 @@ public class CreateVendorProductHandler(
                 DateTime.UtcNow
             );
             
-            if (currentPrice.IsChanged(newPrice))
-            {
-                currentPrice.Expire();
-                await priceRepository.UpdateAsync(currentPrice, cancellationToken);        
+            // if (currentPrice.IsChanged(newPrice))
+            // {
+            //     currentPrice.Expire();
+            //     await priceRepository.UpdateAsync(currentPrice, cancellationToken);        
 
-                await priceRepository.CreateAsync(newPrice, cancellationToken);
-            }
+            //     await priceRepository.CreateAsync(newPrice, cancellationToken);
+            // }
             
             await unitOfWork.SaveChangesAsync(cancellationToken);
             
@@ -133,7 +133,7 @@ public class CreateVendorProductHandler(
         
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
         
-        await priceRepository.CreateAsync(productPrice, cancellationToken);
+        // await priceRepository.CreateAsync(productPrice, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken); 
         
