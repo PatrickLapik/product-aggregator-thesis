@@ -49,5 +49,9 @@ public class Price : AggregateRoot
             Type != newPrice.Type;
     }
     
-    public void Expire() => ValidTo = DateTime.UtcNow;
+    public Price Expire() 
+    {
+        ValidTo = DateTime.UtcNow;
+        return this;
+    }
 }

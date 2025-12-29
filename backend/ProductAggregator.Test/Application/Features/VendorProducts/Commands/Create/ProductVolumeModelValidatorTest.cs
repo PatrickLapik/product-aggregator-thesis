@@ -1,6 +1,4 @@
 using FluentValidation.TestHelper;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
-using ProductAggregator.Test.Builders;
 using static ProductAggregator.Application.Features.VendorProducts.Commands.Create.CreateVendorProductCommandValidator;
 
 namespace ProductAggregator.Test.Application.Features.VendorProducts.Commands.Create;
