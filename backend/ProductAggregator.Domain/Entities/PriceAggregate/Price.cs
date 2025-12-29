@@ -4,7 +4,7 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Exceptions;
 
-public class Price : IAggregateRoot
+public class Price : AggregateRoot
 {
     private Price() {}
 

@@ -2,7 +2,7 @@ using ProductAggregator.Domain.Abstractions;
 
 namespace ProductAggregator.Domain.Entities.CategoryAggregate;
 
-public class Category : IAggregateRoot
+public class Category : AggregateRoot
 {
     private Category() {}
     public Category(CategoryId id, CategoryName name, CategoryId? parentCategoryId = null)

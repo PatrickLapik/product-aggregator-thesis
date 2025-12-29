@@ -3,7 +3,7 @@ using ProductAggregator.Domain.Abstractions;
 
 namespace ProductAggregator.Domain.Entities.VendorAggregate;
 
-public class Vendor : IAggregateRoot
+public class Vendor : AggregateRoot
 {
     private Vendor() {}
     

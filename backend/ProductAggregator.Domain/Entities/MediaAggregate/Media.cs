@@ -3,7 +3,7 @@ using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Domain.Entities.MediaAggregate;
 
-public class Media : IAggregateRoot
+public class Media : AggregateRoot
 {
     private Media() { }
 

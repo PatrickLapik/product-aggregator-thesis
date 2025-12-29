@@ -1,12 +1,12 @@
-using System.Collections.Immutable;
 using Pgvector;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Domain.Entities.VendorProductAggregate;
 
-public class VendorProduct
+public class VendorProduct : AggregateRoot
 {
     private VendorProduct() { }
 

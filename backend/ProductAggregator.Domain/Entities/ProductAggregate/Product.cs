@@ -1,11 +1,10 @@
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
-using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Domain.Entities.VolumeAggregate;
 
 namespace ProductAggregator.Domain.Entities.ProductAggregate;
 
-public class Product : IAggregateRoot
+public class Product : AggregateRoot
 {
     private Product() { }
 
