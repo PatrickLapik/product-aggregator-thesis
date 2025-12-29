@@ -1,5 +1,8 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace ProductAggregator.Infrastructure.Data.Entities;
 
+[Table("OutboxMessages")]
 public class OutboxMessagesEF
 {
     public Guid Id { get; set; }
