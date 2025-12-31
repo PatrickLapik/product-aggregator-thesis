@@ -8,5 +8,5 @@ public interface IPriceRepository
 {
     Task<PriceId> CreateAsync(Price price, CancellationToken cancellationToken = default);
     Task<PriceId> UpdateAsync(Price price, CancellationToken cancellationToken = default);
-    Task<Price> GetCurrentPrice(VendorId vendorId, ProductId productId, CancellationToken cancellationToken = default);
+    Task<Price> GetCurrentPriceAsync(VendorId vendorId, ProductId productId, CancellationToken cancellationToken = default);
 }

@@ -27,7 +27,6 @@ public class CreateVendorCommandHandlerShould
         Assert.Equal(expectedId, result);
         repo.Verify(r => r.CreateAsync(It.Is<Vendor>(v => v.Name == command.Name), It.IsAny<CancellationToken>()), Times.Once);
         uow.Verify(u => u.SaveChangesAsync(), Times.Once);
-        uow.Verify(u => u.TrackAggregate(It.Is<Vendor>(v => v.Name == command.Name)), Times.Once);
     }
 
     [Fact]

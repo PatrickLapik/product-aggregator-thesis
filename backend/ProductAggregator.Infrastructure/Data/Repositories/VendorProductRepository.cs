@@ -8,8 +8,8 @@ using ProductAggregator.Infrastructure.Mappers;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 
-public class VendorProductRepository(AppDbContext context, VendorProductMapper mapper, IUnitOfWork uow) 
-    : BaseRepository<VendorProduct>(uow), IVendorProductRepository
+public class VendorProductRepository(AppDbContext context, VendorProductMapper mapper) 
+    : IVendorProductRepository
 {
     public async Task<VendorProduct?> GetBySkuAsync(string sku, CancellationToken cancellationToken)
     {
@@ -19,7 +19,7 @@ public class VendorProductRepository(AppDbContext context, VendorProductMapper m
         if (vendorProductEF == null)
             return null;
 
-        return Track(mapper.ToAggregate(vendorProductEF));
+        return mapper.ToAggregate(vendorProductEF);
     }
     
     public async Task<(VendorId, ProductId)> CreateAsync(VendorProduct vendorProduct, CancellationToken cancellationToken)
@@ -27,8 +27,6 @@ public class VendorProductRepository(AppDbContext context, VendorProductMapper m
         var vendorProductEF = mapper.ToEF(vendorProduct);
         
         await context.VendorProducts.AddAsync(vendorProductEF, cancellationToken);
-        
-        Track(vendorProduct);
         
         return (vendorProduct.VendorId, vendorProduct.ProductId);
     }

@@ -1,3 +1,4 @@
+using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Infrastructure.Data.Entities;
 using Riok.Mapperly.Abstractions;
 

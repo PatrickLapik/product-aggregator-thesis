@@ -5,8 +5,8 @@ using ProductAggregator.Domain.Abstractions;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 
-public class VendorRepository(AppDbContext context, VendorMapper mapper, IUnitOfWork uow) 
-    : BaseRepository<Vendor>(uow), IVendorRepository
+public class VendorRepository(AppDbContext context, VendorMapper mapper) 
+    : IVendorRepository
 {
     public async Task<VendorId> CreateAsync(Vendor vendor, CancellationToken cancellationToken)
     {
@@ -14,6 +14,6 @@ public class VendorRepository(AppDbContext context, VendorMapper mapper, IUnitOf
 
         await context.AddAsync(vendorEf, cancellationToken);
 
-        return Track(vendor).Id;
+        return vendor.Id;
     }
 }

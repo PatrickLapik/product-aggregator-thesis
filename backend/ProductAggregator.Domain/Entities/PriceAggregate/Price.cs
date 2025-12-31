@@ -1,8 +1,10 @@
 using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Domain.Entities.PriceAggregate;
+using ProductAggregator.Domain.Entities.PriceAggregate.Events;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Exceptions;
+
+namespace ProductAggregator.Domain.Entities.PriceAggregate;
 
 public class Price : AggregateRoot
 {
@@ -41,12 +43,10 @@ public class Price : AggregateRoot
     public DateTime ValidFrom { get; private set; }
     public DateTime? ValidTo { get; private set; }
     
-    public bool IsChanged(Price newPrice)
+    public Price MarkAsCurrentPrice()
     {
-        return
-            Amount != newPrice.Amount || 
-            PriceMultiplier != newPrice.PriceMultiplier ||
-            Type != newPrice.Type;
+        Raise(new NewVendorProductPriceRecieved(this));
+        return this;
     }
     
     public Price Expire() 

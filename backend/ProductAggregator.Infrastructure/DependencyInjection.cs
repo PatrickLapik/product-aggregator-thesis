@@ -12,6 +12,7 @@ using OllamaSharp;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Infrastructure.Services.AI.Prompts;
 using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -55,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();
+        services.AddScoped<IPriceRepository, PriceRepository>();
         
         //mappers
         services.AddScoped<VendorMapper>();
