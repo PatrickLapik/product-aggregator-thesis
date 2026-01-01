@@ -72,7 +72,7 @@ public class CreateVendorProductHandler(
 
         // if (existingProduct is null)
         // {
-        //     var searchable = new CreateVendorProductModelWithEmbedding(
+        //     var searchable = new VendorProductModelWithEmbedding(
         //         command.VendorProduct,
         //         new Pgvector.Vector(embedding.Vector)
         //     );

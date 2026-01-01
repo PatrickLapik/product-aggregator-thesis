@@ -2,6 +2,6 @@ namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create.
 
 public sealed class VendorProductMatchRequest
 {
-    public CreateVendorProductModel Target { get; set; } = null!; 
+    public VendorProductModel Target { get; set; } = null!; 
     public List<VendorProductContext> Canditates { get; set; } = null!;
 }

@@ -6,7 +6,7 @@ namespace ProductAggregator.Infrastructure.Services.AI;
 
 public class ContextProviderService(AppDbContext context) : IContextProviderService
 {
-    public async Task<List<VendorProductContext>> GetSimilarVendorProductsAsync(CreateVendorProductModelWithEmbedding vendorProduct, CancellationToken cancellationToken)
+    public async Task<List<VendorProductContext>> GetSimilarVendorProductsAsync(VendorProductModelWithEmbedding vendorProduct, CancellationToken cancellationToken)
     {
         var embedding = vendorProduct.Embedding;
         var title = vendorProduct.Model.Title ?? "";

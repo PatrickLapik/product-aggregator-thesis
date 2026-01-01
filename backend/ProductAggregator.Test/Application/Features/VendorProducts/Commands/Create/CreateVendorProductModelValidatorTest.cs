@@ -4,19 +4,19 @@ using static ProductAggregator.Application.Features.VendorProducts.Commands.Crea
 
 namespace ProductAggregator.Test.Application.Features.VendorProducts.Commands.Create;
 
-public class CreateVendorProductModelValidatorShould
+public class VendorProductModelValidatorShould
 {
-    private readonly CreateVendorProductModelValidator validator;
+    private readonly VendorProductModelValidator validator;
 
-    public CreateVendorProductModelValidatorShould()
+    public VendorProductModelValidatorShould()
     {
-        validator = new CreateVendorProductModelValidator();
+        validator = new VendorProductModelValidator();
     }
 
     [Fact]
     public void PassIfProductIsNull()
     {
-        var model = new CreateVendorProductModel
+        var model = new VendorProductModel
         {
             Url = "http://example.com/product",
             Product = null
@@ -30,7 +30,7 @@ public class CreateVendorProductModelValidatorShould
     [Fact]
     public void FailIfProductEanIsInvalid()
     {
-        var model = new CreateVendorProductModel
+        var model = new VendorProductModel
         {
             Url = "http://example.com/product",
             Product = new ProductModel

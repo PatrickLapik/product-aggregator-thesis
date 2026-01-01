@@ -1,6 +1,8 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.Behaviors;
+using ProductAggregator.Application.Services;
 
 namespace ProductAggregator.Application;
 
@@ -15,6 +17,8 @@ public static class DependencyInjection
         });
         
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+        
+        services.AddScoped<IVendorProductCreationService, VendorProductCreationService>();
 
         return services;
     }

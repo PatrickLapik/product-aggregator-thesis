@@ -6,5 +6,5 @@ namespace ProductAggregator.Application.IntegrationEvents.VendorProduct;
 
 public record VendorProductMatchNotFoundViaEanIntegrationEvent(
     VendorId VendorId,
-    CreateVendorProductModel Model
+    VendorProductModel Model
 ): IIntegrationEvent;

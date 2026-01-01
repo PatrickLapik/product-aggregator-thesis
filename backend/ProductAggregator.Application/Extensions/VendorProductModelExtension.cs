@@ -1,18 +1,15 @@
 using Pgvector;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Common;
-using ProductAggregator.Domain.Entities.NutritionAggregate;
-using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
-using ProductAggregator.Domain.Entities.VolumeAggregate;
 
 namespace ProductAggregator.Application.Extensions;
 
-public static class CreateVendorProductModelExtension
+public static class VendorProductModelExtension
 {
-    public static string ToEmbeddingFormat(this CreateVendorProductModel model)
+    public static string ToEmbeddingFormat(this VendorProductModel model)
     {
         if (model == null) return String.Empty;
         
@@ -30,7 +27,7 @@ public static class CreateVendorProductModelExtension
         ;
     }
     
-    public static VendorProduct ToVendorProductAggregate(this CreateVendorProductModel model, VendorId vendorId, ProductId productId, Vector embedding)
+    public static VendorProduct ToVendorProductAggregate(this VendorProductModel model, VendorId vendorId, ProductId productId, Vector embedding)
     {
         var (title, description) = (model?.Title, model?.Description);
 

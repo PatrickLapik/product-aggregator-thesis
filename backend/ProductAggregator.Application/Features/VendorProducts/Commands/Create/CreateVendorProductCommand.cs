@@ -5,10 +5,10 @@ namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public record CreateVendorProductCommand(
     Guid VendorId,
-    CreateVendorProductModel VendorProduct
+    VendorProductModel VendorProduct
 ) : IRequest;
 
-public sealed class CreateVendorProductModel
+public sealed class VendorProductModel
 {
     public string Url { get; init; } = null!;
     public string Sku { get; init; } = null!;

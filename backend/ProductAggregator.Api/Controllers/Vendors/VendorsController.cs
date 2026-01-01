@@ -26,7 +26,7 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
     {
         var command = new CreateVendorProductCommand(
             Guid.Parse("cac06c6e-3b66-4c17-bbab-ad7f06b60563"),
-            new CreateVendorProductModel
+            new VendorProductModel
             {
                 Url = "https://example.com/apple-gaia",
                 Sku = "mulonmunn",

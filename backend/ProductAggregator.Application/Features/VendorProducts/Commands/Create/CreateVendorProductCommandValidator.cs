@@ -15,12 +15,12 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
 
         RuleFor(x => x.VendorProduct)
             .NotNull()
-            .SetValidator(new CreateVendorProductModelValidator());
+            .SetValidator(new VendorProductModelValidator());
     }
 
-    public sealed class CreateVendorProductModelValidator : AbstractValidator<CreateVendorProductModel>
+    public sealed class VendorProductModelValidator : AbstractValidator<VendorProductModel>
     {
-        public CreateVendorProductModelValidator()
+        public VendorProductModelValidator()
         {
             RuleFor(x => x.Url)
                 .NotEmpty()
