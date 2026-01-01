@@ -10,57 +10,66 @@ using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Common;
+using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductHandler(
     IUnitOfWork uow,
     IVendorProductRepository vendorProductRepository,
-    IProductRepository productRepository,
     IPriceRepository priceRepository,
     IContextProviderService contextProviderService,
     IPrompt<VendorProductMatchRequest> promptBuilder,
-    IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     IChatClient chatClient
-    ) : IRequestHandler<CreateVendorProductCommand>
+) : IRequestHandler<CreateVendorProductCommand>
 {
     public async Task Handle(CreateVendorProductCommand command, CancellationToken cancellationToken)
     {
         var existingVendorProduct = await vendorProductRepository
             .GetBySkuAsync(command.VendorProduct.Sku, cancellationToken);
         
-        
-        if (existingVendorProduct is not null)
+        if (existingVendorProduct is null)
         {
-            var currentPrice = await priceRepository
-                .GetCurrentPriceAsync(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
+            uow.AddIntegrationEvent(
+                new VendorProductMatchNotFoundViaSkuIntegrationEvent(VendorId.From(command.VendorId), command.VendorProduct)
+            );
 
-            var newPrice = command.VendorProduct.Price
-                .ToPriceAggregate(currentPrice.VendorId, currentPrice.ProductId);
-
-            if (!currentPrice.IsSameAs(newPrice))
-            {
-                currentPrice.Expire();
-                
-                await priceRepository.CreateAsync(newPrice, cancellationToken);
-            }
-            
             await uow.SaveChangesAsync(cancellationToken);
-            
+
             return;
         }
-        
-        // Product? existingProduct = null;
-        
+
+        var currentPrice = await priceRepository
+            .GetCurrentPriceAsync(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
+
+        var newPrice = command.VendorProduct.Price
+            .ToPriceAggregate(currentPrice.VendorId, currentPrice.ProductId);
+
+        if (!currentPrice.IsSameAs(newPrice))
+        {
+            currentPrice.Expire();
+
+            await priceRepository.CreateAsync(newPrice, cancellationToken);
+        }
+
+        await uow.SaveChangesAsync(cancellationToken);
+
+        return;
+
+
         // var ean = command.VendorProduct.Product?.Ean;
-        
-        // if (ean is not null)
-        //     existingProduct = await productRepository
-        //         .GetByEanAsync(ean, cancellationToken);
-        
+
+        // var existingProduct = ean == null ? null : 
+        //     await productRepository.GetByEanAsync(ean, cancellationToken);
+
+        // if (existingProduct is not null) 
+        // {
+
+        // }
+
         // var embedding = await embeddingGenerator
         //     .GenerateAsync(command.VendorProduct.ToEmbeddingFormat(), cancellationToken: cancellationToken);
-        
+
         // if (existingProduct is null)
         // {
         //     var searchable = new CreateVendorProductModelWithEmbedding(
@@ -70,23 +79,23 @@ public class CreateVendorProductHandler(
 
         //     var canditates = await contextProviderService
         //         .GetSimilarVendorProductsAsync(searchable, cancellationToken);
-            
+
         //     var promptData = new VendorProductMatchRequest()
         //     {
         //         Target = command.VendorProduct,
         //         Canditates = canditates 
         //     };
-            
+
         //     var prompt = promptBuilder.BuildMessages(promptData);
-            
+
         //     var match = await chatClient
         //         .GetResponseAsync<VendorProductMatchResponse>(prompt, cancellationToken: cancellationToken);
-            
+
         //     if (match.Result.ProductId.HasValue)
         //         existingProduct = await productRepository
         //             .GetById(ProductId.From(match.Result.ProductId.Value), cancellationToken);
         // }
-        
+
         // if (existingProduct is null)
         // {
         //     var product = command.VendorProduct.ToProductAggregate();
@@ -95,15 +104,15 @@ public class CreateVendorProductHandler(
         //     // create categories, upload media to R2
         //     existingProduct = product;
         // }
-        
+
         // Text? title = command.VendorProduct.Title is not null 
         //     ? Text.From(command.VendorProduct.Title) : null;
 
         // Text? description = command.VendorProduct.Description is not null 
         //     ? Text.From(command.VendorProduct.Description) : null;
-        
+
         // VendorId vendorId = VendorId.From(command.VendorId);
-        
+
         // var vendorProduct = new VendorProduct(
         //     vendorId, 
         //     existingProduct.Id,
@@ -113,7 +122,7 @@ public class CreateVendorProductHandler(
         //     title,
         //     description
         // );
-        
+
         // var productPrice = new Price(
         //     PriceId.From(Guid.NewGuid()),
         //     vendorId,
@@ -123,13 +132,13 @@ public class CreateVendorProductHandler(
         //     command.VendorProduct.Price.Type,
         //     DateTime.UtcNow
         // );
-        
+
         // await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
-        
+
         // // await priceRepository.CreateAsync(productPrice, cancellationToken);
 
         // await uow.SaveChangesAsync(cancellationToken); 
-        
+
         // return;
     }
 }

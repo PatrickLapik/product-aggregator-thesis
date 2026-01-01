@@ -29,9 +29,13 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
             new CreateVendorProductModel
             {
                 Url = "https://example.com/apple-gaia",
-                Sku = "selver-sdf2",
+                Sku = "mulonmunn",
                 Title = "Apple Gaia, kg",
                 Description = "Crunchy red delicous apple",
+                Product = new ProductModel
+                {
+                    Ean = "4742870010944"   
+                },
                 Price = new PriceModel
                 {
                     Amount = 1m,
