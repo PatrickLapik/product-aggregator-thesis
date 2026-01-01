@@ -5,7 +5,6 @@ namespace ProductAggregator.Infrastructure.Data.Repositories;
 
 public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWork
 {
-    private readonly List<AggregateRoot> _aggregates = [];
     private readonly AppDbContext _db = context;
     private readonly IPublisher _publisher = publisher;
 
@@ -16,16 +15,12 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
         await _db.SaveChangesAsync(cancellationToken);
     } 
     
-    public void TrackAggregate(AggregateRoot aggregate)
-    {
-        if (!_aggregates.Contains(aggregate))
-            _aggregates.Add(aggregate);
-    }
-    
     private async Task PublishDomainEvents()
     {
-        var events = _aggregates
-            .SelectMany(a => a.DomainEvents) 
+        var events = _db
+            .ChangeTracker
+            .Entries<AggregateRoot>()
+            .SelectMany(a => a.Entity.DomainEvents)
             .ToList();
         
         foreach (var e in events)

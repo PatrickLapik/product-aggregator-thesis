@@ -16,8 +16,10 @@ public class ProductRepository(AppDbContext context)
 
     public async Task<Product?> GetByEanAsync(string ean, CancellationToken cancellationToken)
     {
+        var eanVo = Ean.From(ean);
+
         var product = await context.Products
-            .FirstOrDefaultAsync(p => p.Ean != null && p.Ean.Value == ean, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Ean == eanVo, cancellationToken);
 
         if (product == null)
             return null;
@@ -28,7 +30,7 @@ public class ProductRepository(AppDbContext context)
     public async Task<Product?> GetById(ProductId id, CancellationToken cancellationToken)
     {
         var product = await context.Products
-            .FirstOrDefaultAsync(p => p.Id == id.Value, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (product is null)
             return null;

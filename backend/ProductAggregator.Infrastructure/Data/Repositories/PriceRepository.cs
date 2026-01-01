@@ -26,10 +26,9 @@ public class PriceRepository(AppDbContext context) : IPriceRepository
     {
         var currentPrice = await context
             .Prices
-            .AsNoTracking()
             .Where(
-                p => p.VendorId == vendorId.Value &&
-                p.ProductId == productId.Value &&
+                p => p.VendorId == vendorId &&
+                p.ProductId == productId &&
                 p.ValidTo == null
             )
             .SingleAsync(cancellationToken);

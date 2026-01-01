@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
@@ -11,8 +12,10 @@ public class VendorProductRepository(AppDbContext context)
 {
     public async Task<VendorProduct?> GetBySkuAsync(string sku, CancellationToken cancellationToken)
     {
+        var skuVo = Text.From(sku); 
+
         var vendorProduct = await context.VendorProducts
-            .FirstOrDefaultAsync(vp => vp.Sku != null && vp.Sku.Value == sku, cancellationToken);
+            .FirstOrDefaultAsync(vp => vp.Sku == skuVo, cancellationToken);
 
         if (vendorProduct == null)
             return null;
