@@ -14,7 +14,7 @@ public sealed class VendorProductModel
     public string Sku { get; init; } = null!;
     public string? Title { get; init; }
     public string? Description { get; init; }
-    public ProductModel? Product { get; init; }
+    public ProductModel Product { get; init; } = null!;
     public PriceModel Price { get; init; } = null!;
 }
 

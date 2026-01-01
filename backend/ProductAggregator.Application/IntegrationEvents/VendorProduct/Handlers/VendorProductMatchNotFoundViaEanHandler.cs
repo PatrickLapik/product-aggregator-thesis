@@ -5,7 +5,6 @@ using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers;
 
@@ -45,11 +44,9 @@ public class VendorProductMatchNotFoundViaEanHandler(
         var existingProduct = match.Result.ProductId != null ? await productRepository 
             .GetById(match.Result.ProductId.Value, cancellationToken) : null;
         
-        var productId = existingProduct != null ? existingProduct.Id : ProductId.From(Guid.NewGuid());
-
         await vendorProductCreationService.CreateVendorProductAsync(
             notification.VendorId,
-            productId,
+            existingProduct?.Id,
             notification.Model,
             embedding.ToPgVector(),
             cancellationToken

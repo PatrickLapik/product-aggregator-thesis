@@ -12,6 +12,7 @@ namespace ProductAggregator.Application.Services;
 
 public class VendorProductCreationService(
     IUnitOfWork uow,
+    IProductRepository productRepository,
     IVendorProductRepository vendorProductRepository,
     IPriceRepository priceRepository,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator
@@ -19,7 +20,7 @@ public class VendorProductCreationService(
 {
     public async Task CreateVendorProductAsync(
         VendorId vendorId, 
-        ProductId productId, 
+        ProductId? productId, 
         VendorProductModel model, 
         CancellationToken cancellationToken = default)
     {
@@ -31,16 +32,25 @@ public class VendorProductCreationService(
     
     public async Task CreateVendorProductAsync(
         VendorId vendorId, 
-        ProductId productId, 
+        ProductId? productId, 
         VendorProductModel model,
         Vector embedding,
         CancellationToken cancellationToken = default)
     {
+        if (productId is null) 
+        {
+            productId = ProductId.From(Guid.NewGuid());
+            
+            var product = model.Product.ToProductAggregate(productId);
+            
+            await productRepository.CreateAsync(product, cancellationToken);
+        }
+
         var vendorProduct = model
-            .ToVendorProductAggregate(vendorId, productId, embedding);
+            .ToVendorProductAggregate(vendorId, productId.Value, embedding);
 
         var price = model
-            .Price.ToPriceAggregate(vendorId, productId);
+            .Price.ToPriceAggregate(vendorId, productId.Value);
 
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
 

@@ -40,9 +40,8 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .NotEmpty()
                 .WithMessage("SKU is required");
 
-            RuleFor(x => x.Product!)
-                .SetValidator(new ProductModelValidator())
-                .ValidateWhenNotNull();
+            RuleFor(x => x.Product)
+                .SetValidator(new ProductModelValidator());
         }
     }
     

@@ -9,14 +9,14 @@ public interface IVendorProductCreationService
 {
     Task CreateVendorProductAsync(
         VendorId vendorId,
-        ProductId productId,
+        ProductId? productId,
         VendorProductModel model, 
         CancellationToken cancellationToken = default
     );
     
     Task CreateVendorProductAsync(
         VendorId vendorId,
-        ProductId productId,
+        ProductId? productId,
         VendorProductModel model,
         Vector embedding,
         CancellationToken cancellationToken = default
