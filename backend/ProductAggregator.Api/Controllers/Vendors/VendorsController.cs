@@ -25,7 +25,7 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
     public async Task<IActionResult> Test()
     {
         var command = new CreateVendorProductCommand(
-            Guid.Parse("cac06c6e-3b66-4c17-bbab-ad7f06b60563"),
+            Guid.Parse("e31bed23-0851-4c27-8b89-96a636a67606"),
             new VendorProductModel
             {
                 Url = "https://example.com/apple-gaia",

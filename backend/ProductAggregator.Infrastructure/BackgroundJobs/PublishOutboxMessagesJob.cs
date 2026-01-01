@@ -42,6 +42,7 @@ public class PublishOutboxMessagesJob(
             catch (Exception ex)
             {
                 m.Error = ex.Message;
+                m.ProcessedOn = DateTime.UtcNow;
                 _db.OutboxMessages.Update(m);
             }
         }

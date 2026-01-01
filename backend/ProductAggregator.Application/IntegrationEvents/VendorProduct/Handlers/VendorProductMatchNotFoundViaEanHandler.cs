@@ -5,6 +5,7 @@ using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers;
 
@@ -41,8 +42,8 @@ public class VendorProductMatchNotFoundViaEanHandler(
         var match = await chatClient
             .GetResponseAsync<VendorProductMatchResponse>(prompt, cancellationToken: cancellationToken);
         
-        var existingProduct = match.Result.ProductId != null ? await productRepository 
-            .GetById(match.Result.ProductId.Value, cancellationToken) : null;
+        var existingProduct = match.Result.ProductId.HasValue ? await productRepository 
+            .GetById(ProductId.From(match.Result.ProductId.Value), cancellationToken) : null;
         
         await vendorProductCreationService.CreateVendorProductAsync(
             notification.VendorId,

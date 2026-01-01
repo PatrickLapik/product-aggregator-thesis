@@ -14,8 +14,7 @@ public class ProductTypeConfiguration : IEntityTypeConfiguration<Product>
     {
         builder
             .Property(e => e.Ean) 
-            .HasMaxLength(13)
-            .IsRequired();
+            .HasMaxLength(13);
 
         builder
             .HasIndex(e => e.Ean)
@@ -36,7 +35,8 @@ public class ProductTypeConfiguration : IEntityTypeConfiguration<Product>
         
         builder
             .HasMany<Media>()
-            .WithMany();
+            .WithMany()
+            .UsingEntity("ProductMedia");
         
         builder
             .HasShadowTimestamps();

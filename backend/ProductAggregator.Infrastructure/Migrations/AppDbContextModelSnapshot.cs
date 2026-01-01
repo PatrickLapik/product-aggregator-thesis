@@ -26,21 +26,6 @@ namespace ProductAggregator.Infrastructure.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("MediaProduct", b =>
-                {
-                    b.Property<Guid>("MediaId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("MediaId", "ProductId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("MediaProduct");
-                });
-
             modelBuilder.Entity("ProductAggregator.Domain.Entities.CategoryAggregate.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -177,7 +162,6 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Ean")
-                        .IsRequired()
                         .HasMaxLength(13)
                         .HasColumnType("character varying(13)");
 
@@ -328,19 +312,19 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("OutboxMessages");
                 });
 
-            modelBuilder.Entity("MediaProduct", b =>
+            modelBuilder.Entity("ProductMedia", b =>
                 {
-                    b.HasOne("ProductAggregator.Domain.Entities.MediaAggregate.Media", null)
-                        .WithMany()
-                        .HasForeignKey("MediaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid");
 
-                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MediaId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductMedia");
                 });
 
             modelBuilder.Entity("ProductAggregator.Domain.Entities.NutritionAggregate.ProductNutrition", b =>
@@ -381,6 +365,21 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
                         .WithOne("Volume")
                         .HasForeignKey("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProductMedia", b =>
+                {
+                    b.HasOne("ProductAggregator.Domain.Entities.MediaAggregate.Media", null)
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
