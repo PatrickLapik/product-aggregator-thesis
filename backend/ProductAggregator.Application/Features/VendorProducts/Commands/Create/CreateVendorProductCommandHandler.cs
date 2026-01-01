@@ -32,39 +32,17 @@ public class CreateVendorProductHandler(
         
         if (existingVendorProduct is not null)
         {
-            uow.TrackAggregate(existingVendorProduct);
-
             var currentPrice = await priceRepository
                 .GetCurrentPriceAsync(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
 
-            uow.TrackAggregate(currentPrice);
-            
-            var price = command.VendorProduct.Price;
+            var newPrice = command.VendorProduct.Price
+                .ToPriceAggregate(currentPrice.VendorId, currentPrice.ProductId);
 
-            var hasChanged = 
-                currentPrice.Amount.Value != price.Amount ||
-                currentPrice.PriceMultiplier.Value != price.PriceMulitplier ||
-                currentPrice.Type != price.Type;
-            
-            if (hasChanged)
+            if (!currentPrice.IsSameAs(newPrice))
             {
-                var newPrice = new Price(
-                    PriceId.From(Guid.NewGuid()),
-                    existingVendorProduct.VendorId,
-                    existingVendorProduct.ProductId,
-                    PriceAmount.From(command.VendorProduct.Price.Amount),
-                    PriceMultiplier.From(command.VendorProduct.Price.PriceMulitplier),
-                    command.VendorProduct.Price.Type,
-                    DateTime.UtcNow
-                );
-                
                 currentPrice.Expire();
                 
-                await priceRepository.UpdateAsync(currentPrice, cancellationToken);
-                
                 await priceRepository.CreateAsync(newPrice, cancellationToken);
-                
-                uow.TrackAggregate(newPrice);
             }
             
             await uow.SaveChangesAsync(cancellationToken);

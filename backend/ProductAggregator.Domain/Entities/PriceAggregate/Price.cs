@@ -49,6 +49,14 @@ public class Price : AggregateRoot
         return this;
     }
     
+    public bool IsSameAs(Price other)
+    {
+        return 
+            Amount == other.Amount &&
+            PriceMultiplier == other.PriceMultiplier &&
+            Type == other.Type;
+    }
+    
     public Price Expire() 
     {
         ValidTo = DateTime.UtcNow;

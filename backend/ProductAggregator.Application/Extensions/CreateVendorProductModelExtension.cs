@@ -28,8 +28,6 @@ public static class CreateVendorProductModelExtension
     
     public static Product ToProductAggregate(this CreateVendorProductModel model)
     {
-        var nutritionId = ProductNutritionId.From(Guid.NewGuid());
-        var volumeId = ProductVolumeId.From(Guid.NewGuid());
         var productId = ProductId.From(Guid.NewGuid());
         var ean = model.Product?.Ean;
         ProductNutrition? nutrition = null;
@@ -37,6 +35,8 @@ public static class CreateVendorProductModelExtension
         ProductMeta? meta = null;
 
         if (model.Product?.Nutrition is { } n)
+        {
+            var nutritionId = ProductNutritionId.From(Guid.NewGuid());
             nutrition = new ProductNutrition(
                 nutritionId,
                 productId,
@@ -51,8 +51,11 @@ public static class CreateVendorProductModelExtension
                 n.Alcohol.HasValue ? NutrientAmount.From(n.Alcohol.Value) : null,
                 n.Calories.HasValue ? NutrientAmount.From(n.Calories.Value) : null
             );
+        }
 
         if (model.Product?.Volume is { } v)
+        {
+            var volumeId = ProductVolumeId.From(Guid.NewGuid());
             volume = new ProductVolume(
                 volumeId,
                 productId,
@@ -61,6 +64,7 @@ public static class CreateVendorProductModelExtension
                 null,
                 null
             );
+        }
 
         if (model.Product?.Meta is { } m)
             meta = new ProductMeta(

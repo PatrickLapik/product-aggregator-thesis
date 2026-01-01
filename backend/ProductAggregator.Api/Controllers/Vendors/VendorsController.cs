@@ -58,8 +58,6 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
             DateTime.UtcNow
         ); 
 
-        uow.TrackAggregate(price);
-        
         price.Expire();
         
         await uow.SaveChangesAsync();
