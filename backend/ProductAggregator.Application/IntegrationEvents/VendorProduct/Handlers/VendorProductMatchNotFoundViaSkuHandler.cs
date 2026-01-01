@@ -23,9 +23,7 @@ public class VendorProductMatchNotFoundViaSkuHandler(
             uow.AddIntegrationEvent(
                 new VendorProductMatchNotFoundViaEanIntegrationEvent(notification.VendorId, notification.Model)
             );
-            
-            await uow.SaveChangesAsync(cancellationToken);
-            
+
             return;
         }
         

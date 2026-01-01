@@ -1,15 +1,8 @@
 using MediatR;
 using ProductAggregator.Application.Extensions;
-using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.Entities.ProductAggregate;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
-using Microsoft.Extensions.AI;
-using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
@@ -17,10 +10,7 @@ namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 public class CreateVendorProductHandler(
     IUnitOfWork uow,
     IVendorProductRepository vendorProductRepository,
-    IPriceRepository priceRepository,
-    IContextProviderService contextProviderService,
-    IPrompt<VendorProductMatchRequest> promptBuilder,
-    IChatClient chatClient
+    IPriceRepository priceRepository
 ) : IRequestHandler<CreateVendorProductCommand>
 {
     public async Task Handle(CreateVendorProductCommand command, CancellationToken cancellationToken)

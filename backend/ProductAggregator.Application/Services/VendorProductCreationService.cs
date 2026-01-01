@@ -11,7 +11,6 @@ using ProductAggregator.Domain.Entities.VendorAggregate;
 namespace ProductAggregator.Application.Services;
 
 public class VendorProductCreationService(
-    IUnitOfWork uow,
     IProductRepository productRepository,
     IVendorProductRepository vendorProductRepository,
     IPriceRepository priceRepository,
@@ -55,7 +54,5 @@ public class VendorProductCreationService(
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
 
         await priceRepository.CreateAsync(price, cancellationToken);
-
-        await uow.SaveChangesAsync(cancellationToken);
     }
 }

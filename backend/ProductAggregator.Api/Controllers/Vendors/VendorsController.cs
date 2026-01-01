@@ -34,7 +34,7 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
                 Description = "Crunchy red delicous apple",
                 Product = new ProductModel
                 {
-                    Ean = "4742870010944"   
+                    Ean = "4740029043119"
                 },
                 Price = new PriceModel
                 {

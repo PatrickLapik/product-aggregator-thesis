@@ -12,6 +12,9 @@ using Microsoft.Extensions.Options;
 using ProductAggregator.Infrastructure.Services.AI.Prompts;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.PriceAggregate;
+using Quartz;
+using Quartz.AspNetCore;
+using ProductAggregator.Infrastructure.BackgroundJobs;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -56,6 +59,26 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();
         services.AddScoped<IPriceRepository, PriceRepository>();
+        
+        services.AddQuartz(q =>
+        {
+            var jobKey = new JobKey("PublishOutboxMessagesJob"); 
+            q.AddJob<PublishOutboxMessagesJob>(opts => opts.WithIdentity(jobKey));
+            
+            q.AddTrigger(opts => opts
+                .ForJob(jobKey)                
+                .WithIdentity("PublishOutboxMessagesJob-trigger")
+                .WithSimpleSchedule(schedule => schedule
+                    .WithIntervalInSeconds(10)
+                    .RepeatForever())
+            );
+        });
+        
+        services.AddQuartzServer(options =>
+        {
+            options.WaitForJobsToComplete = true;
+            options.AwaitApplicationStarted = true;
+        });
 
         return services;
     }
