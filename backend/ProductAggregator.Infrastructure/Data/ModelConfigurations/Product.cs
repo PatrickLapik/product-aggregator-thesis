@@ -1,23 +1,44 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.MediaAggregate;
+using ProductAggregator.Domain.Entities.NutritionAggregate;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VolumeAggregate;
+using ProductAggregator.Infrastructure.Data.Extensions;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class ProductEFTypeConfiguration : IEntityTypeConfiguration<ProductEF>
+public class ProductTypeConfiguration : IEntityTypeConfiguration<Product>
 {
-    public void Configure(EntityTypeBuilder<ProductEF> builder)
+    public void Configure(EntityTypeBuilder<Product> builder)
     {
         builder
             .Property(e => e.Ean) 
             .HasMaxLength(13)
             .IsRequired();
-        
-        builder
-            .ComplexProperty(e => e.Meta, d => d.ToJson());
 
         builder
             .HasIndex(e => e.Ean)
             .IsUnique();
+        
+        builder
+            .ComplexProperty(e => e.Meta, d => d.ToJson());
+        
+        builder
+            .HasOne(p => p.Nutrition)
+            .WithOne()
+            .HasForeignKey<ProductNutrition>(n => n.ProductId);
+            
+        builder
+            .HasOne(p => p.Volume)
+            .WithOne()
+            .HasForeignKey<ProductVolume>(v => v.ProductId);
+        
+        builder
+            .HasMany<Media>()
+            .WithMany();
+        
+        builder
+            .HasShadowTimestamps();
     } 
 }

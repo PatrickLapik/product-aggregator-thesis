@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.VolumeAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class ProductVolumeEFTypeConfiguration : IEntityTypeConfiguration<ProductVolumeEf>
+public class ProductVolumeTypeConfiguration : IEntityTypeConfiguration<ProductVolume>
 {
-    public void Configure(EntityTypeBuilder<ProductVolumeEf> builder)
+    public void Configure(EntityTypeBuilder<ProductVolume> builder)
     {
     }
 }

@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Infrastructure.Data.Extensions;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class VendorEFTypeConfiguration : IEntityTypeConfiguration<VendorEF>
+public class VendorTypeConfiguration : IEntityTypeConfiguration<Vendor>
 {
-    public void Configure(EntityTypeBuilder<VendorEF> builder)
+    public void Configure(EntityTypeBuilder<Vendor> builder)
     {
         builder
             .Property(e => e.Name) 
@@ -16,5 +17,8 @@ public class VendorEFTypeConfiguration : IEntityTypeConfiguration<VendorEF>
         builder
             .Property(e => e.WebsiteUrl)
             .IsRequired();
+        
+        builder
+            .HasShadowTimestamps();
     } 
 }

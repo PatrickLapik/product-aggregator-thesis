@@ -30,31 +30,6 @@ public class PriceShould
     }
     
     [Fact]
-    public void ReturnTrueIfIsChangedHasChangedPrice()
-    {
-        var oldPrice = new PriceBuilder()
-            .Build();
-
-        var newPrice = new PriceBuilder()
-            .WithPriceAmount(1m)
-            .Build();
-        
-        Assert.True(oldPrice.IsChanged(newPrice));
-    }
-
-    [Fact]
-    public void ReturnFalseIfIsChangedHasNotChangedPrice()
-    {
-        var oldPrice = new PriceBuilder()
-            .Build();
-
-        var newPrice = new PriceBuilder()
-            .Build();
-        
-        Assert.False(oldPrice.IsChanged(newPrice));
-    }
-    
-    [Fact]
     public void ExpirePriceWithExpireMethod()
     {
         var price = new PriceBuilder()

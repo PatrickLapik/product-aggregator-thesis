@@ -1,24 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorProductAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class VendroProductEFTypeConfiguration : IEntityTypeConfiguration<VendorProductEF>
+public class VendroProductTypeConfiguration : IEntityTypeConfiguration<VendorProduct>
 {
-    public void Configure(EntityTypeBuilder<VendorProductEF> builder)
+    public void Configure(EntityTypeBuilder<VendorProduct> builder)
     {
         builder
             .HasKey(e => new { e.VendorId,  e.ProductId });
         
         builder
-            .HasOne(vp => vp.Vendor)
-            .WithMany(v => v.VendorProducts)
+            .HasOne<Vendor>()
+            .WithMany()
             .HasForeignKey(vp => vp.VendorId);
         
         builder
-            .HasOne(vp => vp.Product)
-            .WithMany(p => p.VendorProducts)
+            .HasOne<Product>()
+            .WithMany()
             .HasForeignKey(vp => vp.ProductId);
         
         builder

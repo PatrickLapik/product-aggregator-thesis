@@ -1,31 +1,28 @@
-using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 
-public class ProductRepository(AppDbContext context, ProductMapper mapper) 
+public class ProductRepository(AppDbContext context)
 : IProductRepository
 {
     public async Task<ProductId> CreateAsync(Product product, CancellationToken cancellationToken)
     {
-        var productEF = mapper.ToEF(product);
+        await context.AddAsync(product, cancellationToken);
 
-        await context.AddAsync(productEF, cancellationToken);
-        
         return product.Id;
     }
 
     public async Task<Product?> GetByEanAsync(string ean, CancellationToken cancellationToken)
     {
         var product = await context.Products
-            .FirstOrDefaultAsync(p => p.Ean == ean, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Ean != null && p.Ean.Value == ean, cancellationToken);
 
         if (product == null)
             return null;
 
-        return mapper.ToAggregate(product);
+        return product;
     }
 
     public async Task<Product?> GetById(ProductId id, CancellationToken cancellationToken)
@@ -36,6 +33,6 @@ public class ProductRepository(AppDbContext context, ProductMapper mapper)
         if (product is null)
             return null;
 
-        return mapper.ToAggregate(product);
+        return product;
     }
 }

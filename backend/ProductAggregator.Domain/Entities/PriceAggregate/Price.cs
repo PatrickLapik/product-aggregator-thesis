@@ -34,7 +34,7 @@ public class Price : AggregateRoot
         ValidTo = validTo;
     }
 
-    public PriceId Id { get; private set; } = null!;
+    public PriceId Id { get; private set; }
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
     public PriceAmount Amount { get; private set; }    

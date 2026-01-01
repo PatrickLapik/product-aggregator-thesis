@@ -1,32 +1,28 @@
 using Microsoft.EntityFrameworkCore;
-using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
-using ProductAggregator.Infrastructure.Mappers;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 
-public class VendorProductRepository(AppDbContext context, VendorProductMapper mapper) 
+public class VendorProductRepository(AppDbContext context) 
     : IVendorProductRepository
 {
     public async Task<VendorProduct?> GetBySkuAsync(string sku, CancellationToken cancellationToken)
     {
-        var vendorProductEF = await context.VendorProducts
-            .FirstOrDefaultAsync(vp => vp.Sku == sku, cancellationToken);
+        var vendorProduct = await context.VendorProducts
+            .FirstOrDefaultAsync(vp => vp.Sku != null && vp.Sku.Value == sku, cancellationToken);
 
-        if (vendorProductEF == null)
+        if (vendorProduct == null)
             return null;
 
-        return mapper.ToAggregate(vendorProductEF);
+        return vendorProduct;
     }
     
     public async Task<(VendorId, ProductId)> CreateAsync(VendorProduct vendorProduct, CancellationToken cancellationToken)
     {
-        var vendorProductEF = mapper.ToEF(vendorProduct);
-        
-        await context.VendorProducts.AddAsync(vendorProductEF, cancellationToken);
+        await context.VendorProducts.AddAsync(vendorProduct, cancellationToken);
         
         return (vendorProduct.VendorId, vendorProduct.ProductId);
     }

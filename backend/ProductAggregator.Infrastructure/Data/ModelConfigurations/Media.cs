@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.MediaAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class MediaEFTypeConfig : IEntityTypeConfiguration<MediaEF>
+public class MediaTypeConfig : IEntityTypeConfiguration<Media>
 {
-    public void Configure(EntityTypeBuilder<MediaEF> builder)
+    public void Configure(EntityTypeBuilder<Media> builder)
     {
         builder
             .Property(e => e.Url)

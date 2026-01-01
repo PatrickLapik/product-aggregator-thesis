@@ -1,19 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.PriceAggregate;
+using ProductAggregator.Domain.Entities.VendorProductAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-public class PriceEFTypeConfiguration : IEntityTypeConfiguration<PriceEF>
+public class PriceTypeConfiguration : IEntityTypeConfiguration<Price>
 {
-    public void Configure(EntityTypeBuilder<PriceEF> builder)
+    public void Configure(EntityTypeBuilder<Price> builder)
     {
         builder
             .HasKey(p => p.Id);
 
         builder
-            .HasOne(p => p.VendorProduct)
-            .WithMany(vp => vp.Prices)
+            .HasOne<VendorProduct>()
+            .WithMany()
             .HasForeignKey(p => new { p.VendorId, p.ProductId });
 
         builder

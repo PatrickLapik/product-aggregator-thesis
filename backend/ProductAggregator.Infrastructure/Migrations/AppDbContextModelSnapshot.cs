@@ -26,25 +26,24 @@ namespace ProductAggregator.Infrastructure.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("CategoryEFProductEF", b =>
+            modelBuilder.Entity("MediaProduct", b =>
                 {
-                    b.Property<Guid>("CategoriesId")
+                    b.Property<Guid>("MediaId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ProductsId")
+                    b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("CategoriesId", "ProductsId");
+                    b.HasKey("MediaId", "ProductId");
 
-                    b.HasIndex("ProductsId");
+                    b.HasIndex("ProductId");
 
-                    b.ToTable("CategoryEFProductEF");
+                    b.ToTable("MediaProduct");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.CategoryEF", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.CategoryAggregate.Category", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -71,22 +70,13 @@ namespace ProductAggregator.Infrastructure.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
 
-                    b.HasIndex("ParentCategoryId");
-
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.MediaEF", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.MediaAggregate.Media", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Url")
                         .IsRequired()
@@ -97,139 +87,9 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("Media");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.OutboxMessagesEF", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.NutritionAggregate.ProductNutrition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("Error")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("OccuredOn")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("ProcessedOn")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("OutboxMessages");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.PriceEF", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("PriceMultiplier")
-                        .HasColumnType("decimal(5,4)");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("ValidFrom")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("ValidTo")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("VendorId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VendorId", "ProductId")
-                        .IsUnique()
-                        .HasFilter("\"ValidTo\" IS NULL");
-
-                    b.ToTable("Prices");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Ean")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("character varying(13)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Meta", "ProductAggregator.Infrastructure.Data.Entities.ProductEF.Meta#ProductMetaEf", b1 =>
-                        {
-                            b1.Property<string>("Allergens");
-
-                            b1.Property<string>("Ingredients");
-
-                            b1.Property<string>("Origin");
-
-                            b1.Property<string>("StorageConditionAndUse");
-
-                            b1.ToJson("Meta");
-                        });
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Ean")
-                        .IsUnique();
-
-                    b.ToTable("Products");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
-                {
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("MediaId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("ProductId", "MediaId");
-
-                    b.HasIndex("MediaId");
-
-                    b.ToTable("ProductMedia");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<double?>("Alcohol")
@@ -273,10 +133,148 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("ProductNutritions");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.PriceAggregate.Price", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PriceMultiplier")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("VendorId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorId", "ProductId")
+                        .IsUnique()
+                        .HasFilter("\"ValidTo\" IS NULL");
+
+                    b.ToTable("Prices");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ProductAggregate.Product", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Ean")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Meta", "ProductAggregator.Domain.Entities.ProductAggregate.Product.Meta#ProductMeta", b1 =>
+                        {
+                            b1.Property<string>("Allergens");
+
+                            b1.Property<string>("Ingredients");
+
+                            b1.Property<string>("Origin");
+
+                            b1.Property<string>("StorageConditionAndUse");
+
+                            b1.ToJson("Meta");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ean")
+                        .IsUnique();
+
+                    b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorAggregate.Vendor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WebsiteUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vendors");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorProductAggregate.VendorProduct", b =>
+                {
+                    b.Property<Guid>("VendorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(768)");
+
+                    b.Property<string>("Sku")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("VendorId", "ProductId");
+
+                    b.HasIndex("Description");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("Title");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Title"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Title"), new[] { "gin_trgm_ops" });
+
+                    b.ToTable("VendorProducts");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", b =>
+                {
+                    b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
                     b.Property<double?>("Amount")
@@ -302,194 +300,96 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("ProductVolumes");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.OutboxMessagesEF", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
+                    b.Property<string>("Content")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasColumnType("jsonb");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OccuredOn")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("WebsiteUrl")
+                    b.Property<DateTime?>("ProcessedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Vendors");
+                    b.ToTable("OutboxMessages");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
+            modelBuilder.Entity("MediaProduct", b =>
                 {
-                    b.Property<Guid>("VendorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<Vector>("Embedding")
-                        .IsRequired()
-                        .HasColumnType("vector(768)");
-
-                    b.Property<string>("Sku")
-                        .HasColumnType("text");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Url")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("VendorId", "ProductId");
-
-                    b.HasIndex("Description");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("Title");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Title"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Title"), new[] { "gin_trgm_ops" });
-
-                    b.ToTable("VendorProducts");
-                });
-
-            modelBuilder.Entity("CategoryEFProductEF", b =>
-                {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.CategoryEF", null)
-                        .WithMany()
-                        .HasForeignKey("CategoriesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", null)
-                        .WithMany()
-                        .HasForeignKey("ProductsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.CategoryEF", b =>
-                {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.CategoryEF", "ParentCategory")
-                        .WithMany()
-                        .HasForeignKey("ParentCategoryId");
-
-                    b.Navigation("ParentCategory");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.PriceEF", b =>
-                {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", "VendorProduct")
-                        .WithMany("Prices")
-                        .HasForeignKey("VendorId", "ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("VendorProduct");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
-                {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.MediaEF", "Media")
+                    b.HasOne("ProductAggregator.Domain.Entities.MediaAggregate.Media", null)
                         .WithMany()
                         .HasForeignKey("MediaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
-                        .WithMany("Media")
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Media");
-
-                    b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.NutritionAggregate.ProductNutrition", b =>
                 {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
                         .WithOne("Nutrition")
-                        .HasForeignKey("ProductAggregator.Infrastructure.Data.Entities.ProductNutritionEf", "ProductId")
+                        .HasForeignKey("ProductAggregator.Domain.Entities.NutritionAggregate.ProductNutrition", "ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.PriceAggregate.Price", b =>
                 {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
-                        .WithOne("Volume")
-                        .HasForeignKey("ProductAggregator.Infrastructure.Data.Entities.ProductVolumeEf", "ProductId")
+                    b.HasOne("ProductAggregator.Domain.Entities.VendorProductAggregate.VendorProduct", null)
+                        .WithMany()
+                        .HasForeignKey("VendorId", "ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorProductAggregate.VendorProduct", b =>
                 {
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.ProductEF", "Product")
-                        .WithMany("VendorProducts")
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ProductAggregator.Infrastructure.Data.Entities.VendorEF", "Vendor")
-                        .WithMany("VendorProducts")
+                    b.HasOne("ProductAggregator.Domain.Entities.VendorAggregate.Vendor", null)
+                        .WithMany()
                         .HasForeignKey("VendorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Vendor");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductEF", b =>
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", b =>
                 {
-                    b.Navigation("Media");
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithOne("Volume")
+                        .HasForeignKey("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ProductAggregate.Product", b =>
+                {
                     b.Navigation("Nutrition");
 
-                    b.Navigation("VendorProducts");
-
                     b.Navigation("Volume");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorEF", b =>
-                {
-                    b.Navigation("VendorProducts");
-                });
-
-            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.VendorProductEF", b =>
-                {
-                    b.Navigation("Prices");
                 });
 #pragma warning restore 612, 618
         }

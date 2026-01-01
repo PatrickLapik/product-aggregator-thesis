@@ -13,6 +13,6 @@ public class Media : AggregateRoot
         Url = url;
     }
 
-    public MediaId Id { get; private set; } = null!;
+    public MediaId Id { get; private set; }
     public Url Url { get; private set; }
 }

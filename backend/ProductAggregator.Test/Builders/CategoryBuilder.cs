@@ -1,6 +1,5 @@
-using ProductAggregator.Domain.Common;
+using Pgvector;
 using ProductAggregator.Domain.Entities.CategoryAggregate;
-using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Test.Builders;
 
@@ -8,11 +7,18 @@ public class CategoryBuilder
 {
     CategoryId Id = CategoryId.From(Guid.NewGuid());
     CategoryName Name = CategoryName.From("Default Category Name");
+    Vector Embedding = new(new ReadOnlyMemory<float>());
     CategoryId? ParentCategoryId = null;
 
     public CategoryBuilder WithId(Guid id)
     {
         Id = CategoryId.From(id);
+        return this;
+    }
+
+    public CategoryBuilder WithName(ReadOnlyMemory<float> vector)
+    {
+        Embedding = new(vector);
         return this;
     }
 
@@ -33,6 +39,7 @@ public class CategoryBuilder
         return new Category(
             Id,
             Name,
+            Embedding,
             ParentCategoryId
         );
     }

@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ProductAggregator.Infrastructure.Mappers;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.Data.Repositories;
 using ProductAggregator.Application.Abstractions.AI;
@@ -57,13 +56,6 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();
         services.AddScoped<IPriceRepository, PriceRepository>();
-        
-        //mappers
-        services.AddScoped<VendorMapper>();
-        services.AddScoped<ProductMapper>();
-        services.AddScoped<VendorProductMapper>();
-        services.AddScoped<CategoryMapper>();
-        services.AddScoped<PriceMapper>();
 
         return services;
     }

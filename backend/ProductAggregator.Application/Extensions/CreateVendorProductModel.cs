@@ -1,5 +1,6 @@
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VolumeAggregate;
 
@@ -27,6 +28,8 @@ public static class CreateVendorProductModelExtension
     
     public static Product ToProductAggregate(this CreateVendorProductModel model)
     {
+        var nutritionId = ProductNutritionId.From(Guid.NewGuid());
+        var volumeId = ProductVolumeId.From(Guid.NewGuid());
         var productId = ProductId.From(Guid.NewGuid());
         var ean = model.Product?.Ean;
         ProductNutrition? nutrition = null;
@@ -35,6 +38,7 @@ public static class CreateVendorProductModelExtension
 
         if (model.Product?.Nutrition is { } n)
             nutrition = new ProductNutrition(
+                nutritionId,
                 productId,
                 n.Fat.HasValue ? NutrientAmount.From(n.Fat.Value) : null,
                 n.SaturatedFat.HasValue ? NutrientAmount.From(n.SaturatedFat.Value) : null,
@@ -50,6 +54,7 @@ public static class CreateVendorProductModelExtension
 
         if (model.Product?.Volume is { } v)
             volume = new ProductVolume(
+                volumeId,
                 productId,
                 v.Amount,
                 v.Unit,

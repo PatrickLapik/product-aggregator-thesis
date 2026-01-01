@@ -1,20 +1,28 @@
 using Microsoft.EntityFrameworkCore;
+using ProductAggregator.Domain.Entities.CategoryAggregate;
+using ProductAggregator.Domain.Entities.MediaAggregate;
+using ProductAggregator.Domain.Entities.NutritionAggregate;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Domain.Entities.VendorProductAggregate;
+using ProductAggregator.Domain.Entities.VolumeAggregate;
+using ProductAggregator.Infrastructure.Data.ModelConfigurations;
 using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public DbSet<VendorEF> Vendors { get; set; }
-    public DbSet<ProductEF> Products { get; set; }
-    public DbSet<ProductNutritionEf> ProductNutritions { get; set; }
-    public DbSet<ProductVolumeEf> ProductVolumes { get; set; }
-    public DbSet<VendorProductEF> VendorProducts { get; set; }
-    public DbSet<CategoryEF> Categories { get; set; }
-    public DbSet<MediaEF> Media { get; set; }
-    public DbSet<ProductMediaEF> ProductMedia { get; set; }
-    public DbSet<PriceEF> Prices { get; set; }
-    public DbSet<OutboxMessagesEF> OutboxMessages { get; set; }
+    public DbSet<Vendor> Vendors => Set<Vendor>(); 
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductNutrition> ProductNutritions => Set<ProductNutrition>();
+    public DbSet<ProductVolume> ProductVolumes => Set<ProductVolume>();
+    public DbSet<VendorProduct> VendorProducts => Set<VendorProduct>();
+    public DbSet<Category> Categories => Set<Category>(); 
+    public DbSet<Media> Media => Set<Media>(); 
+    public DbSet<Price> Prices => Set<Price>();
+    public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +31,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.HasPostgresExtension("pg_trgm");
     }
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder.RegisterAllInVogenEfCoreConverters();
+    }
+    
     public override int SaveChanges()
     {
         ApplyTimestamps();
@@ -39,17 +54,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         var utcNow = DateTime.UtcNow;
 
-        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        foreach (var entry in ChangeTracker.Entries())
         {
+            if (entry.State is not (EntityState.Added or EntityState.Modified))
+               continue; 
+
+            var hasCreatedAt = entry.Metadata.FindProperty("CreatedAt") != null;
+            var hasUpdatedAt = entry.Metadata.FindProperty("UpdatedAt") != null;
+            
+            if (!hasCreatedAt || !hasUpdatedAt)
+                continue;
+
             if (entry.State == EntityState.Added)
             {
-                entry.Entity.CreatedAt = utcNow;
-                entry.Entity.UpdatedAt = utcNow;
+                entry.Property("CreatedAt").CurrentValue = utcNow;
+                entry.Property("UpdatedAt").CurrentValue = utcNow;
             }
             else if (entry.State == EntityState.Modified)
             {
-                entry.Property(x => x.CreatedAt).IsModified = false;
-                entry.Entity.UpdatedAt = utcNow;
+                entry.Property("CreatedAt").IsModified = false;
+                entry.Property("UpdatedAt").CurrentValue = utcNow;
             }
         }
     }

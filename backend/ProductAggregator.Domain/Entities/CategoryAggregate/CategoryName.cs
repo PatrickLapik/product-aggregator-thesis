@@ -3,7 +3,7 @@ using Vogen;
 namespace ProductAggregator.Domain.Entities.CategoryAggregate;
 
 [ValueObject<string>]
-public partial record CategoryName
+public readonly partial struct CategoryName
 {
     private static Validation Validate(string value) => string.IsNullOrWhiteSpace(value) ? Validation.Invalid("Category name cannot be empty") : Validation.Ok;
     
