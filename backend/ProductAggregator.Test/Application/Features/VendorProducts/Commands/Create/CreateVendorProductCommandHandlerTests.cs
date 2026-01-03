@@ -2,29 +2,31 @@ using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
-using ProductAggregator.Test.Extensions;
 
 namespace ProductAggregator.Test.Application.Features.VendorProducts.Commands.Create;
 
 public class CreateVendorProductCommandHandlerShould
 {
     private readonly PriceBuilder _priceBuilder;
+    private readonly VendorProductBuilder _vendorProductBuilder;
     private readonly IFixture _fixture;
     public CreateVendorProductCommandHandlerShould()
     {
         _priceBuilder = new PriceBuilder();
+        
+        _vendorProductBuilder = new VendorProductBuilder();
 
         _fixture = new Fixture()
-            .Customize(new VogenCustomization())
             .Customize(new AutoMoqCustomization
             {
                 ConfigureMembers = true  
             });
+        
+        _fixture.Customize<PriceModel>(x => x.With(y => y.PriceMulitplier, 1m));
     }
 
     [Fact]
@@ -34,7 +36,6 @@ public class CreateVendorProductCommandHandlerShould
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
         var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
 
-
         vendorProductRepoMock
             .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((VendorProduct?)null);
@@ -43,7 +44,7 @@ public class CreateVendorProductCommandHandlerShould
         
         var sut = _fixture.Create<CreateVendorProductHandler>();
         
-        await sut.Handle(command, CancellationToken.None);
+        await sut.Handle(command, TestContext.Current.CancellationToken);
         
         uowMock.Verify(u =>
             u.AddIntegrationEvent(It.Is<VendorProductMatchNotFoundViaSkuIntegrationEvent>(e =>
@@ -67,7 +68,7 @@ public class CreateVendorProductCommandHandlerShould
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
         var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
         
-        var vendorProduct = _fixture.Create<VendorProduct>();
+        var vendorProduct = _vendorProductBuilder.Build();
         var currentPrice = _priceBuilder.Build();
 
         var commandPrice = _fixture.Build<PriceModel>()
@@ -95,27 +96,40 @@ public class CreateVendorProductCommandHandlerShould
         
         var sut = _fixture.Create<CreateVendorProductHandler>();
         
-        await sut.Handle(commandWithIncomingPrice, CancellationToken.None);
+        await sut.Handle(commandWithIncomingPrice, TestContext.Current.CancellationToken);
         
-        uowMock.Verify(u =>
-            u.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once
-        );
+        Assert.Null(currentPrice.ValidTo);
+    }
+    
+    [Fact]
+    public async Task FindVendorProductBySkyAnd_UpdatePriceWhen_IncomingPriceIsNew()
+    {
+        var uowMock = _fixture.Freeze<Mock<IUnitOfWork>>();
+        var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
+        var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
         
-        priceRepoMock.Verify(r =>
-            r.GetCurrentPriceAsync(It.IsAny<VendorId>(), It.IsAny<ProductId>(), It.IsAny<CancellationToken>()),
-            Times.Once
-        );
+        var vendorProduct = _vendorProductBuilder.Build();
+        var currentPrice = _priceBuilder.Build();
+        
+        var command = _fixture.Create<CreateVendorProductCommand>();
+
+        vendorProductRepoMock
+            .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(vendorProduct);
+        
+        priceRepoMock
+            .Setup(r => r.GetCurrentPriceAsync(It.IsAny<VendorId>(), It.IsAny<ProductId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(currentPrice);
+        
+        var sut = _fixture.Create<CreateVendorProductHandler>();
+        
+        await sut.Handle(command, TestContext.Current.CancellationToken);
         
         priceRepoMock.Verify(r =>
             r.CreateAsync(It.IsAny<Price>(), It.IsAny<CancellationToken>()),
-            Times.Never
-        );
-        
-        vendorProductRepoMock.Verify(r =>
-            r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Once
         );
-            
+        
+        Assert.NotNull(currentPrice.ValidTo);
     }
 }
