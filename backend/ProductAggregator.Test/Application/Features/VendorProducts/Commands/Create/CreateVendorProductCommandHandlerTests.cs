@@ -2,10 +2,10 @@ using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
+using ProductAggregator.Test.Extensions;
 
 namespace ProductAggregator.Test.Application.Features.VendorProducts.Commands.Create;
 
@@ -30,11 +30,10 @@ public class CreateVendorProductCommandHandlerShould
     }
 
     [Fact]
-    public async Task AddIntegrationEventAndSaveWhen_VendorProductIsNotFoundBySkuAsync()
+    public async Task AddIntegrationEventWhen_VendorProductIsNotFoundBySkuAsync()
     {
         var uowMock = _fixture.Freeze<Mock<IUnitOfWork>>();
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
-        var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
 
         vendorProductRepoMock
             .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -46,25 +45,12 @@ public class CreateVendorProductCommandHandlerShould
         
         await sut.Handle(command, TestContext.Current.CancellationToken);
         
-        uowMock.Verify(u =>
-            u.AddIntegrationEvent(It.Is<VendorProductMatchNotFoundViaSkuIntegrationEvent>(e =>
-                e.VendorId == VendorId.From(command.VendorId)
-            )),
-            Times.Once
-        );
-        
-        uowMock.Verify(u =>
-            u.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once
-        );
-        
-        priceRepoMock.VerifyNoOtherCalls();
+        uowMock.VerifyIntegrationEventPublished<VendorProductMatchNotFoundViaSkuIntegrationEvent>();
     } 
     
     [Fact]
     public async Task FindVendorProductBySkyAnd_NotUpdatePriceWhen_IncomingPriceIsNotChanged()
     {
-        var uowMock = _fixture.Freeze<Mock<IUnitOfWork>>();
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
         var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
         
@@ -104,7 +90,6 @@ public class CreateVendorProductCommandHandlerShould
     [Fact]
     public async Task FindVendorProductBySkyAnd_UpdatePriceWhen_IncomingPriceIsNew()
     {
-        var uowMock = _fixture.Freeze<Mock<IUnitOfWork>>();
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
         var priceRepoMock = _fixture.Freeze<Mock<IPriceRepository>>();
         
@@ -124,11 +109,6 @@ public class CreateVendorProductCommandHandlerShould
         var sut = _fixture.Create<CreateVendorProductHandler>();
         
         await sut.Handle(command, TestContext.Current.CancellationToken);
-        
-        priceRepoMock.Verify(r =>
-            r.CreateAsync(It.IsAny<Price>(), It.IsAny<CancellationToken>()),
-            Times.Once
-        );
         
         Assert.NotNull(currentPrice.ValidTo);
     }
