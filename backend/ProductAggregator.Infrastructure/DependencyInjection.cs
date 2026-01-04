@@ -15,6 +15,9 @@ using ProductAggregator.Domain.Entities.PriceAggregate;
 using Quartz;
 using Quartz.AspNetCore;
 using ProductAggregator.Infrastructure.BackgroundJobs;
+using Amazon.S3;
+using ProductAggregator.Application.Abstractions;
+using ProductAggregator.Infrastructure.Services.ObjectStorages;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -28,6 +31,9 @@ public static class DependencyInjection
         
         services.AddOptionsWithValidateOnStart<OllamaOptions>()
             .BindConfiguration("Ollama");
+        
+        services.AddOptionsWithValidateOnStart<R2Options>()
+            .BindConfiguration("R2");
         
         services.AddChatClient(sp =>
         {
@@ -47,11 +53,28 @@ public static class DependencyInjection
             return client;
         });
         
+        services.AddSingleton<IAmazonS3>(sp =>
+        {
+            var settings = sp.GetRequiredService<IOptions<R2Options>>().Value;
+            
+            var config = new AmazonS3Config
+            {
+                ServiceURL = $"https://{settings.AccountId}.r2.cloudflarestorage.com",
+                ForcePathStyle = true,
+                UseHttp = false,
+            };
+            
+            var client = new AmazonS3Client(settings.AccessKeyId, settings.SecretAccessKey, config);
+            
+            return client;
+        });
+        
         //prompts
         services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
 
         //services
         services.AddScoped<IContextProviderService, ContextProviderService>();
+        services.AddSingleton<IObjectStorage, R2ObjectStorage>();
 
         //repos
         services.AddScoped<IUnitOfWork, UnitOfWork>();
