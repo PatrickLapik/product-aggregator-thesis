@@ -1,3 +1,4 @@
+using Npgsql.Replication;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Common;
 
@@ -11,7 +12,7 @@ public class Media : AggregateRoot
         MediaId id,
         Text key,
         Text name,
-        MediaSize size
+        MediaSize? size = null
         )
     {
         Id = id;
@@ -23,5 +24,11 @@ public class Media : AggregateRoot
     public MediaId Id { get; private set; }
     public Text Key { get; private set; }
     public Text Name { get; private set; }
-    public MediaSize Size { get; private set; }
+    public MediaSize? Size { get; private set; }
+    
+    public Media SetSize(MediaSize size)
+    {
+        Size = size;
+        return this;
+    }
 }

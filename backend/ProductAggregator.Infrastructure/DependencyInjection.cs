@@ -18,6 +18,7 @@ using ProductAggregator.Infrastructure.BackgroundJobs;
 using Amazon.S3;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Infrastructure.Services.ObjectStorages;
+using ProductAggregator.Infrastructure.Services.Clients;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -75,6 +76,7 @@ public static class DependencyInjection
         //services
         services.AddScoped<IContextProviderService, ContextProviderService>();
         services.AddSingleton<IObjectStorage, R2ObjectStorage>();
+        services.AddHttpClient<IMediaSourceClient, MediaSourceClient>();
 
         //repos
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -82,6 +84,7 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();
         services.AddScoped<IPriceRepository, PriceRepository>();
+        services.AddScoped<IProductMediaRepository, ProductMediaRepository>();
         
         services.AddQuartz(q =>
         {

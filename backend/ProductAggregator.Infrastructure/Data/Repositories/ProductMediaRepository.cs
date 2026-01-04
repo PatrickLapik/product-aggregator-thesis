@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
@@ -14,7 +15,17 @@ public class ProductMediaRepository(AppDbContext context) : IProductMediaReposit
                 MediaId = media.Id,
                 ProductId = productId
             }, cancellationToken);
+
         await context.AddAsync(media, cancellationToken);
+
         return media.Id; 
+    }
+
+    public async Task<Media?> GetByIdAsync(MediaId mediaId, CancellationToken cancellationToken = default)
+    {
+        var media = await context.Media
+            .FirstOrDefaultAsync(m => m.Id == mediaId, cancellationToken);
+        
+        return media;
     }
 }
