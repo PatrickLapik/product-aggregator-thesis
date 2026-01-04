@@ -297,10 +297,16 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("NextRetryAttemptOn")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("OccuredOn")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("ProcessedOn")
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SuccessfullyProcessedOn")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Type")
