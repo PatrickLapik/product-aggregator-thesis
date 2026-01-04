@@ -16,10 +16,6 @@ public class MediaTypeConfig : IEntityTypeConfiguration<Media>
         builder
             .Property(e => e.Name)
             .IsRequired();
-        
-        builder
-            .Property(e => e.Size)
-            .IsRequired();
 
         builder.HasShadowTimestamps();
     } 

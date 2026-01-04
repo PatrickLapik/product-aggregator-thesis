@@ -25,16 +25,20 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
     public async Task<IActionResult> Test()
     {
         var command = new CreateVendorProductCommand(
-            Guid.Parse("e31bed23-0851-4c27-8b89-96a636a67606"),
+            Guid.Parse("6f5dfbf2-7c99-4b7b-b4dd-977c375a7295"),
             new VendorProductModel
             {
-                Url = "https://example.com/apple-gaia",
-                Sku = "mulonmunn",
-                Title = "Apple Gaia, kg",
-                Description = "Crunchy red delicous apple",
+                Url = "https://example.com/strawberry-juicy",
+                Sku = "megamees",
+                Title = "Good strawberry, kg",
+                Description = "Juicy red delicous strawberry",
                 Product = new ProductModel
                 {
-                    Ean = "4740029043119"
+                    Ean = "4742870010944",
+                    Media = new ProductMediaModel
+                    {
+                        Url = "https://static.vecteezy.com/system/resources/thumbnails/057/068/323/small/single-fresh-red-strawberry-on-table-green-background-food-fruit-sweet-macro-juicy-plant-image-photo.jpg" 
+                    }
                 },
                 Price = new PriceModel
                 {

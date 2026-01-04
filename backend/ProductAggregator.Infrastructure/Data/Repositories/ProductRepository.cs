@@ -1,6 +1,8 @@
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using Microsoft.EntityFrameworkCore;
+using ProductAggregator.Domain.Entities.MediaAggregate;
+using ProductAggregator.Infrastructure.Data.Entities;
 
 namespace ProductAggregator.Infrastructure.Data.Repositories;
 
@@ -36,5 +38,22 @@ public class ProductRepository(AppDbContext context)
             return null;
 
         return product;
+    }
+
+    public async Task<List<Media>?> GetMediaAsync(ProductId productId, CancellationToken cancellationToken = default)
+    {
+        var mediaIds = await context.Set<ProductMediaEF>()
+            .Where(pm => pm.ProductId == productId)
+            .Select(pm => pm.MediaId)
+            .ToListAsync(cancellationToken);
+        
+        if (mediaIds.Count == 0)
+            return null;
+        
+        var media = await context.Media
+            .Where(m => mediaIds.Contains(m.Id))
+            .ToListAsync(cancellationToken);
+        
+        return media;
     }
 }
