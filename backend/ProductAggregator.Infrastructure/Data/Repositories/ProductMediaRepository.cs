@@ -1,0 +1,20 @@
+using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Entities.MediaAggregate;
+using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Infrastructure.Data.Entities;
+
+namespace ProductAggregator.Infrastructure.Data.Repositories;
+
+public class ProductMediaRepository(AppDbContext context) : IProductMediaRepository
+{
+    public async Task<MediaId> CreateAsync(Media media, ProductId productId, CancellationToken cancellationToken = default)
+    {
+        await context.Set<ProductMediaEF>()
+            .AddAsync(new ProductMediaEF {
+                MediaId = media.Id,
+                ProductId = productId
+            }, cancellationToken);
+        await context.AddAsync(media, cancellationToken);
+        return media.Id; 
+    }
+}

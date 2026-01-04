@@ -1,8 +1,9 @@
 using ProductAggregator.Domain.Entities.MediaAggregate;
+using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Domain.Abstractions.Repositories;
 
-public interface IMediaRepository
+public interface IProductMediaRepository
 {
-    Task<MediaId> CreateAsync(Media media, CancellationToken cancellationToken = default); 
+    Task<MediaId> CreateAsync(Media media, ProductId productId, CancellationToken cancellationToken = default); 
 }

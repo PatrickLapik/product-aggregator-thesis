@@ -325,17 +325,17 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("OutboxMessages");
                 });
 
-            modelBuilder.Entity("ProductMedia", b =>
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
                 {
-                    b.Property<Guid>("MediaId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("MediaId", "ProductId");
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid");
 
-                    b.HasIndex("ProductId");
+                    b.HasKey("ProductId", "MediaId");
+
+                    b.HasIndex("MediaId");
 
                     b.ToTable("ProductMedia");
                 });
@@ -382,7 +382,7 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProductMedia", b =>
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
                 {
                     b.HasOne("ProductAggregator.Domain.Entities.MediaAggregate.Media", null)
                         .WithMany()

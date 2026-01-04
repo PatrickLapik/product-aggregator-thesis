@@ -21,7 +21,7 @@ public sealed class VendorProductModel
 public sealed class ProductModel
 {
     public string? Ean { get; init; }
-    public List<ProductMediaModel>? Media { get; init; }
+    public ProductMediaModel? Media { get; init; }
     public ProductVolumeModel? Volume { get; init; }
     public ProductNutritionModel? Nutrition { get; init; }
     public ProductMetaModel? Meta { get; init; }

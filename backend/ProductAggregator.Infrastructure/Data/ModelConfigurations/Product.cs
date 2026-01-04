@@ -34,11 +34,6 @@ public class ProductTypeConfiguration : IEntityTypeConfiguration<Product>
             .HasForeignKey<ProductVolume>(v => v.ProductId);
         
         builder
-            .HasMany<Media>()
-            .WithMany()
-            .UsingEntity("ProductMedia");
-        
-        builder
             .HasShadowTimestamps();
     } 
 }

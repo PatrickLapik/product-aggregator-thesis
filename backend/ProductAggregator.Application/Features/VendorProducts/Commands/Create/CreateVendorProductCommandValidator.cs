@@ -75,6 +75,11 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .Must(Ean.IsValidChecksum)
                 .WithMessage("EAN must have a valid checksum")
                 .ValidateWhenNotNull();
+            
+            RuleFor(x => x.Media)
+                .NotEmpty()
+                .WithMessage("Media cannot be empty if provided")
+                .ValidateWhenNotNull();
 
             RuleFor(x => x.Volume!)
                 .SetValidator(new ProductVolumeModelValidator())
