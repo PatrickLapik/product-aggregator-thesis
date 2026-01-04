@@ -8,9 +8,6 @@ using Vogen;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-// Note: [EfCoreConverter<T>] has a bug in Vogen 8.0.3 that generates invalid code.
-// Use manual .HasConversion() in EF model configurations instead.
-// Example: builder.Property(e => e.Name).HasConversion(v => v.Value, v => CategoryName.From(v));
 [EfCoreConverter<CategoryId>]
 [EfCoreConverter<ProductNutritionId>]
 [EfCoreConverter<ProductVolumeId>]
@@ -28,4 +25,5 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 [EfCoreConverter<VolumeUnit>]
 [EfCoreConverter<PriceAmount>]
 [EfCoreConverter<PriceMultiplier>]
+[EfCoreConverter<MediaSize>]
 internal partial class VogenEfCoreConverters;

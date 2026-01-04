@@ -7,12 +7,21 @@ public class Media : AggregateRoot
 {
     private Media() { }
 
-    public Media(MediaId id, Url url)
+    public Media(
+        MediaId id,
+        Text key,
+        Text name,
+        MediaSize size
+        )
     {
         Id = id;
-        Url = url;
+        Key = key;
+        Name = name;
+        Size = size;
     }
 
     public MediaId Id { get; private set; }
-    public Url Url { get; private set; }
+    public Text Key { get; private set; }
+    public Text Name { get; private set; }
+    public MediaSize Size { get; private set; }
 }

@@ -3,7 +3,6 @@ using Microsoft.Extensions.AI;
 using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
-using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;

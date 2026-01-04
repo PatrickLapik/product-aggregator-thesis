@@ -9,7 +9,15 @@ public class MediaTypeConfig : IEntityTypeConfiguration<Media>
     public void Configure(EntityTypeBuilder<Media> builder)
     {
         builder
-            .Property(e => e.Url)
+            .Property(e => e.Key)
+            .IsRequired();
+        
+        builder
+            .Property(e => e.Name)
+            .IsRequired();
+        
+        builder
+            .Property(e => e.Size)
             .IsRequired();
     } 
 }

@@ -54,29 +54,4 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
                 });
         }
     }
-    
-    // private async Task AddDomainEventsToOutbox()
-    // {
-    //     var events = _aggregates
-    //         .SelectMany(a => a.DomainEvents)
-    //         .ToList();
-        
-    //     var currentTime = DateTime.UtcNow;
-
-    //     foreach (var e in events)
-    //     {
-    //         var type = e.GetType().FullName ?? throw new InvalidOperationException("Unknown Domain Event Raised");
-            
-    //         var serializedContent = JsonSerializer.Serialize(e, e.GetType());
-
-    //         await _db.OutboxMessages
-    //             .AddAsync(new OutboxMessagesEF
-    //             {
-    //                 Id = Guid.NewGuid(),
-    //                 Type = type,
-    //                 Content = serializedContent,
-    //                 OccuredOn = currentTime
-    //             });
-    //     }
-    // }
 }
