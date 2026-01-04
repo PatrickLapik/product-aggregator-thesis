@@ -1,3 +1,4 @@
+using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
@@ -7,7 +8,7 @@ public class ProductVolume
 {
     private ProductVolume() { }
 
-    public ProductVolume(ProductVolumeId id, ProductId productId, double? amount, string? unit, VolumeAmount? normalizedAmount, VolumeUnit? normalizedUnit)
+    public ProductVolume(ProductVolumeId id, ProductId productId, VolumeAmount? amount, Text? unit, VolumeAmount? normalizedAmount = null, VolumeUnit? normalizedUnit = null)
     {
         Id = id;
         ProductId = productId;
@@ -19,8 +20,8 @@ public class ProductVolume
 
     public ProductVolumeId Id { get; private set; }
     public ProductId ProductId { get; private set; }
-    public double? Amount { get; private set; }
-    public string? Unit { get; private set; }
+    public VolumeAmount? Amount { get; private set; }
+    public Text? Unit { get; private set; }
     public VolumeAmount? NormalizedAmount { get; private set; }
     public VolumeUnit? NormalizedUnit { get; private set; }
 }
