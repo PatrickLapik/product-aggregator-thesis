@@ -24,6 +24,7 @@ public class VendorProductMatchNotFoundViaEanHandler(
             .GenerateAsync(notification.Model.ToEmbeddingFormat(), cancellationToken: cancellationToken);
         
         var targetWithEmbedding = new VendorProductModelWithEmbedding(
+            notification.VendorId,
             notification.Model,
             embedding.ToPgVector()
         );

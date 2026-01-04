@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pgvector.EntityFrameworkCore;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 
@@ -17,6 +18,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 SELECT "VendorId", "ProductId",
                 ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
                 FROM "VendorProducts"
+                WHERE "VendorId" != {vendorProduct.VendorId.Value}
                 ORDER BY "Embedding" <=> {embedding}
                 LIMIT 50
             ),
@@ -25,6 +27,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 ROW_NUMBER() OVER (ORDER BY similarity("Title", {title}) DESC) as rank_title
                 FROM "VendorProducts"
                 WHERE "Title" IS NOT NULL
+                    AND "VendorId" != {vendorProduct.VendorId.Value}
                 ORDER BY similarity("Title", {title}) DESC
                 LIMIT 50
             ),
@@ -33,6 +36,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 ROW_NUMBER() OVER (ORDER BY similarity("Description", {description}) DESC) as rank_desc
                 FROM "VendorProducts"
                 WHERE "Description" IS NOT NULL
+                    AND "VendorId" != {vendorProduct.VendorId.Value}
                 ORDER BY similarity("Description", {description}) DESC
                 LIMIT 50
             ),

@@ -14,8 +14,8 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
         var userContent = 
         $"""
         # STRICT RULES
-        1. A "PERFECT MATCH" requires the Title, Category, and Product Type to align.
-        2. If no candidate is an exact match for the TARGET, you must return exactly: "NO_MATCH". Do not explain.
+        1. A "REALLY CLOSE" match requires the Title, Description and anyother similar fields to align.
+        2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null. Do not explain.
 
         ## CANDIDATES:
 

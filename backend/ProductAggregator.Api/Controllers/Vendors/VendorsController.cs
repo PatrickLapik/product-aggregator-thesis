@@ -24,16 +24,14 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
     [HttpGet]
     public async Task<IActionResult> Test()
     {
-        // #Todo make context provider not include vendor products in comparison which already have a product
-
         var command = new CreateVendorProductCommand(
             Guid.Parse("6f5dfbf2-7c99-4b7b-b4dd-977c375a7295"),
             new VendorProductModel
             {
-                Url = "https://example.com/strawberry-juicy",
-                Sku = "meganosk",
-                Title = "Good strawberry, kg",
-                Description = "Juicy red delicous strawberry",
+                Url = "https://example.com/boots",
+                Sku = "boots-1",
+                Title = "Boot licking device",
+                Description = "Boot licking device, well suited for infants",
                 Product = new ProductModel
                 {
                     Media = new ProductMediaModel
