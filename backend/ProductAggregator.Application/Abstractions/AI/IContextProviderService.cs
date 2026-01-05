@@ -1,4 +1,4 @@
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Application.Abstractions.AI;
 

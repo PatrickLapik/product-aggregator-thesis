@@ -1,7 +1,7 @@
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using ProductAggregator.Application.Abstractions.AI;
 using Microsoft.Extensions.AI;
 using System.Text.Json;
+using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure.Services.AI.Prompts;
 
@@ -19,7 +19,7 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 
         ## CANDIDATES:
 
-        {string.Join(Environment.NewLine, request.Canditates.Select(c => JsonSerializer.Serialize(c)))}
+        {string.Join(Environment.NewLine, request.Candidates.Select(c => JsonSerializer.Serialize(c)))}
 
         ## TARGET:
 

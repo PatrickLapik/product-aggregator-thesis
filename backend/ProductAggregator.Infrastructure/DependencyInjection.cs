@@ -6,12 +6,10 @@ using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Infrastructure.Services.AI;
 using ProductAggregator.Infrastructure.Options;
 using Microsoft.Extensions.AI;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using OllamaSharp;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Infrastructure.Services.AI.Prompts;
 using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Domain.Entities.PriceAggregate;
 using Quartz;
 using Quartz.AspNetCore;
 using ProductAggregator.Infrastructure.BackgroundJobs;
@@ -19,6 +17,7 @@ using Amazon.S3;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Infrastructure.Services.ObjectStorages;
 using ProductAggregator.Infrastructure.Services.Clients;
+using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure;
 

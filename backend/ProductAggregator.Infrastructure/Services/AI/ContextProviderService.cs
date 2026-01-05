@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Pgvector.EntityFrameworkCore;
 using ProductAggregator.Application.Abstractions.AI;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure.Services.AI;
 
@@ -50,16 +49,17 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             SELECT vp."VendorId", vp."ProductId", 
                 COALESCE(vp."Title", '') as "Title", 
                 COALESCE(vp."Description", '') as "Description", 
-                0 as "UnitPrice",
+                COALESCE(pri."Amount", 0) as "UnitPrice",
                 COALESCE(pv."Unit", '') as "Unit", 
                 COALESCE(pv."Amount", 0) as "Volume",
-                (COALESCE(1.0 / (60 + s.rank_semantic), 0) +
+                (COALESCE(1.5 / (60 + s.rank_semantic), 0) +
                     COALESCE(1.0 / (60 + t.rank_title), 0) +
                     COALESCE(1.0 / (60 + d.rank_desc), 0)) as "Rank"
             FROM all_ids a
             JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
             LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
             LEFT JOIN "ProductVolumes" pv ON p."Id" = pv."ProductId"
+            LEFT JOIN "Prices" pri ON a."VendorId" = pri."VendorId" AND a."ProductId" = pri."ProductId"
             LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
             LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
             LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"

@@ -1,4 +1,4 @@
-namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
+namespace ProductAggregator.Application.AI.VendorProductMatching;
 
 public record VendorProductContext(
     Guid VendorId,

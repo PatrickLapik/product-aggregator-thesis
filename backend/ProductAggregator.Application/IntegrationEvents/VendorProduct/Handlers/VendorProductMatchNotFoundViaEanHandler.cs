@@ -2,8 +2,8 @@ using MediatR;
 using Microsoft.Extensions.AI;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Abstractions.Services;
+using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Application.Extensions;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create.AI;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
@@ -29,14 +29,13 @@ public class VendorProductMatchNotFoundViaEanHandler(
             embedding.ToPgVector()
         );
         
-        var canditates = await contextProviderService
+        var candidates = await contextProviderService
             .GetSimilarVendorProductsAsync(targetWithEmbedding, cancellationToken);
         
-        var promptData = new VendorProductMatchRequest
-        {
-            Target = notification.Model,
-            Canditates = canditates
-        };
+        var promptData = new VendorProductMatchRequest(
+            notification.Model,
+            candidates
+        );
         
         var prompt = promptBuilder.BuildMessages(promptData);
         
