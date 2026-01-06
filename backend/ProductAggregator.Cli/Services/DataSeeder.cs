@@ -6,7 +6,7 @@ using Spectre.Console;
 
 namespace ProductAggregator.Cli.Services;
 
-public class DataSeeder(AppDbContext context)
+public class DataSeeder()
 {
     public async Task SeedAsync(int vendorCount, int productCount)
     {

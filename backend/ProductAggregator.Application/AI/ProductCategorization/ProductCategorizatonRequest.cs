@@ -1,5 +1,7 @@
+using ProductAggregator.Domain.Entities.ProductAggregate;
+
 namespace ProductAggregator.Application.AI.ProductCategorization;
 
-public record ProductCategorizationRequest(
-
+public record ProductCategorizationContextRequest(
+    ProductId ProductId
 );

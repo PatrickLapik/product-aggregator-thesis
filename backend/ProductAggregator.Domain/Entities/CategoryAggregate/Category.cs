@@ -18,8 +18,9 @@ public class Category : AggregateRoot
     public CategoryName Name { get; private set; }
     public Vector Embedding { get; private set; } = null!;
     
-    public void SetParent(CategoryId parentId)
+    public Category SetParent(CategoryId parentId)
     {
         ParentCategoryId = parentId;
+        return this;
     }
 }

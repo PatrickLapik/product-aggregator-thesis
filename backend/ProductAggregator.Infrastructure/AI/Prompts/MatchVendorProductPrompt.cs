@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 using System.Text.Json;
 using ProductAggregator.Application.AI.VendorProductMatching;
 
-namespace ProductAggregator.Infrastructure.Services.AI.Prompts;
+namespace ProductAggregator.Infrastructure.AI.Prompts;
 
 public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 {

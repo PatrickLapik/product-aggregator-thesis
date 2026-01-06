@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
 
-namespace ProductAggregator.Infrastructure.Services.AI;
+namespace ProductAggregator.Infrastructure.AI;
 
 public class ContextProviderService(AppDbContext context) : IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>
 {

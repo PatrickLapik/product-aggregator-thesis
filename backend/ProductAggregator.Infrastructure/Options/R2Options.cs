@@ -1,6 +1,9 @@
-public sealed class R2Options
+namespace ProductAggregator.Infrastructure.Options
 {
-    public required string AccountId { get; init; }
-    public required string AccessKeyId { get; init; }
-    public required string SecretAccessKey { get; init; }
+    public sealed class R2Options
+    {
+        public required string AccountId { get; init; }
+        public required string AccessKeyId { get; init; }
+        public required string SecretAccessKey { get; init; }
+    }
 }
