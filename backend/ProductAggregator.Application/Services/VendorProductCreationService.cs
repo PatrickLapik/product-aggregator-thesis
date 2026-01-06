@@ -8,8 +8,6 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Application.IntegrationEvents.Media;
-using ProductAggregator.Domain.Entities.MediaAggregate;
-using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Application.Services;
 
@@ -52,17 +50,18 @@ public class VendorProductCreationService(
         
         if (model.Product.Media is not null)
         {
-            var media = await productRepository.GetMediaAsync((ProductId)productId, cancellationToken);
+            var media = await productRepository.GetMediaAsync(productId.Value, cancellationToken);
             
+            // For now only upload one media per product. Later maybe have a way to determine if the picture is better
             if (media?.Count is null or 0)
             {
-                var newMedia = model.Product.Media.ToMediaAggregate((ProductId)productId);
+                var newMedia = model.Product.Media.ToMediaAggregate(productId.Value);
                 
                 await productMediaRepository
-                    .CreateAsync(newMedia, (ProductId)productId, cancellationToken);
+                    .CreateAsync(newMedia, productId.Value, cancellationToken);
 
                 uow.AddIntegrationEvent(
-                    new ProductMediaRequestedForUploadIntegrationEvent(newMedia, (ProductId)productId, model.Product.Media.Url)
+                    new ProductMediaRequestedForUploadIntegrationEvent(newMedia, productId.Value, model.Product.Media.Url)
                 );
             }
         } 

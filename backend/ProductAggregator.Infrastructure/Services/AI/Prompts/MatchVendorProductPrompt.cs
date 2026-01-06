@@ -19,7 +19,7 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 
         ## CANDIDATES:
 
-        {string.Join(Environment.NewLine, request.Candidates.Select(c => JsonSerializer.Serialize(c)))}
+        {string.Join(Environment.NewLine, request.VendorProductContext.Candidates.Select(c => JsonSerializer.Serialize(c)))}
 
         ## TARGET:
 

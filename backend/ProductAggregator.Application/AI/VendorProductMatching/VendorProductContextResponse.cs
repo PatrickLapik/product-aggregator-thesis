@@ -10,3 +10,7 @@ public record VendorProductContext(
     double Volume,
     double Rank
 );
+
+public record VendorProductContextResponse(
+    List<VendorProductContext> Candidates
+);

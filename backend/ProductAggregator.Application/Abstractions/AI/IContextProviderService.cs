@@ -1,8 +1,6 @@
-using ProductAggregator.Application.AI.VendorProductMatching;
-
 namespace ProductAggregator.Application.Abstractions.AI;
 
-public interface IContextProviderService
+public interface IContextProviderService<TRequest, TResponse>
 {
-    Task<List<VendorProductContext>> GetSimilarVendorProductsAsync(VendorProductModelWithEmbedding vendorProduct, CancellationToken cancellationToken = default);
+    Task<TResponse> GetContextAsync(TRequest vendorProduct, CancellationToken cancellationToken = default);
 }

@@ -19,7 +19,7 @@ public class VendorProductModelValidatorShould
         var model = new VendorProductModel
         {
             Url = "http://example.com/product",
-            Product = null
+            Product = new ProductModel()
         };
 
         var result = validator.TestValidate(model);

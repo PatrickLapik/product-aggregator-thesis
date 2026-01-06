@@ -73,7 +73,7 @@ public static class DependencyInjection
         services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
 
         //services
-        services.AddScoped<IContextProviderService, ContextProviderService>();
+        services.AddScoped<IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>, ContextProviderService>();
         services.AddSingleton<IObjectStorage, R2ObjectStorage>();
         services.AddHttpClient<IMediaSourceClient, MediaSourceClient>();
 

@@ -11,7 +11,7 @@ namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers
 
 public class VendorProductMatchNotFoundViaEanHandler(
     IProductRepository productRepository,
-    IContextProviderService contextProviderService,
+    IContextProviderService<VendorProductContextRequest, VendorProductContextResponse> contextProviderService,
     IPrompt<VendorProductMatchRequest> promptBuilder,
     IChatClient chatClient,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
@@ -23,14 +23,14 @@ public class VendorProductMatchNotFoundViaEanHandler(
         var embedding = await embeddingGenerator
             .GenerateAsync(notification.Model.ToEmbeddingFormat(), cancellationToken: cancellationToken);
         
-        var targetWithEmbedding = new VendorProductModelWithEmbedding(
+        var targetWithEmbedding = new VendorProductContextRequest(
             notification.VendorId,
             notification.Model,
             embedding.ToPgVector()
         );
         
         var candidates = await contextProviderService
-            .GetSimilarVendorProductsAsync(targetWithEmbedding, cancellationToken);
+            .GetContextAsync(targetWithEmbedding, cancellationToken);
         
         var promptData = new VendorProductMatchRequest(
             notification.Model,

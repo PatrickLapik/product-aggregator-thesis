@@ -4,20 +4,20 @@ using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure.Services.AI;
 
-public class ContextProviderService(AppDbContext context) : IContextProviderService
+public class ContextProviderService(AppDbContext context) : IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>
 {
-    public async Task<List<VendorProductContext>> GetSimilarVendorProductsAsync(VendorProductModelWithEmbedding vendorProduct, CancellationToken cancellationToken)
+    public async Task<VendorProductContextResponse> GetContextAsync(VendorProductContextRequest request, CancellationToken cancellationToken)
     {
-        var embedding = vendorProduct.Embedding;
-        var title = vendorProduct.Model.Title ?? "";
-        var description = vendorProduct.Model.Description ?? "";
+        var embedding = request.Embedding;
+        var title = request.Model.Title ?? "";
+        var description = request.Model.Description ?? "";
 
         var query = context.Database.SqlQuery<VendorProductContext>($"""
             WITH semantic AS (
                 SELECT "VendorId", "ProductId",
                 ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
                 FROM "VendorProducts"
-                WHERE "VendorId" != {vendorProduct.VendorId.Value}
+                WHERE "VendorId" != {request.VendorId.Value}
                 ORDER BY "Embedding" <=> {embedding}
                 LIMIT 50
             ),
@@ -26,7 +26,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 ROW_NUMBER() OVER (ORDER BY similarity("Title", {title}) DESC) as rank_title
                 FROM "VendorProducts"
                 WHERE "Title" IS NOT NULL
-                    AND "VendorId" != {vendorProduct.VendorId.Value}
+                    AND "VendorId" != {request.VendorId.Value}
                 ORDER BY similarity("Title", {title}) DESC
                 LIMIT 50
             ),
@@ -35,7 +35,7 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
                 ROW_NUMBER() OVER (ORDER BY similarity("Description", {description}) DESC) as rank_desc
                 FROM "VendorProducts"
                 WHERE "Description" IS NOT NULL
-                    AND "VendorId" != {vendorProduct.VendorId.Value}
+                    AND "VendorId" != {request.VendorId.Value}
                 ORDER BY similarity("Description", {description}) DESC
                 LIMIT 50
             ),
@@ -67,6 +67,8 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             LIMIT 15
             """);
 
-        return await query.ToListAsync(cancellationToken);
+        var candidates = await query.ToListAsync(cancellationToken);
+        
+        return new(candidates);
     } 
 }
