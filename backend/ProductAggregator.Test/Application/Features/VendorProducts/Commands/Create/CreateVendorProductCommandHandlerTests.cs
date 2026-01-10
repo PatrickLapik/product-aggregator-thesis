@@ -2,6 +2,7 @@ using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
@@ -36,7 +37,7 @@ public class CreateVendorProductCommandHandlerShould
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
 
         vendorProductRepoMock
-            .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetBySkuAsync(It.IsAny<Text>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((VendorProduct?)null);
 
         var command = _fixture.Create<CreateVendorProductCommand>();
@@ -60,7 +61,7 @@ public class CreateVendorProductCommandHandlerShould
         var commandPrice = _fixture.Build<PriceModel>()
             .With(x => x.Amount, currentPrice.Amount.Value)
             .With(x => x.PriceMulitplier, currentPrice.PriceMultiplier.Value)
-            .With(x => x.Type, currentPrice.Type)
+            .With(x => x.PriceType, currentPrice.Type)
             .Create();
         
         var commandVendorProduct = _fixture.Build<VendorProductModel>()
@@ -72,7 +73,7 @@ public class CreateVendorProductCommandHandlerShould
             .Create();
         
         vendorProductRepoMock
-            .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetBySkuAsync(It.IsAny<Text>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(vendorProduct);
         
         priceRepoMock
@@ -99,7 +100,7 @@ public class CreateVendorProductCommandHandlerShould
         var command = _fixture.Create<CreateVendorProductCommand>();
 
         vendorProductRepoMock
-            .Setup(r => r.GetBySkuAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetBySkuAsync(It.IsAny<Text>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(vendorProduct);
         
         priceRepoMock

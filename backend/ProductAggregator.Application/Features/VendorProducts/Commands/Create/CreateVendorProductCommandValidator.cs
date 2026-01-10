@@ -39,6 +39,9 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
             RuleFor(x => x.Sku)
                 .NotEmpty()
                 .WithMessage("SKU is required");
+            
+            RuleFor(x => x.Price)
+                .SetValidator(new PriceModelValidator());
 
             RuleFor(x => x.Product)
                 .SetValidator(new ProductModelValidator());
@@ -50,16 +53,20 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
         public PriceModelValidator()
         {
             RuleFor(x => x.Amount)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("Amount cannot be negative");
+                .NotEmpty()
+                .WithMessage("Amount cannot be empty")
+                .GreaterThan(0)
+                .WithMessage("Amount cannot be negative or 0");
 
             RuleFor(x => x.PriceMulitplier)
+                .NotEmpty()
+                .WithMessage("PriceMultiplier cannot be empty")
                 .ExclusiveBetween(0m, 1m)
                 .WithMessage("PriceMultiplier must be between 0 to 1");
             
-            RuleFor(x => x.Type)
+            RuleFor(x => x.PriceType)
                 .IsInEnum()
-                .WithMessage("Type must contain the value from enum");
+                .WithMessage("Price Type must contain the value from enum");
         }
     }
 

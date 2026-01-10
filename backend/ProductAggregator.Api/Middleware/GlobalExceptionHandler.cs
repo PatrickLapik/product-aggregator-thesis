@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using ProductAggregator.Application.Exceptions;
 
 namespace ProductAggregator.Api.Middleware;
 
@@ -12,37 +13,39 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
             Instance = httpContext.Request.Path
         };
 
-        if (exception is FluentValidation.ValidationException fluentException)
+        switch (exception)
         {
-            problemDetails.Title = "One or more validation errors occured";
-            problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
-            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+            case FluentValidation.ValidationException fluentException:
+                problemDetails.Title = "One or more validation errors occured";
+                problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
+                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                problemDetails.Extensions.Add("errors", fluentException.Errors
+                    .GroupBy(e => e.PropertyName)
+                    .ToDictionary(
+                        g => g.Key.Split('.').Last(),
+                        g => g.Select(e => e.ErrorMessage).ToArray()));
+                break;
 
-            var errors = fluentException.Errors
-                .GroupBy(e => e.PropertyName)
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.Select(e => e.ErrorMessage).ToArray()
-                );
+            case Vogen.ValueObjectValidationException voException:
+                problemDetails.Title = "One or more validation errors occured";
+                problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
+                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                problemDetails.Extensions.Add("errors", new Dictionary<string, string[]>
+                {
+                    ["value"] = [voException.Message]
+                });
+                break;
+            
+            case BusinessRuleException businessRuleException:
+                problemDetails.Title = "Business rule violation";
+                httpContext.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                problemDetails.Detail = businessRuleException.Message;
+                
+                break;
 
-            problemDetails.Extensions.Add("errors", errors);
-        }
-        else if (exception is Vogen.ValueObjectValidationException voException)
-        {
-            problemDetails.Title = "One or more validation errors occured";
-            problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
-            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-            
-            var errors = new Dictionary<string, string[]>
-            {
-                ["value"] = [voException.Message]
-            };
-            
-            problemDetails.Extensions.Add("errors", errors);
-        }
-        else
-        {
-            problemDetails.Title = "Internal server error occured";
+            default:
+                problemDetails.Title = "Internal server error occured";
+                break;
         }
 
         logger.LogError("{ProblemDetailsTitle}", problemDetails.Title);

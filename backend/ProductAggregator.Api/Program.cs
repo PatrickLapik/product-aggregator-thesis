@@ -1,13 +1,20 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using FastEndpoints;
 using ProductAggregator.Api.Middleware;
 using ProductAggregator.Application;
 using ProductAggregator.Infrastructure;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddFastEndpoints();
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+
 builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -29,14 +36,17 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
-app.MapControllers();
+app.UseFastEndpoints(c => {
+    c.Endpoints.RoutePrefix = "api";
+    c.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
+    c.Serializer.Options.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+});
 
 app.Run();

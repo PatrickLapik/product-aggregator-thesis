@@ -17,7 +17,7 @@ public static class PriceModelExtension
             productId,
             PriceAmount.From(model.Amount),
             PriceMultiplier.From(model.PriceMulitplier),
-            model.Type,
+            model.PriceType,
             DateTime.UtcNow
         );
     }
