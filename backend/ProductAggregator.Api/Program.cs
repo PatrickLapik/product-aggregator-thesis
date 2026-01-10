@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FastEndpoints;
+using FastEndpoints.Swagger;
 using ProductAggregator.Api.Middleware;
 using ProductAggregator.Application;
 using ProductAggregator.Infrastructure;
@@ -8,14 +9,15 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddFastEndpoints();
+builder.Services
+    .AddFastEndpoints()
+    .SwaggerDocument();
 
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
 });
-
-builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -32,21 +34,19 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
+app.UseFastEndpoints(c => {
+    c.Endpoints.RoutePrefix = "api";
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseOpenApi(c => c.Path = "openapi/{documentName}.json");
     app.MapScalarApiReference();
 }
 
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
-
-app.UseFastEndpoints(c => {
-    c.Endpoints.RoutePrefix = "api";
-    c.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
-    c.Serializer.Options.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
-});
 
 app.Run();
