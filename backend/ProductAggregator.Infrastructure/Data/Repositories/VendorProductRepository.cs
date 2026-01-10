@@ -10,12 +10,10 @@ namespace ProductAggregator.Infrastructure.Data.Repositories;
 public class VendorProductRepository(AppDbContext context) 
     : IVendorProductRepository
 {
-    public async Task<VendorProduct?> GetBySkuAsync(string sku, CancellationToken cancellationToken)
+    public async Task<VendorProduct?> GetBySkuAsync(Text sku, CancellationToken cancellationToken)
     {
-        var skuVo = Text.From(sku); 
-
         var vendorProduct = await context.VendorProducts
-            .FirstOrDefaultAsync(vp => vp.Sku == skuVo, cancellationToken);
+            .FirstOrDefaultAsync(vp => vp.Sku == sku, cancellationToken);
 
         if (vendorProduct == null)
             return null;

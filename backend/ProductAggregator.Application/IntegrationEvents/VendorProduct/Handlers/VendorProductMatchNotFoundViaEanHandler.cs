@@ -4,6 +4,7 @@ using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Application.Extensions;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
@@ -21,13 +22,15 @@ public class VendorProductMatchNotFoundViaEanHandler(
 {
     public async Task Handle(VendorProductMatchNotFoundViaEanIntegrationEvent notification, CancellationToken cancellationToken)
     {
-        var embedding = await embeddingGenerator
+        var generatedEmbedding = await embeddingGenerator
             .GenerateAsync(notification.Model.ToEmbeddingFormat(), cancellationToken: cancellationToken);
+        
+        var embedding = generatedEmbedding.ToPgVector();
         
         var targetWithEmbedding = new VendorProductContextRequest(
             notification.VendorId,
             notification.Model,
-            embedding.ToPgVector()
+            embedding
         );
         
         var candidates = await contextProviderService
@@ -49,10 +52,8 @@ public class VendorProductMatchNotFoundViaEanHandler(
             await vendorProductRepository.GetByVendorIdAndProductId(notification.VendorId, possibleProductId.Value, cancellationToken) : null;
         
         if (existingVendorProduct is not null)
-        {
             return;
-        }
-        
+
         var existingProduct = possibleProductId.HasValue ? await productRepository 
             .GetById(possibleProductId.Value, cancellationToken) : null;
         
@@ -60,7 +61,7 @@ public class VendorProductMatchNotFoundViaEanHandler(
             notification.VendorId,
             existingProduct?.Id,
             notification.Model,
-            embedding.ToPgVector(),
+            embedding,
             cancellationToken
         );
     }

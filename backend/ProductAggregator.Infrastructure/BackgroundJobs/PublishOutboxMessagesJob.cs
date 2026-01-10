@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProductAggregator.Domain.Abstractions;
 using Quartz;
@@ -11,13 +12,13 @@ namespace ProductAggregator.Infrastructure.BackgroundJobs;
 public class PublishOutboxMessagesJob(
     AppDbContext dbContext,
     IUnitOfWork uow,
-    IPublisher publisher,
-    ILogger<PublishOutboxMessagesJob> logger
+    ILogger<PublishOutboxMessagesJob> logger,
+    IServiceScopeFactory serviceScopeFactory
 ) : IJob
 {
     private readonly AppDbContext _db = dbContext;
-    private readonly IPublisher _publisher = publisher;
     private readonly ILogger<PublishOutboxMessagesJob> _logger = logger;
+    private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
     private readonly int MessagesBatchCount = 10;
     private readonly int MaxRetryCount = 5;
     private readonly int MaxRetryDelaySeconds = 3600;
@@ -32,21 +33,29 @@ public class PublishOutboxMessagesJob(
             .OrderBy(m => m.OccuredOn)
             .Take(MessagesBatchCount)
             .ToListAsync();
-
+        
         foreach (var m in messages)
         {
+            using var scope = _serviceScopeFactory.CreateScope();
+            var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+            var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
             try
             {
                 var messageType = ApplicationAssembly.GetType(m.Type) ?? throw new InvalidOperationException($"Message Type {m.Type} possibly Not From this Project");
                 var deserializedMessage = JsonSerializer.Deserialize(m.Content, messageType) ?? throw new InvalidOperationException("Failed to deserialize message content");
 
-                await _publisher.Publish(deserializedMessage);
+                await scopedPublisher.Publish(deserializedMessage);
 
                 m.SuccessfullyProcessedOn = DateTime.UtcNow;
                 m.Error = null;
+                
+                await scopedUow.SaveChangesAsync();
             }
             catch (Exception ex)
             {
+                
                 m.RetryCount++;
                 m.Error = ex.Message;
 

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 
@@ -11,5 +12,14 @@ public class VendorRepository(AppDbContext context)
         await context.AddAsync(vendor, cancellationToken);
 
         return vendor.Id;
+    }
+
+    public async Task<Vendor?> GetById(VendorId vendorId, CancellationToken cancellationToken)
+    {
+        var vendor = await context.Vendors
+            .Where(v => v.Id == vendorId)
+            .FirstOrDefaultAsync(cancellationToken);
+        
+        return vendor;
     }
 }
