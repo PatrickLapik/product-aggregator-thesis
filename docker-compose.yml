@@ -73,7 +73,23 @@ services:
       - "11434:11434"
     volumes:
       - ollama:/root/.ollama
+  
+  rabbitmq:
+    image: rabbitmq:4.2.2-management
+    container_name: aggregator-message-brocker
+    restart: unless-stopped
+    hostname: aggregator-message-brocker
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-password}
+      RABBITMQ_NODE_PORT: ${RABBITMQ_NODE_PORT:-5672}
+    ports:
+      - "${RABBITMQ_NODE_PORT:-5672}:${RABBITMQ_NODE_PORT:-5672}"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
 
 volumes:
   ollama:
   db-data:
+  rabbitmq-data:
