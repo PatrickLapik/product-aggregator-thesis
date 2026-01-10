@@ -11,6 +11,7 @@ namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers
 
 public class VendorProductMatchNotFoundViaEanHandler(
     IProductRepository productRepository,
+    IVendorProductRepository vendorProductRepository,
     IContextProviderService<VendorProductContextRequest, VendorProductContextResponse> contextProviderService,
     IPrompt<VendorProductMatchRequest> promptBuilder,
     IChatClient chatClient,
@@ -42,8 +43,18 @@ public class VendorProductMatchNotFoundViaEanHandler(
         var match = await chatClient
             .GetResponseAsync<VendorProductMatchResponse>(prompt, cancellationToken: cancellationToken);
         
-        var existingProduct = match.Result.ProductId.HasValue ? await productRepository 
-            .GetById(ProductId.From(match.Result.ProductId.Value), cancellationToken) : null;
+        ProductId? possibleProductId = match.Result.ProductId.HasValue ? ProductId.From(match.Result.ProductId.Value) : null;
+        
+        var existingVendorProduct = possibleProductId.HasValue ?
+            await vendorProductRepository.GetByVendorIdAndProductId(notification.VendorId, possibleProductId.Value, cancellationToken) : null;
+        
+        if (existingVendorProduct is not null)
+        {
+            return;
+        }
+        
+        var existingProduct = possibleProductId.HasValue ? await productRepository 
+            .GetById(possibleProductId.Value, cancellationToken) : null;
         
         await vendorProductCreationService.CreateVendorProductAsync(
             notification.VendorId,

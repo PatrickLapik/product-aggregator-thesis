@@ -8,4 +8,5 @@ public interface IVendorProductRepository
 {
     Task<VendorProduct?> GetBySkuAsync(string sku, CancellationToken cancellationToken);
     Task<(VendorId, ProductId)> CreateAsync(VendorProduct vendorProduct, CancellationToken cancellationToken);
+    Task<VendorProduct?> GetByVendorIdAndProductId(VendorId vendorId, ProductId productId, CancellationToken cancellationToken);
 }

@@ -29,4 +29,13 @@ public class VendorProductRepository(AppDbContext context)
         
         return (vendorProduct.VendorId, vendorProduct.ProductId);
     }
+
+    public async Task<VendorProduct?> GetByVendorIdAndProductId(VendorId vendorId, ProductId productId, CancellationToken cancellationToken)
+    {
+        var vendorProduct = await context.VendorProducts
+            .Where(vp => vp.ProductId == productId && vp.VendorId == vendorId)
+            .FirstAsync(cancellationToken: cancellationToken);
+        
+        return vendorProduct;
+    }
 }

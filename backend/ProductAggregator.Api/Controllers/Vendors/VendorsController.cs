@@ -29,7 +29,7 @@ public class VendorsController(IMediator mediator, IUnitOfWork uow) : ApiControl
             new VendorProductModel
             {
                 Url = "https://example.com/boots",
-                Sku = "boots-1",
+                Sku = "hello",
                 Title = "Boot licking device",
                 Description = "Boot licking device, well suited for infants",
                 Product = new ProductModel
