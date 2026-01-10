@@ -76,9 +76,8 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .WithMessage("EAN must have a valid checksum")
                 .ValidateWhenNotNull();
             
-            RuleFor(x => x.Media)
-                .NotEmpty()
-                .WithMessage("Media cannot be empty if provided")
+            RuleFor(x => x.Media!)
+                .SetValidator(new ProductMediaModelValidator())
                 .ValidateWhenNotNull();
 
             RuleFor(x => x.Volume!)
@@ -92,6 +91,15 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
         }
     }
 
+    public sealed class ProductMediaModelValidator : AbstractValidator<ProductMediaModel>
+    {
+        public ProductMediaModelValidator()
+        {
+            RuleFor(x => x.Url)     
+                .NotEmpty()
+                .WithMessage("Url must not be empty when provided");
+        }
+    }
     public sealed class ProductVolumeModelValidator : AbstractValidator<ProductVolumeModel>
     {
         public ProductVolumeModelValidator()
