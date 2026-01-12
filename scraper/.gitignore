@@ -10,3 +10,5 @@ bin/
 .pdm-python
 .python-version
 .ruff_cache/
+
+.env

@@ -1,10 +1,10 @@
-from urllib.parse import urljoin
-
 import scrapy
 from scrapy.http import JsonRequest, JsonResponse, Response
 from yarl import URL
 
-class RimiSpider(scrapy.Spider):
+from scraper.spiders.base_spider import BaseSpider
+
+class RimiSpider(BaseSpider):
     name = "rimi"
     
     page_size = 80
@@ -13,7 +13,7 @@ class RimiSpider(scrapy.Spider):
         base_url = self.settings.get("RIMI_BASE_URL")
 
         url = URL(base_url) / "epood/api/v1/content/category-tree"
-
+        
         yield JsonRequest(url=str(url), callback=self.parse_category_response)
 
         

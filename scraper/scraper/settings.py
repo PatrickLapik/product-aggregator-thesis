@@ -7,6 +7,12 @@
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
 BOT_NAME = "scraper"
 
 SPIDER_MODULES = ["scraper.spiders"]
@@ -16,7 +22,13 @@ ADDONS = {}
 
 # Rimi settings
 
-RIMI_BASE_URL = "https://www.rimi.ee"
+RIMI_BASE_URL = os.getenv("RIMI_BASE_URL")
+
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST") 
+RABBITMQ_USER = os.getenv("RABBITMQ_USER") 
+RABBITMQ_PASS = os.getenv("RABBITMQ_PASS") 
+RABBITMQ_PORT = os.getenv("RABBITMQ_PORT") 
+RABBITMQ_EXCHANGE = os.getenv("RABBITMQ_EXCHANGE")
 
 
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
