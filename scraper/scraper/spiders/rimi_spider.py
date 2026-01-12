@@ -1,3 +1,7 @@
+from itertools import islice
+import json
+from pathlib import Path
+from typing import TypedDict
 import scrapy
 from scrapy.http import JsonRequest, JsonResponse, Response
 from yarl import URL
@@ -23,6 +27,7 @@ class RimiSpider(BaseSpider):
         base_url = self.settings.get("RIMI_BASE_URL")
 
         for category in data['categories']:
+        # for category in islice(data['categories'], 1):
             category_url = URL(base_url) / category['url'].lstrip("/")
             
             yield scrapy.Request(
@@ -38,13 +43,25 @@ class RimiSpider(BaseSpider):
             )
 
     def parse_category_page_response(self, response: Response):
-        products = response.css('.card__details').getall()
+        products = response.css('.product-grid__item > div')
 
         current_page = response.meta["page"]
         
         if not products:
             self.log(f"No product found on page: {current_page}, scraping next category")
             return
+        
+        data = []
+        
+        for product in products:
+            product_data: ProductPriceUpdate = {
+                "sku": product.attrib['data-product-code'],
+                "priceHtml": product.css('.card__price-wrapper').get('fart')
+            }
+            
+            data.append(product_data)
+            
+        self.publish_data_to_brocker(json.dumps(data), "price")
         
         next_page = current_page + 1
 
@@ -61,3 +78,8 @@ class RimiSpider(BaseSpider):
                 "base_url": response.meta["base_url"]
             }
         )
+        
+        
+class ProductPriceUpdate(TypedDict):
+    sku: str
+    priceHtml: str

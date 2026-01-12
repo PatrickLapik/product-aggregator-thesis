@@ -1,48 +1,68 @@
 from abc import ABC
-import json
 from time import sleep
 from typing import Any
 import pika
-from scrapy import settings, signals
+import pika.adapters.blocking_connection
+from scrapy import signals
 from typing_extensions import Self
 import scrapy
 from scrapy.crawler import Crawler
 
 
 class BaseSpider(scrapy.Spider, ABC):
+    connection: pika.BlockingConnection
+    channel: pika.adapters.blocking_connection.BlockingChannel
+    exchange_name: str
+    queue_name: str
+    
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args: Any, **kwargs: Any) -> Self:
         spider = super().from_crawler(crawler, *args, **kwargs)
         
+        credentials = pika.PlainCredentials(
+            username=spider.settings.get("RABBITMQ_USER"),
+            password=spider.settings.get("RABBITMQ_PASS")
+        )
+        
+        params = pika.ConnectionParameters(
+            port=spider.settings.get("RABBITMQ_PORT"),
+            host=spider.settings.get("RABBITMQ_HOST"),
+            credentials=credentials
+        )
+        
+        spider.connection = pika.BlockingConnection(params)
+        spider.channel = spider.connection.channel()
+        
+        spider.exchange_name = spider.settings.get("RABBITMQ_EXCHANGE")
+        spider.queue_name = spider.settings.get("RABBITMQ_QUEUE")
+
+        spider.channel.queue_declare(
+            queue=spider.queue_name,
+            durable=True
+        )
+        
+        spider.channel.queue_bind(
+            exchange=spider.exchange_name,
+            queue=spider.queue_name,
+            routing_key="#"
+        )
+        
+        spider.channel.exchange_declare(
+            exchange=spider.exchange_name,
+            exchange_type="topic",
+            durable=True
+        )
+        
         crawler.signals.connect(spider.close_connection, signal=signals.spider_closed)
 
         return spider
-    
-    def __init__(self, name: str | None = None, **kwargs: Any):
-        super().__init__(name, **kwargs)
-        
-        params = pika.ConnectionParameters(
-            host=self.settings.get("RABBITMQ_HOST"),
-            port=self.settings.get("RABBITMQ_PORT")
-        )
-        
-        self.connection = pika.BlockingConnection(params)
-        self.channel = self.connection.channel()
-        
-        self.exchange_name = self.settings.get("RABBITMQ_EXCHANGE")
-        
-        self.channel.exchange_declare(
-            exchange=self.exchange_name,
-            exchange_type='topic',
-            durable=True
-        )
 
     
-    def push_data(self, dict: dict) -> None:
+    def publish_data_to_brocker(self, data: str, key: str) -> None:
         self.channel.basic_publish(
             exchange=self.exchange_name,
-            routing_key=f"{self.name}.data",
-            body=json.dumps(dict) 
+            routing_key=f"scraper.{self.name}.{key}",
+            body=data 
         )
         
     def close_connection(self, spider, reason):

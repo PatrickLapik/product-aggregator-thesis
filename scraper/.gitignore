@@ -12,3 +12,5 @@ bin/
 .ruff_cache/
 
 .env
+
+items

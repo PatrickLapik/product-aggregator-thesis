@@ -29,7 +29,7 @@ RABBITMQ_USER = os.getenv("RABBITMQ_USER")
 RABBITMQ_PASS = os.getenv("RABBITMQ_PASS") 
 RABBITMQ_PORT = os.getenv("RABBITMQ_PORT") 
 RABBITMQ_EXCHANGE = os.getenv("RABBITMQ_EXCHANGE")
-
+RABBITMQ_QUEUE = os.getenv("RABBITMQ_QUEUE")
 
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
 #USER_AGENT = "scraper (+http://www.yourdomain.com)"
