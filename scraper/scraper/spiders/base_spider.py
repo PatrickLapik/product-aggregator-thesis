@@ -8,12 +8,21 @@ from typing_extensions import Self
 import scrapy
 from scrapy.crawler import Crawler
 
+from scraper.spiders.spider_mode import SpiderMode
+
 
 class BaseSpider(scrapy.Spider, ABC):
     connection: pika.BlockingConnection
     channel: pika.adapters.blocking_connection.BlockingChannel
     exchange_name: str
     queue_name: str
+
+    mode: SpiderMode
+
+    def __init__(self, *args: Any, mode: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+        self.mode = SpiderMode.parse(mode)
     
     @classmethod
     def from_crawler(cls, crawler: Crawler, *args: Any, **kwargs: Any) -> Self:
