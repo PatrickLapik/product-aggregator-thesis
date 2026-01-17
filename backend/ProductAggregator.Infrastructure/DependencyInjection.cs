@@ -18,6 +18,7 @@ using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Infrastructure.Services.ObjectStorages;
 using ProductAggregator.Infrastructure.Services.Clients;
 using ProductAggregator.Application.AI.VendorProductMatching;
+using ProductAggregator.Infrastructure.BackgroundServices;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -34,6 +35,9 @@ public static class DependencyInjection
         
         services.AddOptionsWithValidateOnStart<R2Options>()
             .BindConfiguration("R2");
+        
+        services.AddOptionsWithValidateOnStart<RabbitMQOptions>()
+            .BindConfiguration("RabbitMQ");
         
         services.AddChatClient(sp =>
         {
@@ -104,6 +108,8 @@ public static class DependencyInjection
             options.WaitForJobsToComplete = true;
             options.AwaitApplicationStarted = true;
         });
+        
+        services.AddHostedService<ScrapedVendorProductConsumerBackgroundService>();
 
         return services;
     }

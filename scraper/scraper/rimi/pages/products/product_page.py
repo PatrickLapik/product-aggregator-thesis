@@ -1,7 +1,7 @@
 import chompjs
 from scrapy.http import Response
 
-from scraper.rimi.components.product_page_main_section import RimiProductPageMainSectionComponent
+from scraper.rimi.pages.products.components.main_section import RimiProductPageMainSectionComponent
 
 class RimiProductPage:
     def __init__(self, response: Response):

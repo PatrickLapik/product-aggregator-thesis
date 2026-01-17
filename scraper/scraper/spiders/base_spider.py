@@ -16,6 +16,8 @@ class BaseSpider(scrapy.Spider, ABC):
     channel: pika.adapters.blocking_connection.BlockingChannel
     exchange_name: str
     queue_name: str
+    price_routing_key: str
+    product_routing_key: str
 
     mode: SpiderMode
 
@@ -44,6 +46,15 @@ class BaseSpider(scrapy.Spider, ABC):
         
         spider.exchange_name = spider.settings.get("RABBITMQ_EXCHANGE")
         spider.queue_name = spider.settings.get("RABBITMQ_QUEUE")
+        
+        spider.price_routing_key = spider.settings.get("ROUTING_KEY_PRICE")
+        spider.product_routing_key = spider.settings.get("ROUTING_KEY_PRODUCT")
+
+        spider.channel.exchange_declare(
+            exchange=spider.exchange_name,
+            exchange_type="topic",
+            durable=True
+        )
 
         spider.channel.queue_declare(
             queue=spider.queue_name,
@@ -56,12 +67,6 @@ class BaseSpider(scrapy.Spider, ABC):
             routing_key="#"
         )
         
-        spider.channel.exchange_declare(
-            exchange=spider.exchange_name,
-            exchange_type="topic",
-            durable=True
-        )
-        
         crawler.signals.connect(spider.close_connection, signal=signals.spider_closed)
 
         return spider
@@ -70,7 +75,7 @@ class BaseSpider(scrapy.Spider, ABC):
     def publish_data_to_brocker(self, data: str, key: str) -> None:
         self.channel.basic_publish(
             exchange=self.exchange_name,
-            routing_key=f"scraper.{self.name}.{key}",
+            routing_key=f"{self.queue_name}.{self.name}.{key}",
             body=data 
         )
         

@@ -8,7 +8,7 @@ from scrapy.http import JsonRequest, JsonResponse, Response
 from yarl import URL
 
 from scraper.rimi.pages.categories.category_page import RimiCategoryPage
-from scraper.rimi.pages.product_page import RimiProductPage
+from scraper.rimi.pages.products.product_page import RimiProductPage
 from scraper.spiders.base_spider import BaseSpider
 from scraper.spiders.spider_mode import SpiderMode
 from scraper.rimi.pages.categories.components.proudct_card import (
@@ -96,7 +96,7 @@ class RimiSpider(BaseSpider):
             "price_html": main_section.price_html(),
         }
 
-        self.publish_data_to_brocker(json.dumps(product_data), "product-update")
+        self.publish_data_to_brocker(json.dumps(product_data), self.product_routing_key)
 
     def _handle_price_update(self, products: list[RimiCategoryPageProductCardComponent]) -> None:
         batched_price_data: list[ProductPrice] = []
@@ -112,7 +112,7 @@ class RimiSpider(BaseSpider):
         if not batched_price_data:
             return
 
-        self.publish_data_to_brocker(json.dumps(batched_price_data), "price-update")
+        self.publish_data_to_brocker(json.dumps(batched_price_data), self.price_routing_key)
 
     def _handle_product_update(self, products: list[RimiCategoryPageProductCardComponent]):
         for product in products:
