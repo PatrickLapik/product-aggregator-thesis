@@ -9,6 +9,7 @@ using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
+// NOT USED FOR NOW
 public class CreateVendorProductHandler(
     IUnitOfWork uow,
     IVendorProductRepository vendorProductRepository,

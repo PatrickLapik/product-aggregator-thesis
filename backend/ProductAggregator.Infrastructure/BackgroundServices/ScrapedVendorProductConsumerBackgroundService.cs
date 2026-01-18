@@ -91,6 +91,7 @@ public class ScrapedVendorProductConsumerBackgroundService(
                     new VendorProductRecievedEvent(
                         vendorId,
                         message.Sku,
+                        message.Url,
                         message.Title,
                         message.ImageUrl,
                         message.PriceHtml,

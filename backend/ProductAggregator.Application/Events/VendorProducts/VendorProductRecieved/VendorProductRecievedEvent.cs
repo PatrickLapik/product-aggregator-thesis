@@ -5,6 +5,7 @@ namespace ProductAggregator.Application.Events.VendorProducts.VendorProductRecie
 public record VendorProductRecievedEvent(
     Guid? VendorId,
     string Sku,
+    string Url,
     string Title,
     string ImageUrl,
     string PriceHtml,

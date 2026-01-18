@@ -7,6 +7,7 @@ using OllamaSharp;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
+using ProductAggregator.Application.AI.VendorProductParsing;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.AI;
@@ -77,6 +78,15 @@ public static class DependencyInjection
 
         //prompts
         services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
+        services.AddScoped<
+            IPrompt<VendorProductDetailParsingRequest>,
+            ParseVendorProductDetailsPrompt
+        >();
+
+        services.AddScoped<
+            IPrompt<VendorProductPriceParsingRequest>,
+            ParseVendorProductPricePrompt
+        >();
 
         //services
         services.AddScoped<

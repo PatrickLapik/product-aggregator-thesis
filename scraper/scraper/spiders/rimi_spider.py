@@ -90,6 +90,7 @@ class RimiSpider(BaseSpider):
 
         product_data: ProductUpdate = {
             "sku": main_section.sku(),
+            "url": response.url,
             "title": main_section.title(),
             "image_url": main_section.image_url(),
             "details_html": page.product_details(),
