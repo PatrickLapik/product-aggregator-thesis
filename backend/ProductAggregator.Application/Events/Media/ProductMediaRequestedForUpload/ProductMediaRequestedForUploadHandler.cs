@@ -3,17 +3,17 @@ using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 
-namespace ProductAggregator.Application.IntegrationEvents.Media.Handlers;
+namespace ProductAggregator.Application.Events.Media.ProductMediaRequestedForUpload;
 
 public class ProductMediaRequestedForUploadHandler(
     IProductMediaRepository productMediaRepository,
     IMediaSourceClient mediaSourceClient,
     IObjectStorage r2
-) : INotificationHandler<ProductMediaRequestedForUploadIntegrationEvent>
+) : INotificationHandler<ProductMediaRequestedForUploadEvent>
 {
     private readonly IObjectStorage _r2 = r2;
 
-    public async Task Handle(ProductMediaRequestedForUploadIntegrationEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(ProductMediaRequestedForUploadEvent notification, CancellationToken cancellationToken)
     {
         var media = await productMediaRepository
             .GetByIdAsync(notification.Aggregate.Id, cancellationToken) ??

@@ -1,17 +1,18 @@
 using MediatR;
 using ProductAggregator.Application.Abstractions.Services;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaEan;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 
-namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers;
+namespace ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
 
 public class VendorProductMatchNotFoundViaSkuHandler(
     IUnitOfWork uow,
     IProductRepository productRepository,
     IVendorProductCreationService vendorProductCreationService
-) : INotificationHandler<VendorProductMatchNotFoundViaSkuIntegrationEvent>
+) : INotificationHandler<VendorProductMatchNotFoundViaSkuEvent>
 {
-    public async Task Handle(VendorProductMatchNotFoundViaSkuIntegrationEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(VendorProductMatchNotFoundViaSkuEvent notification, CancellationToken cancellationToken)
     {
         var ean = notification.Model.Product?.Ean;
 
@@ -20,8 +21,8 @@ public class VendorProductMatchNotFoundViaSkuHandler(
         
         if (existingProduct is null)
         {
-            uow.AddIntegrationEvent(
-                new VendorProductMatchNotFoundViaEanIntegrationEvent(notification.VendorId, notification.Model)
+            uow.AddApplicationEvent(
+                new VendorProductMatchNotFoundViaEanEvent(notification.VendorId, notification.Model)
             );
 
             return;

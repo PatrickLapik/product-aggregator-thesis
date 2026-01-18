@@ -10,15 +10,15 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
 {
     private readonly AppDbContext _db = context;
     private readonly IPublisher _publisher = publisher;
-    private readonly List<IIntegrationEvent> _integrationEvents = [];
-    public IReadOnlyCollection<IIntegrationEvent> IntegrationEvents => _integrationEvents;
+    private readonly List<IApplicationEvent> _applicationEvents = [];
+    public IReadOnlyCollection<IApplicationEvent> ApplicationEvents => _applicationEvents;
 
-    public void AddIntegrationEvent(IIntegrationEvent @event) => _integrationEvents.Add(@event);
+    public void AddApplicationEvent(IApplicationEvent @event) => _applicationEvents.Add(@event);
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         await PublishDomainEvents();
-        await AddIntegrationEventsToOutbox();
+        await AddApplicationEventsToOutbox();
         await _db.SaveChangesAsync(cancellationToken);
     } 
     
@@ -36,11 +36,11 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
         }
     }
     
-    private async Task AddIntegrationEventsToOutbox()
+    private async Task AddApplicationEventsToOutbox()
     {
         var currentTime = DateTime.UtcNow;
 
-        foreach (var e in IntegrationEvents)
+        foreach (var e in ApplicationEvents)
         {
             var type = e.GetType();
 

@@ -1,5 +1,4 @@
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
-using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Common;
@@ -7,6 +6,7 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Test.Extensions;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
 
 namespace ProductAggregator.Test.Application.Features.VendorProducts.Commands.Create;
 
@@ -46,7 +46,7 @@ public class CreateVendorProductCommandHandlerShould
         
         await sut.Handle(command, TestContext.Current.CancellationToken);
         
-        uowMock.VerifyIntegrationEventPublished<VendorProductMatchNotFoundViaSkuIntegrationEvent>();
+        uowMock.VerifyIntegrationEventPublished<VendorProductMatchNotFoundViaSkuEvent>();
     } 
     
     [Fact]

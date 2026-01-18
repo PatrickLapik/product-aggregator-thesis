@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -43,19 +44,28 @@ public class ScrapedVendorProductConsumerBackgroundService(IOptions<RabbitMQOpti
         await channel.QueueBindAsync(
             queue: _settings.Queue,
             exchange: _settings.Exchange,
-            routingKey: "#",
+            routingKey: _settings.ProductRoutingKey,
             cancellationToken: cancellationToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
 
-        consumer.ReceivedAsync += (model, ea) =>
+        consumer.ReceivedAsync += async (model, ea) =>
         {
+            try
+            {
+                
+            }
+            catch (Exception)
+            {
+                
+            }
+
             var body = ea.Body.ToArray();
             var message = Encoding.UTF8.GetString(body);
             _logger.LogInformation("[X] Recieved message: {}", message);
-            return Task.CompletedTask;
+            await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: cancellationToken);
         };
 
-        await channel.BasicConsumeAsync(_settings.Queue, autoAck: true, consumer: consumer);
+        await channel.BasicConsumeAsync(_settings.Queue, autoAck: false, consumer: consumer, cancellationToken: cancellationToken);
     }
 }

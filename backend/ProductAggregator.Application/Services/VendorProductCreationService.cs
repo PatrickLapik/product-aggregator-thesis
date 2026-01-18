@@ -7,7 +7,7 @@ using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Application.IntegrationEvents.Media;
+using ProductAggregator.Application.Events.Media;
 
 namespace ProductAggregator.Application.Services;
 
@@ -60,8 +60,8 @@ public class VendorProductCreationService(
                 await productMediaRepository
                     .CreateAsync(newMedia, productId.Value, cancellationToken);
 
-                uow.AddIntegrationEvent(
-                    new ProductMediaRequestedForUploadIntegrationEvent(newMedia, productId.Value, model.Product.Media.Url)
+                uow.AddApplicationEvent(
+                    new ProductMediaRequestedForUploadEvent(newMedia, productId.Value, model.Product.Media.Url)
                 );
             }
         } 

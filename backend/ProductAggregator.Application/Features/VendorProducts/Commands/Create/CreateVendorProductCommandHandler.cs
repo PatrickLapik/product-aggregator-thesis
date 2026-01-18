@@ -3,9 +3,9 @@ using ProductAggregator.Application.Extensions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.VendorAggregate;
-using ProductAggregator.Application.IntegrationEvents.VendorProduct;
 using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Domain.Common;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
@@ -25,8 +25,8 @@ public class CreateVendorProductHandler(
         
         if (existingVendorProduct is null)
         {
-            uow.AddIntegrationEvent(
-                new VendorProductMatchNotFoundViaSkuIntegrationEvent(vendorExists.Id, command.VendorProduct)
+            uow.AddApplicationEvent(
+                new VendorProductMatchNotFoundViaSkuEvent(vendorExists.Id, command.VendorProduct)
             );
 
             await uow.SaveChangesAsync(cancellationToken);

@@ -5,8 +5,8 @@ namespace ProductAggregator.Test.Extensions;
 public static class UnitOfWorkMockExtensions
 {
     public static void VerifyIntegrationEventPublished<T>(this Mock<IUnitOfWork> mock)
-        where T : IIntegrationEvent
+        where T : IApplicationEvent
     {
-        mock.Verify(u => u.AddIntegrationEvent(It.IsAny<T>()), Times.Once); 
+        mock.Verify(u => u.AddApplicationEvent(It.IsAny<T>()), Times.Once); 
     }
 }

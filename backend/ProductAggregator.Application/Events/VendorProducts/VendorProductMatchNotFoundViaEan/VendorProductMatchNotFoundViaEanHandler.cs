@@ -4,11 +4,10 @@ using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Application.Extensions;
-using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
-namespace ProductAggregator.Application.IntegrationEvents.VendorProduct.Handlers;
+namespace ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaEan;
 
 public class VendorProductMatchNotFoundViaEanHandler(
     IProductRepository productRepository,
@@ -18,9 +17,9 @@ public class VendorProductMatchNotFoundViaEanHandler(
     IChatClient chatClient,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     IVendorProductCreationService vendorProductCreationService
-) : INotificationHandler<VendorProductMatchNotFoundViaEanIntegrationEvent>
+) : INotificationHandler<VendorProductMatchNotFoundViaEanEvent>
 {
-    public async Task Handle(VendorProductMatchNotFoundViaEanIntegrationEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(VendorProductMatchNotFoundViaEanEvent notification, CancellationToken cancellationToken)
     {
         var generatedEmbedding = await embeddingGenerator
             .GenerateAsync(notification.Model.ToEmbeddingFormat(), cancellationToken: cancellationToken);
