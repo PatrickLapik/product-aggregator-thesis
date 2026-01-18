@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Domain.Abstractions;
@@ -12,11 +13,13 @@ namespace ProductAggregator.Infrastructure.BackgroundServices;
 
 public class ScrapedVendorProductConsumerBackgroundService(
     IOptions<RabbitMQOptions> settings,
-    IServiceScopeFactory serviceScopeFactory
+    IServiceScopeFactory serviceScopeFactory,
+    ILogger<ScrapedVendorProductConsumerBackgroundService> logger
 ) : BackgroundService
 {
     private readonly RabbitMQOptions _settings = settings.Value;
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+    private readonly ILogger<ScrapedVendorProductConsumerBackgroundService> _logger = logger;
     private static readonly JsonSerializerOptions _jsonOpts = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -102,5 +105,7 @@ public class ScrapedVendorProductConsumerBackgroundService(
             consumer: consumer,
             cancellationToken: cancellationToken
         );
+
+        await Task.Delay(Timeout.Infinite, cancellationToken);
     }
 }

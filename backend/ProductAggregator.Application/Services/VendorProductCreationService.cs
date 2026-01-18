@@ -1,7 +1,7 @@
 using Microsoft.Extensions.AI;
 using Pgvector;
 using ProductAggregator.Application.Abstractions.Services;
-using ProductAggregator.Application.Events.Media;
+using ProductAggregator.Application.Events.Media.ProductMediaRequestedForUpload;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
