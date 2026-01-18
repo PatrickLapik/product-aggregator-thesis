@@ -4,8 +4,8 @@ namespace ProductAggregator.Application.Events.VendorProducts.VendorProductRecie
 
 public record VendorProductRecievedEvent(
     string Sku,
-    string Title, 
+    string Title,
     string ImageUrl,
     string PriceHtml,
-    string DetailsHtml 
+    string DetailsHtml
 ) : IApplicationEvent;

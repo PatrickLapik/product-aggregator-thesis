@@ -21,7 +21,11 @@ public class SeedCommand(IServiceScopeFactory scopeFactory) : AsyncCommand<SeedC
         public int Products { get; set; }
     }
 
-    public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        Settings settings,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
@@ -36,5 +40,4 @@ public class SeedCommand(IServiceScopeFactory scopeFactory) : AsyncCommand<SeedC
             return 1;
         }
     }
-
 }

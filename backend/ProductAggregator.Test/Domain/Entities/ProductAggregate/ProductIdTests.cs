@@ -4,19 +4,19 @@ namespace ProductAggregator.Test.Domain.Entities.ProductAggregate;
 
 public class ProductIdShould
 {
-    [Fact]    
+    [Fact]
     public void CreateFromValidGuid()
     {
         var guid = Guid.NewGuid();
-        
+
         var productId = ProductId.From(guid);
-        
+
         Assert.Equal(guid, productId.Value);
     }
-    
+
     [Fact]
     public void ThrowWhenEmptyGuid()
     {
-        Assert.Throws<ValueObjectValidationException>(() => ProductId.From(Guid.Empty));     
+        Assert.Throws<ValueObjectValidationException>(() => ProductId.From(Guid.Empty));
     }
 }

@@ -20,7 +20,7 @@ public class ProductNutrition
         NutrientAmount? sodium = null,
         NutrientAmount? alcohol = null,
         NutrientAmount? calories = null
-        )
+    )
     {
         Id = id;
         ProductId = productId;
@@ -35,7 +35,7 @@ public class ProductNutrition
         Alcohol = alcohol;
         Calories = calories;
     }
-    
+
     public ProductNutritionId Id { get; private set; }
     public ProductId ProductId { get; private set; }
     public NutrientAmount? Fat { get; private set; }

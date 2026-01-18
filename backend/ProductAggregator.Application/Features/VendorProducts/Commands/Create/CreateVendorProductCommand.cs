@@ -3,10 +3,8 @@ using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
-public record CreateVendorProductCommand(
-    Guid VendorId,
-    VendorProductModel VendorProduct
-) : IRequest;
+public record CreateVendorProductCommand(Guid VendorId, VendorProductModel VendorProduct)
+    : IRequest;
 
 public sealed class VendorProductModel
 {

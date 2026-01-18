@@ -1,5 +1,3 @@
 namespace ProductAggregator.Application.AI.ProductCategorization;
 
-public record ProductCategorizationContextResponse(
-    string test
-);
+public record ProductCategorizationContextResponse(string test);

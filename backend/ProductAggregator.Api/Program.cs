@@ -9,9 +9,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services
-    .AddFastEndpoints()
-    .SwaggerDocument();
+builder.Services.AddFastEndpoints().SwaggerDocument();
 
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
@@ -19,7 +17,8 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
 });
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddApplication();
@@ -34,7 +33,8 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
-app.UseFastEndpoints(c => {
+app.UseFastEndpoints(c =>
+{
     c.Endpoints.RoutePrefix = "api";
 });
 

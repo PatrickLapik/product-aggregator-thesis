@@ -10,7 +10,7 @@ public class OutboxMessagesEF
     public string Content { get; set; } = null!;
     public DateTime OccuredOn { get; set; }
     public DateTime? SuccessfullyProcessedOn { get; set; }
-    public DateTime? NextRetryAttemptOn { get; set; } 
+    public DateTime? NextRetryAttemptOn { get; set; }
     public string? Error { get; set; }
     public int RetryCount { get; set; } = 0;
 }

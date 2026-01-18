@@ -1,6 +1,6 @@
-using ProductAggregator.Application.Abstractions.AI;
-using Microsoft.Extensions.AI;
 using System.Text.Json;
+using Microsoft.Extensions.AI;
+using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure.AI.Prompts;
@@ -9,23 +9,28 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 {
     public IEnumerable<ChatMessage> BuildMessages(VendorProductMatchRequest request)
     {
-        yield return new ChatMessage(ChatRole.System, "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product.");
-        
-        var userContent = 
-        $"""
-        # STRICT RULES
-        1. A "REALLY CLOSE" match requires the Title, Description and anyother similar fields to align.
-        2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null. Do not explain.
+        yield return new ChatMessage(
+            ChatRole.System,
+            "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product."
+        );
 
-        ## CANDIDATES:
+        var userContent = $"""
+            # STRICT RULES
+            1. A "REALLY CLOSE" match requires the Title, Description and anyother similar fields to align.
+            2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null. Do not explain.
 
-        {string.Join(Environment.NewLine, request.VendorProductContext.Candidates.Select(c => JsonSerializer.Serialize(c)))}
+            ## CANDIDATES:
 
-        ## TARGET:
+            {string.Join(
+                Environment.NewLine,
+                request.VendorProductContext.Candidates.Select(c => JsonSerializer.Serialize(c))
+            )}
 
-        {JsonSerializer.Serialize(request.Target)}
-        """;
-        
+            ## TARGET:
+
+            {JsonSerializer.Serialize(request.Target)}
+            """;
+
         yield return new ChatMessage(ChatRole.User, userContent);
     }
 }

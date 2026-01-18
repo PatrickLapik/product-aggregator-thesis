@@ -10,17 +10,10 @@ public class ProductMediaTypeConfig : IEntityTypeConfiguration<ProductMediaEF>
 {
     public void Configure(EntityTypeBuilder<ProductMediaEF> builder)
     {
-        builder
-            .HasKey(e => new { e.ProductId, e.MediaId });
-        
-        builder
-            .HasOne<Product>()
-            .WithMany()
-            .HasForeignKey(pm => pm.ProductId);
-        
-        builder
-            .HasOne<Media>()
-            .WithMany()
-            .HasForeignKey(pm => pm.MediaId);
+        builder.HasKey(e => new { e.ProductId, e.MediaId });
+
+        builder.HasOne<Product>().WithMany().HasForeignKey(pm => pm.ProductId);
+
+        builder.HasOne<Media>().WithMany().HasForeignKey(pm => pm.MediaId);
     }
 }

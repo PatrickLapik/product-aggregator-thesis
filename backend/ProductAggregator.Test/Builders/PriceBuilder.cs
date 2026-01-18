@@ -1,6 +1,6 @@
-using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Test.Builders;
 
@@ -14,7 +14,7 @@ public class PriceBuilder
     PriceType Type = PriceType.Regular;
     DateTime ValidFrom = DateTime.UtcNow;
     DateTime? ValidTo = null;
-    
+
     public PriceBuilder WithId(Guid id)
     {
         Id = PriceId.From(id);
@@ -32,13 +32,13 @@ public class PriceBuilder
         VendorId = VendorId.From(id);
         return this;
     }
-    
+
     public PriceBuilder WithPriceAmount(decimal value)
     {
         Amount = PriceAmount.From(value);
         return this;
     }
-    
+
     public PriceBuilder WithPriceMultiplier(decimal value)
     {
         PriceMultiplier = PriceMultiplier.From(value);
@@ -50,7 +50,7 @@ public class PriceBuilder
         Type = value;
         return this;
     }
-    
+
     public PriceBuilder WithValidFrom(DateTime value)
     {
         ValidFrom = value;
@@ -62,7 +62,7 @@ public class PriceBuilder
         ValidTo = value;
         return this;
     }
-    
+
     public Price Build()
     {
         return new Price(

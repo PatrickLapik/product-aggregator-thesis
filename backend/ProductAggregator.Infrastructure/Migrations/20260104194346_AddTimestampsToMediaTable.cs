@@ -17,33 +17,32 @@ namespace ProductAggregator.Infrastructure.Migrations
                 type: "bigint",
                 nullable: false,
                 oldClrType: typeof(int),
-                oldType: "integer");
+                oldType: "integer"
+            );
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "CreatedAt",
                 table: "Media",
                 type: "timestamp with time zone",
                 nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+            );
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "UpdatedAt",
                 table: "Media",
                 type: "timestamp with time zone",
                 nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "CreatedAt",
-                table: "Media");
+            migrationBuilder.DropColumn(name: "CreatedAt", table: "Media");
 
-            migrationBuilder.DropColumn(
-                name: "UpdatedAt",
-                table: "Media");
+            migrationBuilder.DropColumn(name: "UpdatedAt", table: "Media");
 
             migrationBuilder.AlterColumn<int>(
                 name: "Size",
@@ -51,7 +50,8 @@ namespace ProductAggregator.Infrastructure.Migrations
                 type: "integer",
                 nullable: false,
                 oldClrType: typeof(long),
-                oldType: "bigint");
+                oldType: "bigint"
+            );
         }
     }
 }

@@ -17,20 +17,17 @@ public class ProductNutritionModelValidatorShould
     public void PassIfEverythingIsNull()
     {
         var model = new ProductNutritionModel();
-        
+
         var result = validator.TestValidate(model);
 
         result.ShouldNotHaveAnyValidationErrors();
     }
-    
+
     [Fact]
     public void FailIfNutrientIsNegative()
     {
-        var model = new ProductNutritionModel
-        {
-            Fat = -1
-        };
-        
+        var model = new ProductNutritionModel { Fat = -1 };
+
         var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.Fat);

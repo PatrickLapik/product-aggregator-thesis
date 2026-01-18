@@ -7,7 +7,11 @@ namespace ProductAggregator.Application.Extensions;
 
 public static class ProdcutMediaModelExtension
 {
-    public static Media ToMediaAggregate(this ProductMediaModel model, ProductId productId, long? size = null)
+    public static Media ToMediaAggregate(
+        this ProductMediaModel model,
+        ProductId productId,
+        long? size = null
+    )
     {
         return new(
             MediaId.From(Guid.NewGuid()),
@@ -20,15 +24,15 @@ public static class ProdcutMediaModelExtension
     public static string ExtractFileName(this ProductMediaModel model)
     {
         var fileName = Path.GetFileName(new Uri(model.Url).LocalPath);
-        
+
         return fileName;
     }
-    
+
     public static string ToMediaKey(this ProductMediaModel model, ProductId productId)
     {
         if (model is null)
             return string.Empty;
 
-        return $"product/{productId}/{model.ExtractFileName()}"; 
+        return $"product/{productId}/{model.ExtractFileName()}";
     }
 }

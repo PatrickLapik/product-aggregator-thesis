@@ -9,7 +9,7 @@ public class ProductMeta
         string? ingredients = null,
         string? allergens = null,
         string? storageConditionAndUse = null
-        )
+    )
     {
         Origin = origin;
         Ingredients = ingredients;

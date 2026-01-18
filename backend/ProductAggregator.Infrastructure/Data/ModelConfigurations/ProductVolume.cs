@@ -6,7 +6,5 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
 public class ProductVolumeTypeConfiguration : IEntityTypeConfiguration<ProductVolume>
 {
-    public void Configure(EntityTypeBuilder<ProductVolume> builder)
-    {
-    }
+    public void Configure(EntityTypeBuilder<ProductVolume> builder) { }
 }

@@ -13,7 +13,7 @@ public class ProductNutritionEFTypeConfiguration : IEntityTypeConfiguration<Prod
     {
         var fields = new Expression<Func<ProductNutrition, NutrientAmount?>>[]
         {
-            e => e.Alcohol,    
+            e => e.Alcohol,
             e => e.Calories,
             e => e.Carbohydrates,
             e => e.Fat,
@@ -22,11 +22,9 @@ public class ProductNutritionEFTypeConfiguration : IEntityTypeConfiguration<Prod
             e => e.Sugars,
         };
 
-        foreach(var field in fields)
+        foreach (var field in fields)
         {
-            builder
-                .Property(field)
-                .HasDefaultValue(null);
+            builder.Property(field).HasDefaultValue(null);
         }
-    } 
+    }
 }

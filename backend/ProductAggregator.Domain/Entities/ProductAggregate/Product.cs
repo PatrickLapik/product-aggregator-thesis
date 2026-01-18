@@ -14,7 +14,7 @@ public class Product : AggregateRoot
         ProductMeta? meta = null,
         ProductNutrition? nutrition = null,
         ProductVolume? volume = null
-        )
+    )
     {
         Id = id;
         Ean = ean;

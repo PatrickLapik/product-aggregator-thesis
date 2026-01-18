@@ -8,7 +8,14 @@ public class ProductVolume
 {
     private ProductVolume() { }
 
-    public ProductVolume(ProductVolumeId id, ProductId productId, VolumeAmount? amount, Text? unit, VolumeAmount? normalizedAmount = null, VolumeUnit? normalizedUnit = null)
+    public ProductVolume(
+        ProductVolumeId id,
+        ProductId productId,
+        VolumeAmount? amount,
+        Text? unit,
+        VolumeAmount? normalizedAmount = null,
+        VolumeUnit? normalizedUnit = null
+    )
     {
         Id = id;
         ProductId = productId;

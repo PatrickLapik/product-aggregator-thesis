@@ -1,18 +1,19 @@
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Common;
 
 namespace ProductAggregator.Domain.Entities.VendorAggregate;
 
 public class Vendor : AggregateRoot
 {
-    private Vendor() {}
-    
+    private Vendor() { }
+
     public Vendor(VendorId id, VendorName name, Url websiteUrl)
     {
         Id = id;
         Name = name;
         WebsiteUrl = websiteUrl;
     }
+
     public VendorId Id { get; private set; }
     public VendorName Name { get; private set; }
     public Url WebsiteUrl { get; private set; }

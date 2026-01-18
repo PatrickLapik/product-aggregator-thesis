@@ -27,20 +27,17 @@ public class CategoryBuilder
         Name = CategoryName.From(name);
         return this;
     }
-    
+
     public CategoryBuilder WithParentCategoryId(Guid? parentCategoryId)
     {
-        ParentCategoryId = parentCategoryId is null ? null : CategoryId.From(parentCategoryId.Value);
+        ParentCategoryId = parentCategoryId is null
+            ? null
+            : CategoryId.From(parentCategoryId.Value);
         return this;
     }
 
     public Category Build()
     {
-        return new Category(
-            Id,
-            Name,
-            Embedding,
-            ParentCategoryId
-        );
+        return new Category(Id, Name, Embedding, ParentCategoryId);
     }
 }

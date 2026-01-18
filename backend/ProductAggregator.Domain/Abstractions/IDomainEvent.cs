@@ -2,6 +2,4 @@ using MediatR;
 
 namespace ProductAggregator.Domain.Abstractions;
 
-public interface IDomainEvent : INotification
-{
-}
+public interface IDomainEvent : INotification { }

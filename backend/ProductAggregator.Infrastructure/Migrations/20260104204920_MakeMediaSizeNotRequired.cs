@@ -16,7 +16,8 @@ namespace ProductAggregator.Infrastructure.Migrations
                 type: "bigint",
                 nullable: true,
                 oldClrType: typeof(long),
-                oldType: "bigint");
+                oldType: "bigint"
+            );
         }
 
         /// <inheritdoc />
@@ -30,7 +31,8 @@ namespace ProductAggregator.Infrastructure.Migrations
                 defaultValue: 0L,
                 oldClrType: typeof(long),
                 oldType: "bigint",
-                oldNullable: true);
+                oldNullable: true
+            );
         }
     }
 }

@@ -19,7 +19,7 @@ public class VendorProductModelValidatorShould
         var model = new VendorProductModel
         {
             Url = "http://example.com/product",
-            Product = new ProductModel()
+            Product = new ProductModel(),
         };
 
         var result = validator.TestValidate(model);
@@ -33,10 +33,7 @@ public class VendorProductModelValidatorShould
         var model = new VendorProductModel
         {
             Url = "http://example.com/product",
-            Product = new ProductModel
-            {
-                Ean = "1234567890123"
-            }
+            Product = new ProductModel { Ean = "1234567890123" },
         };
 
         var result = validator.TestValidate(model);

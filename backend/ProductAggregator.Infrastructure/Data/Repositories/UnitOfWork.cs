@@ -20,22 +20,21 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
         await PublishDomainEvents();
         await AddApplicationEventsToOutbox();
         await _db.SaveChangesAsync(cancellationToken);
-    } 
-    
+    }
+
     private async Task PublishDomainEvents()
     {
         var events = _db
-            .ChangeTracker
-            .Entries<AggregateRoot>()
+            .ChangeTracker.Entries<AggregateRoot>()
             .SelectMany(a => a.Entity.DomainEvents)
             .ToList();
-        
+
         foreach (var e in events)
         {
-            await _publisher.Publish(e); 
+            await _publisher.Publish(e);
         }
     }
-    
+
     private async Task AddApplicationEventsToOutbox()
     {
         var currentTime = DateTime.UtcNow;
@@ -44,14 +43,15 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
         {
             var type = e.GetType();
 
-            await _db.OutboxMessages      
-                .AddAsync(new OutboxMessagesEF
+            await _db.OutboxMessages.AddAsync(
+                new OutboxMessagesEF
                 {
                     Id = Guid.NewGuid(),
                     Type = type.FullName!,
                     Content = JsonSerializer.Serialize(e, type),
-                    OccuredOn = currentTime
-                });
+                    OccuredOn = currentTime,
+                }
+            );
         }
     }
 }

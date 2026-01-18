@@ -11,41 +11,32 @@ public class ValidateWhenNotNullShould
     [Fact]
     public void ErrorWhenProvidedValueIsEmptyString()
     {
-        var model = new TestModel
-        {
-            Value = " "
-        };
-        
+        var model = new TestModel { Value = " " };
+
         var result = _validator.TestValidate(model);
-        
+
         result.ShouldHaveValidationErrorFor(x => x.Value);
     }
-    
+
     [Fact]
     public void NotErrorWhenValueIsNull()
     {
-        var model = new TestModel
-        {
-            Value = null
-        };
-        
+        var model = new TestModel { Value = null };
+
         var result = _validator.TestValidate(model);
-        
+
         result.ShouldNotHaveValidationErrorFor(x => x.Value);
     }
-    
+
     [Fact]
     public void NotErrorWhenValidString()
     {
-        var model = new TestModel
-        {
-            Value = "Valid String"
-        };
-        
+        var model = new TestModel { Value = "Valid String" };
+
         var result = _validator.TestValidate(model);
-        
+
         result.ShouldNotHaveValidationErrorFor(x => x.Value);
-    } 
+    }
 }
 
 public sealed class TestModel
@@ -65,5 +56,3 @@ public sealed class TestModelValidator : AbstractValidator<TestModel>
             .ValidateWhenNotNull();
     }
 }
-
-

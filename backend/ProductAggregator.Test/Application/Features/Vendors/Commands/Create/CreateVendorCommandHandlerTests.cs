@@ -17,7 +17,7 @@ public class CreateVendorCommandHandlerShould
 
         repo.Setup(r => r.CreateAsync(It.IsAny<Vendor>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(expectedId);
-        
+
         var command = new VendorCommandBuilder().Build();
 
         var handler = new CreateVendorHandler(repo.Object, uow.Object);
@@ -33,16 +33,18 @@ public class CreateVendorCommandHandlerShould
         var repo = new Mock<IVendorRepository>();
         var uow = new Mock<IUnitOfWork>();
 
-        var command = new VendorCommandBuilder()
-            .WithName("   ")
-            .Build();
+        var command = new VendorCommandBuilder().WithName("   ").Build();
 
         var handler = new CreateVendorHandler(repo.Object, uow.Object);
 
-        await Assert.ThrowsAsync<ValueObjectValidationException>
-        (async () => await handler.Handle(command, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ValueObjectValidationException>(async () =>
+            await handler.Handle(command, TestContext.Current.CancellationToken)
+        );
 
-        repo.Verify(r => r.CreateAsync(It.IsAny<Vendor>(), It.IsAny<CancellationToken>()), Times.Never);
+        repo.Verify(
+            r => r.CreateAsync(It.IsAny<Vendor>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
         uow.Verify(u => u.SaveChangesAsync(), Times.Never);
     }
 }

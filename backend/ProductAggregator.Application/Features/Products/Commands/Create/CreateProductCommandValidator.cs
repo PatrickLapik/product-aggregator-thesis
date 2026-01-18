@@ -7,16 +7,19 @@ public class CreateProductCommandValidator : AbstractValidator<CreateProductComm
 {
     public CreateProductCommandValidator()
     {
-        When(x => !string.IsNullOrWhiteSpace(x.Ean), () =>
-        {
-            RuleFor(x => x.Ean)
-                .Must(BeOnlyDigits)
-                .WithMessage("EAN must contain only digits")
-                .Length(13)
-                .WithMessage("EAN must be 13 digits long")
-                .Must(HaveValidChecksum)
-                .WithMessage("EAN must have a valid checksum");
-        });
+        When(
+            x => !string.IsNullOrWhiteSpace(x.Ean),
+            () =>
+            {
+                RuleFor(x => x.Ean)
+                    .Must(BeOnlyDigits)
+                    .WithMessage("EAN must contain only digits")
+                    .Length(13)
+                    .WithMessage("EAN must be 13 digits long")
+                    .Must(HaveValidChecksum)
+                    .WithMessage("EAN must have a valid checksum");
+            }
+        );
     }
 
     private static bool BeOnlyDigits(string? ean)

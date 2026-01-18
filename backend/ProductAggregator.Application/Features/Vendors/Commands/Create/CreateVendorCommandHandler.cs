@@ -6,9 +6,13 @@ using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Application.Features.Vendors.Commands.Create;
 
-public class CreateVendorHandler(IVendorRepository repo, IUnitOfWork unitOfWork) : IRequestHandler<CreateVendorCommand, VendorId>
+public class CreateVendorHandler(IVendorRepository repo, IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateVendorCommand, VendorId>
 {
-    public async Task<VendorId> Handle(CreateVendorCommand command, CancellationToken cancellationToken)
+    public async Task<VendorId> Handle(
+        CreateVendorCommand command,
+        CancellationToken cancellationToken
+    )
     {
         var vendor = new Vendor(
             VendorId.From(Guid.NewGuid()),
@@ -17,9 +21,9 @@ public class CreateVendorHandler(IVendorRepository repo, IUnitOfWork unitOfWork)
         );
 
         var vendorId = await repo.CreateAsync(vendor, cancellationToken);
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        
+
         return vendorId;
     }
 }

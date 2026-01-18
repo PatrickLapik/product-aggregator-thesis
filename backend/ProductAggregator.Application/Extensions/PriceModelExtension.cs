@@ -9,7 +9,11 @@ namespace ProductAggregator.Application.Extensions;
 
 public static class PriceModelExtension
 {
-    public static Price ToPriceAggregate(this PriceModel model, VendorId vendorId, ProductId productId)
+    public static Price ToPriceAggregate(
+        this PriceModel model,
+        VendorId vendorId,
+        ProductId productId
+    )
     {
         return new(
             PriceId.From(Guid.NewGuid()),

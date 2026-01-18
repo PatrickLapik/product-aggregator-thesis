@@ -18,6 +18,6 @@ public readonly partial struct Url
 
         return Validation.Ok;
     }
-    
+
     private static string NormalizeInput(string url) => url.Trim().TrimEnd('/');
 }

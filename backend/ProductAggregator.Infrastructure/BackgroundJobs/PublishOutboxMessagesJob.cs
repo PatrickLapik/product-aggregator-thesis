@@ -22,18 +22,21 @@ public class PublishOutboxMessagesJob(
     private readonly int MessagesBatchCount = 10;
     private readonly int MaxRetryCount = 5;
     private readonly int MaxRetryDelaySeconds = 3600;
-    private static readonly Assembly ApplicationAssembly = typeof(Application.DependencyInjection).Assembly;
+    private static readonly Assembly ApplicationAssembly =
+        typeof(Application.DependencyInjection).Assembly;
 
     public async Task Execute(IJobExecutionContext context)
     {
-        var messages = await _db.OutboxMessages
-            .Where(m => m.SuccessfullyProcessedOn == null
+        var messages = await _db
+            .OutboxMessages.Where(m =>
+                m.SuccessfullyProcessedOn == null
                 && m.RetryCount <= MaxRetryCount
-                && (m.NextRetryAttemptOn == null || m.NextRetryAttemptOn <= DateTime.UtcNow))
+                && (m.NextRetryAttemptOn == null || m.NextRetryAttemptOn <= DateTime.UtcNow)
+            )
             .OrderBy(m => m.OccuredOn)
             .Take(MessagesBatchCount)
             .ToListAsync();
-        
+
         foreach (var m in messages)
         {
             using var scope = _serviceScopeFactory.CreateScope();
@@ -43,36 +46,49 @@ public class PublishOutboxMessagesJob(
 
             try
             {
-                var messageType = ApplicationAssembly.GetType(m.Type) ?? throw new InvalidOperationException($"Message Type {m.Type} possibly Not From this Project");
-                var deserializedMessage = JsonSerializer.Deserialize(m.Content, messageType) ?? throw new InvalidOperationException("Failed to deserialize message content");
+                var messageType =
+                    ApplicationAssembly.GetType(m.Type)
+                    ?? throw new InvalidOperationException(
+                        $"Message Type {m.Type} possibly Not From this Project"
+                    );
+                var deserializedMessage =
+                    JsonSerializer.Deserialize(m.Content, messageType)
+                    ?? throw new InvalidOperationException("Failed to deserialize message content");
 
                 await scopedPublisher.Publish(deserializedMessage);
 
                 m.SuccessfullyProcessedOn = DateTime.UtcNow;
                 m.Error = null;
-                
+
                 await scopedUow.SaveChangesAsync();
             }
             catch (Exception ex)
             {
-                
                 m.RetryCount++;
                 m.Error = ex.Message;
 
                 if (m.RetryCount >= MaxRetryCount)
                 {
                     m.NextRetryAttemptOn = null;
-                    _logger.LogCritical(ex,
+                    _logger.LogCritical(
+                        ex,
                         "Outbox Message {MessageId} ({MessageType}) failed after {RetryCount} attempts. Moving to Dead Letter.",
-                        m.Id, m.Type, m.RetryCount
+                        m.Id,
+                        m.Type,
+                        m.RetryCount
                     );
                     continue;
                 }
 
                 var delaySeconds = Math.Min(MaxRetryDelaySeconds, Math.Pow(4, m.RetryCount) * 10);
                 m.NextRetryAttemptOn = DateTime.UtcNow.AddSeconds(delaySeconds);
-                
-                _logger.LogWarning("Retry {Count} for Outbox Message {MessageId}. Next retry attempt on {AttemptOn}", m.RetryCount, m.Id, m.NextRetryAttemptOn);
+
+                _logger.LogWarning(
+                    "Retry {Count} for Outbox Message {MessageId}. Next retry attempt on {AttemptOn}",
+                    m.RetryCount,
+                    m.Id,
+                    m.NextRetryAttemptOn
+                );
             }
         }
 

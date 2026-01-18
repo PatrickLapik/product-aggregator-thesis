@@ -10,5 +10,6 @@ public readonly partial struct MediaSize
         throw new NotImplementedException();
     }
 
-    private static Validation Validate(long input) => input <= 0 ? Validation.Invalid("MediaSize cannot be negative or zero") : Validation.Ok;
+    private static Validation Validate(long input) =>
+        input <= 0 ? Validation.Invalid("MediaSize cannot be negative or zero") : Validation.Ok;
 }

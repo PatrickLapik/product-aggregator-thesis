@@ -1,13 +1,13 @@
-using Pgvector;
 using Microsoft.Extensions.AI;
+using Pgvector;
 using ProductAggregator.Application.Abstractions.Services;
+using ProductAggregator.Application.Events.Media;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
-using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Application.Events.Media;
 
 namespace ProductAggregator.Application.Services;
 
@@ -21,56 +21,71 @@ public class VendorProductCreationService(
 ) : IVendorProductCreationService
 {
     public async Task CreateVendorProductAsync(
-        VendorId vendorId, 
-        ProductId? productId, 
-        VendorProductModel model, 
-        CancellationToken cancellationToken = default)
+        VendorId vendorId,
+        ProductId? productId,
+        VendorProductModel model,
+        CancellationToken cancellationToken = default
+    )
     {
-        var embedding = await embeddingGenerator
-            .GenerateAsync(model.ToEmbeddingFormat(), cancellationToken: cancellationToken);
+        var embedding = await embeddingGenerator.GenerateAsync(
+            model.ToEmbeddingFormat(),
+            cancellationToken: cancellationToken
+        );
 
-        await CreateVendorProductAsync(vendorId, productId, model, embedding.ToPgVector(), cancellationToken);
+        await CreateVendorProductAsync(
+            vendorId,
+            productId,
+            model,
+            embedding.ToPgVector(),
+            cancellationToken
+        );
     }
-    
+
     public async Task CreateVendorProductAsync(
-        VendorId vendorId, 
-        ProductId? productId, 
+        VendorId vendorId,
+        ProductId? productId,
         VendorProductModel model,
         Vector embedding,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
-        if (productId is null) 
+        if (productId is null)
         {
             productId = ProductId.From(Guid.NewGuid());
-            
+
             var product = model.Product.ToProductAggregate(productId);
-            
+
             await productRepository.CreateAsync(product, cancellationToken);
         }
-        
+
         if (model.Product.Media is not null)
         {
             var media = await productRepository.GetMediaAsync(productId.Value, cancellationToken);
-            
+
             // For now only upload one media per product. Later maybe have a way to determine if the picture is better
             if (media?.Count is not null || media?.Count is not 0)
             {
                 var newMedia = model.Product.Media.ToMediaAggregate(productId.Value);
-                
-                await productMediaRepository
-                    .CreateAsync(newMedia, productId.Value, cancellationToken);
+
+                await productMediaRepository.CreateAsync(
+                    newMedia,
+                    productId.Value,
+                    cancellationToken
+                );
 
                 uow.AddApplicationEvent(
-                    new ProductMediaRequestedForUploadEvent(newMedia, productId.Value, model.Product.Media.Url)
+                    new ProductMediaRequestedForUploadEvent(
+                        newMedia,
+                        productId.Value,
+                        model.Product.Media.Url
+                    )
                 );
             }
-        } 
+        }
 
-        var vendorProduct = model
-            .ToVendorProductAggregate(vendorId, productId.Value, embedding);
+        var vendorProduct = model.ToVendorProductAggregate(vendorId, productId.Value, embedding);
 
-        var price = model
-            .Price.ToPriceAggregate(vendorId, productId.Value);
+        var price = model.Price.ToPriceAggregate(vendorId, productId.Value);
 
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
 

@@ -61,7 +61,7 @@ public class DataSeeder()
         //     });
 
         // var products = productFaker.Generate(productCount);
-        
+
         // // Assign categories to products
         // foreach (var product in products)
         // {
@@ -81,7 +81,7 @@ public class DataSeeder()
         //     .RuleFor(vp => vp.Embedding, f => new Vector(f.Make(768, () => f.Random.Float(0, 1)).ToArray()));
 
         // var vendorProducts = new List<VendorProductEF>();
-        
+
         // // For each product, assign it to 1-3 random vendors
         // foreach (var product in products)
         // {

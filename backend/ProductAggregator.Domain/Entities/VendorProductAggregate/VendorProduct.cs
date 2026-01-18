@@ -18,7 +18,7 @@ public class VendorProduct : AggregateRoot
         Text? sku = null,
         Text? title = null,
         Text? description = null
-        )
+    )
     {
         VendorId = vendorId;
         ProductId = productId;

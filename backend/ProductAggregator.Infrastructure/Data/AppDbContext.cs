@@ -2,28 +2,28 @@ using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Domain.Entities.CategoryAggregate;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Domain.Entities.VolumeAggregate;
-using ProductAggregator.Infrastructure.Data.ModelConfigurations;
 using ProductAggregator.Infrastructure.Data.Entities;
-using ProductAggregator.Domain.Entities.PriceAggregate;
+using ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
 namespace ProductAggregator.Infrastructure;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public DbSet<Vendor> Vendors => Set<Vendor>(); 
+    public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductNutrition> ProductNutritions => Set<ProductNutrition>();
     public DbSet<ProductVolume> ProductVolumes => Set<ProductVolume>();
     public DbSet<VendorProduct> VendorProducts => Set<VendorProduct>();
-    public DbSet<Category> Categories => Set<Category>(); 
-    public DbSet<Media> Media => Set<Media>(); 
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Media> Media => Set<Media>();
     public DbSet<Price> Prices => Set<Price>();
     public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
@@ -37,7 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         configurationBuilder.RegisterAllInVogenEfCoreConverters();
     }
-    
+
     public override int SaveChanges()
     {
         ApplyTimestamps();
@@ -49,7 +49,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         ApplyTimestamps();
         return await base.SaveChangesAsync(cancellationToken);
     }
-    
+
     private void ApplyTimestamps()
     {
         var utcNow = DateTime.UtcNow;
@@ -57,11 +57,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State is not (EntityState.Added or EntityState.Modified))
-               continue; 
+                continue;
 
             var hasCreatedAt = entry.Metadata.FindProperty("CreatedAt") != null;
             var hasUpdatedAt = entry.Metadata.FindProperty("UpdatedAt") != null;
-            
+
             if (!hasCreatedAt || !hasUpdatedAt)
                 continue;
 

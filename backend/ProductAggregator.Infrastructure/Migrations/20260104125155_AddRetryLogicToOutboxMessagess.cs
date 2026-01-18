@@ -14,37 +14,37 @@ namespace ProductAggregator.Infrastructure.Migrations
             migrationBuilder.RenameColumn(
                 name: "ProcessedOn",
                 table: "OutboxMessages",
-                newName: "SuccessfullyProcessedOn");
+                newName: "SuccessfullyProcessedOn"
+            );
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "NextRetryAttemptOn",
                 table: "OutboxMessages",
                 type: "timestamp with time zone",
-                nullable: true);
+                nullable: true
+            );
 
             migrationBuilder.AddColumn<int>(
                 name: "RetryCount",
                 table: "OutboxMessages",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "NextRetryAttemptOn",
-                table: "OutboxMessages");
+            migrationBuilder.DropColumn(name: "NextRetryAttemptOn", table: "OutboxMessages");
 
-            migrationBuilder.DropColumn(
-                name: "RetryCount",
-                table: "OutboxMessages");
+            migrationBuilder.DropColumn(name: "RetryCount", table: "OutboxMessages");
 
             migrationBuilder.RenameColumn(
                 name: "SuccessfullyProcessedOn",
                 table: "OutboxMessages",
-                newName: "ProcessedOn");
+                newName: "ProcessedOn"
+            );
         }
     }
 }

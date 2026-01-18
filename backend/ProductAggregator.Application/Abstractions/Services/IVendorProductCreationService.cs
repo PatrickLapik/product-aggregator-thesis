@@ -10,10 +10,10 @@ public interface IVendorProductCreationService
     Task CreateVendorProductAsync(
         VendorId vendorId,
         ProductId? productId,
-        VendorProductModel model, 
+        VendorProductModel model,
         CancellationToken cancellationToken = default
     );
-    
+
     Task CreateVendorProductAsync(
         VendorId vendorId,
         ProductId? productId,

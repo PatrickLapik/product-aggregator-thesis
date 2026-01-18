@@ -11,6 +11,4 @@ public record VendorProductContext(
     double Rank
 );
 
-public record VendorProductContextResponse(
-    List<VendorProductContext> Candidates
-);
+public record VendorProductContextResponse(List<VendorProductContext> Candidates);

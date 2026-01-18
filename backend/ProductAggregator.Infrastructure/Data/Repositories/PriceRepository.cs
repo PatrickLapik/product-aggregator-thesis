@@ -8,28 +8,35 @@ namespace ProductAggregator.Infrastructure.Data.Repositories;
 
 public class PriceRepository(AppDbContext context) : IPriceRepository
 {
-    public async Task<PriceId> CreateAsync(Price price, CancellationToken cancellationToken = default)
+    public async Task<PriceId> CreateAsync(
+        Price price,
+        CancellationToken cancellationToken = default
+    )
     {
         await context.AddAsync(price, cancellationToken);
 
         return price.Id;
     }
 
-    public async Task<PriceId> UpdateAsync(Price price, CancellationToken cancellationToken = default)
+    public async Task<PriceId> UpdateAsync(
+        Price price,
+        CancellationToken cancellationToken = default
+    )
     {
         context.Update(price);
 
         return price.Id;
     }
 
-    public async Task<Price> GetCurrentPriceAsync(VendorId vendorId, ProductId productId, CancellationToken cancellationToken = default)
+    public async Task<Price> GetCurrentPriceAsync(
+        VendorId vendorId,
+        ProductId productId,
+        CancellationToken cancellationToken = default
+    )
     {
         var currentPrice = await context
-            .Prices
-            .Where(
-                p => p.VendorId == vendorId &&
-                p.ProductId == productId &&
-                p.ValidTo == null
+            .Prices.Where(p =>
+                p.VendorId == vendorId && p.ProductId == productId && p.ValidTo == null
             )
             .SingleAsync(cancellationToken);
 

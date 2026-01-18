@@ -8,24 +8,34 @@ namespace ProductAggregator.Infrastructure.Data.Repositories;
 
 public class ProductMediaRepository(AppDbContext context) : IProductMediaRepository
 {
-    public async Task<MediaId> CreateAsync(Media media, ProductId productId, CancellationToken cancellationToken = default)
+    public async Task<MediaId> CreateAsync(
+        Media media,
+        ProductId productId,
+        CancellationToken cancellationToken = default
+    )
     {
-        await context.Set<ProductMediaEF>()
-            .AddAsync(new ProductMediaEF {
-                MediaId = media.Id,
-                ProductId = productId
-            }, cancellationToken);
+        await context
+            .Set<ProductMediaEF>()
+            .AddAsync(
+                new ProductMediaEF { MediaId = media.Id, ProductId = productId },
+                cancellationToken
+            );
 
         await context.AddAsync(media, cancellationToken);
 
-        return media.Id; 
+        return media.Id;
     }
 
-    public async Task<Media?> GetByIdAsync(MediaId mediaId, CancellationToken cancellationToken = default)
+    public async Task<Media?> GetByIdAsync(
+        MediaId mediaId,
+        CancellationToken cancellationToken = default
+    )
     {
-        var media = await context.Media
-            .FirstOrDefaultAsync(m => m.Id == mediaId, cancellationToken);
-        
+        var media = await context.Media.FirstOrDefaultAsync(
+            m => m.Id == mediaId,
+            cancellationToken
+        );
+
         return media;
     }
 }

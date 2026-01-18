@@ -1,11 +1,11 @@
 using MediatR;
-using ProductAggregator.Application.Extensions;
-using ProductAggregator.Domain.Abstractions.Repositories;
-using ProductAggregator.Domain.Abstractions;
-using ProductAggregator.Domain.Entities.VendorAggregate;
-using ProductAggregator.Application.Exceptions;
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
+using ProductAggregator.Application.Exceptions;
+using ProductAggregator.Application.Extensions;
+using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
@@ -16,13 +16,20 @@ public class CreateVendorProductHandler(
     IPriceRepository priceRepository
 ) : IRequestHandler<CreateVendorProductCommand>
 {
-    public async Task Handle(CreateVendorProductCommand command, CancellationToken cancellationToken)
+    public async Task Handle(
+        CreateVendorProductCommand command,
+        CancellationToken cancellationToken
+    )
     {
-        var vendorExists = await vendorRepository.GetById(VendorId.From(command.VendorId), cancellationToken) ?? throw new BusinessRuleException($"Vendor {command.VendorId}, does not exists");
+        var vendorExists =
+            await vendorRepository.GetById(VendorId.From(command.VendorId), cancellationToken)
+            ?? throw new BusinessRuleException($"Vendor {command.VendorId}, does not exists");
 
-        var existingVendorProduct = await vendorProductRepository
-            .GetBySkuAsync(Text.From(command.VendorProduct.Sku), cancellationToken);
-        
+        var existingVendorProduct = await vendorProductRepository.GetBySkuAsync(
+            Text.From(command.VendorProduct.Sku),
+            cancellationToken
+        );
+
         if (existingVendorProduct is null)
         {
             uow.AddApplicationEvent(
@@ -34,11 +41,16 @@ public class CreateVendorProductHandler(
             return;
         }
 
-        var currentPrice = await priceRepository
-            .GetCurrentPriceAsync(existingVendorProduct.VendorId, existingVendorProduct.ProductId, cancellationToken);
+        var currentPrice = await priceRepository.GetCurrentPriceAsync(
+            existingVendorProduct.VendorId,
+            existingVendorProduct.ProductId,
+            cancellationToken
+        );
 
-        var newPrice = command.VendorProduct.Price
-            .ToPriceAggregate(currentPrice.VendorId, currentPrice.ProductId);
+        var newPrice = command.VendorProduct.Price.ToPriceAggregate(
+            currentPrice.VendorId,
+            currentPrice.ProductId
+        );
 
         if (!currentPrice.IsSameAs(newPrice))
         {

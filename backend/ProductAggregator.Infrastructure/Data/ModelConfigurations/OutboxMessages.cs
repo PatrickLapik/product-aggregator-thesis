@@ -8,12 +8,8 @@ public class OutboxMessagesTypeConfig : IEntityTypeConfiguration<OutboxMessagesE
 {
     public void Configure(EntityTypeBuilder<OutboxMessagesEF> builder)
     {
-        builder
-            .Property(x => x.Content)
-            .HasColumnType("jsonb");
-        
-        builder
-            .Property(x => x.Error)
-            .HasColumnType("text");
-    } 
+        builder.Property(x => x.Content).HasColumnType("jsonb");
+
+        builder.Property(x => x.Error).HasColumnType("text");
+    }
 }

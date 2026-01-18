@@ -61,14 +61,6 @@ public class VendorProductBuilder
 
     public VendorProduct Build()
     {
-        return new VendorProduct(
-            VendorId,
-            ProductId,
-            Url,
-            Embedding,
-            Sku,
-            Title,
-            Description
-        );
+        return new VendorProduct(VendorId, ProductId, Url, Embedding, Sku, Title, Description);
     }
 }

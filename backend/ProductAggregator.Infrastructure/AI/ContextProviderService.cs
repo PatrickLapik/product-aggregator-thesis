@@ -4,15 +4,20 @@ using ProductAggregator.Application.AI.VendorProductMatching;
 
 namespace ProductAggregator.Infrastructure.AI;
 
-public class ContextProviderService(AppDbContext context) : IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>
+public class ContextProviderService(AppDbContext context)
+    : IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>
 {
-    public async Task<VendorProductContextResponse> GetContextAsync(VendorProductContextRequest request, CancellationToken cancellationToken)
+    public async Task<VendorProductContextResponse> GetContextAsync(
+        VendorProductContextRequest request,
+        CancellationToken cancellationToken
+    )
     {
         var embedding = request.Embedding;
         var title = request.Model.Title ?? "";
         var description = request.Model.Description ?? "";
 
-        var query = context.Database.SqlQuery<VendorProductContext>($"""
+        var query = context.Database.SqlQuery<VendorProductContext>(
+            $"""
             WITH semantic AS (
                 SELECT "VendorId", "ProductId",
                 ROW_NUMBER() OVER (ORDER BY "Embedding" <=> {embedding}) as rank_semantic
@@ -62,10 +67,11 @@ public class ContextProviderService(AppDbContext context) : IContextProviderServ
             LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
             ORDER BY "Rank" DESC
             LIMIT 15
-            """);
+            """
+        );
 
         var candidates = await query.ToListAsync(cancellationToken);
-        
+
         return new(candidates);
-    } 
+    }
 }

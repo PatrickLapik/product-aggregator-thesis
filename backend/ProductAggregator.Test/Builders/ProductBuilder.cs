@@ -21,9 +21,6 @@ public class ProductBuilder
 
     public Product Build()
     {
-        return new Product(
-            Id,
-            EAN
-        );
+        return new Product(Id, EAN);
     }
 }

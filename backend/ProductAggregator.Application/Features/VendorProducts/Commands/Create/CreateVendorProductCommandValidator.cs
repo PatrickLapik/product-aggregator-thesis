@@ -9,22 +9,16 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
 {
     public CreateVendorProductCommandValidator()
     {
-        RuleFor(x => x.VendorId)
-            .NotEmpty()
-            .WithMessage("VendorId must set to non-default value");
+        RuleFor(x => x.VendorId).NotEmpty().WithMessage("VendorId must set to non-default value");
 
-        RuleFor(x => x.VendorProduct)
-            .NotNull()
-            .SetValidator(new VendorProductModelValidator());
+        RuleFor(x => x.VendorProduct).NotNull().SetValidator(new VendorProductModelValidator());
     }
 
     public sealed class VendorProductModelValidator : AbstractValidator<VendorProductModel>
     {
         public VendorProductModelValidator()
         {
-            RuleFor(x => x.Url)
-                .NotEmpty()
-                .WithMessage("Url is required");
+            RuleFor(x => x.Url).NotEmpty().WithMessage("Url is required");
 
             RuleFor(x => x.Title)
                 .NotEmpty()
@@ -35,19 +29,15 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .NotEmpty()
                 .WithMessage("Description cannot be empty if provided")
                 .ValidateWhenNotNull();
-            
-            RuleFor(x => x.Sku)
-                .NotEmpty()
-                .WithMessage("SKU is required");
-            
-            RuleFor(x => x.Price)
-                .SetValidator(new PriceModelValidator());
 
-            RuleFor(x => x.Product)
-                .SetValidator(new ProductModelValidator());
+            RuleFor(x => x.Sku).NotEmpty().WithMessage("SKU is required");
+
+            RuleFor(x => x.Price).SetValidator(new PriceModelValidator());
+
+            RuleFor(x => x.Product).SetValidator(new ProductModelValidator());
         }
     }
-    
+
     public sealed class PriceModelValidator : AbstractValidator<PriceModel>
     {
         public PriceModelValidator()
@@ -63,7 +53,7 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .WithMessage("PriceMultiplier cannot be empty")
                 .ExclusiveBetween(0m, 1m)
                 .WithMessage("PriceMultiplier must be between 0 to 1");
-            
+
             RuleFor(x => x.PriceType)
                 .IsInEnum()
                 .WithMessage("Price Type must contain the value from enum");
@@ -82,7 +72,7 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
                 .Must(Ean.IsValidChecksum)
                 .WithMessage("EAN must have a valid checksum")
                 .ValidateWhenNotNull();
-            
+
             RuleFor(x => x.Media!)
                 .SetValidator(new ProductMediaModelValidator())
                 .ValidateWhenNotNull();
@@ -94,7 +84,6 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
             RuleFor(x => x.Nutrition!)
                 .SetValidator(new ProductNutritionModelValidator())
                 .ValidateWhenNotNull();
-
         }
     }
 
@@ -102,25 +91,28 @@ public class CreateVendorProductCommandValidator : AbstractValidator<CreateVendo
     {
         public ProductMediaModelValidator()
         {
-            RuleFor(x => x.Url)     
-                .NotEmpty()
-                .WithMessage("Url must not be empty when provided");
+            RuleFor(x => x.Url).NotEmpty().WithMessage("Url must not be empty when provided");
         }
     }
+
     public sealed class ProductVolumeModelValidator : AbstractValidator<ProductVolumeModel>
     {
         public ProductVolumeModelValidator()
         {
             RuleFor(x => x.Amount)
-                .Must((model, amount) =>
-                    (!amount.HasValue && string.IsNullOrWhiteSpace(model.Unit)) ||
-                    (amount.HasValue && !string.IsNullOrWhiteSpace(model.Unit) && amount > 0))
+                .Must(
+                    (model, amount) =>
+                        (!amount.HasValue && string.IsNullOrWhiteSpace(model.Unit))
+                        || (amount.HasValue && !string.IsNullOrWhiteSpace(model.Unit) && amount > 0)
+                )
                 .WithMessage("Amount must be greater than zero when unit is provided");
 
             RuleFor(x => x.Unit)
-                .Must((model, unit) =>
-                    (string.IsNullOrWhiteSpace(unit) && !model.Amount.HasValue) ||
-                    (!string.IsNullOrWhiteSpace(unit) && model.Amount.HasValue))
+                .Must(
+                    (model, unit) =>
+                        (string.IsNullOrWhiteSpace(unit) && !model.Amount.HasValue)
+                        || (!string.IsNullOrWhiteSpace(unit) && model.Amount.HasValue)
+                )
                 .WithMessage("Unit is required when amount is provided");
         }
     }

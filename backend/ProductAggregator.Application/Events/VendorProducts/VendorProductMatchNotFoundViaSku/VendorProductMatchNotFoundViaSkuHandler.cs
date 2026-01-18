@@ -12,13 +12,16 @@ public class VendorProductMatchNotFoundViaSkuHandler(
     IVendorProductCreationService vendorProductCreationService
 ) : INotificationHandler<VendorProductMatchNotFoundViaSkuEvent>
 {
-    public async Task Handle(VendorProductMatchNotFoundViaSkuEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(
+        VendorProductMatchNotFoundViaSkuEvent notification,
+        CancellationToken cancellationToken
+    )
     {
         var ean = notification.Model.Product?.Ean;
 
-        var existingProduct = ean == null ? null : await productRepository
-            .GetByEanAsync(ean, cancellationToken);
-        
+        var existingProduct =
+            ean == null ? null : await productRepository.GetByEanAsync(ean, cancellationToken);
+
         if (existingProduct is null)
         {
             uow.AddApplicationEvent(
@@ -27,7 +30,7 @@ public class VendorProductMatchNotFoundViaSkuHandler(
 
             return;
         }
-        
+
         await vendorProductCreationService.CreateVendorProductAsync(
             notification.VendorId,
             existingProduct.Id,

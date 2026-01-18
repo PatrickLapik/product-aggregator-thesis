@@ -9,14 +9,14 @@ public class CategoryNameShould
     {
         Assert.Throws<ValueObjectValidationException>(() => CategoryName.From(" "));
     }
-    
+
     [Fact]
     public void CreateWhenNameIsValid()
     {
         var categoryName = CategoryName.From("Valid Category Name");
-        Assert.Equal("Valid Category Name", categoryName.Value); 
+        Assert.Equal("Valid Category Name", categoryName.Value);
     }
-    
+
     [Fact]
     public void CapitalizeEachWordInName()
     {

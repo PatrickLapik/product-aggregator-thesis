@@ -6,12 +6,10 @@ public static class EntityTypeBuilderExtension
 {
     public static EntityTypeBuilder HasShadowTimestamps(this EntityTypeBuilder builder)
     {
-        builder
-            .Property<DateTime>("CreatedAt");
-        
-        builder
-            .Property<DateTime>("UpdatedAt");
-        
+        builder.Property<DateTime>("CreatedAt");
+
+        builder.Property<DateTime>("UpdatedAt");
+
         return builder;
-    } 
+    }
 }

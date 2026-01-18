@@ -11,8 +11,7 @@ namespace ProductAggregator.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "MediaProduct");
+            migrationBuilder.DropTable(name: "MediaProduct");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Ean",
@@ -22,14 +21,15 @@ namespace ProductAggregator.Infrastructure.Migrations
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "character varying(13)",
-                oldMaxLength: 13);
+                oldMaxLength: 13
+            );
 
             migrationBuilder.CreateTable(
                 name: "ProductMedia",
                 columns: table => new
                 {
                     MediaId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ProductId = table.Column<Guid>(type: "uuid", nullable: false)
+                    ProductId = table.Column<Guid>(type: "uuid", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -39,26 +39,29 @@ namespace ProductAggregator.Infrastructure.Migrations
                         column: x => x.MediaId,
                         principalTable: "Media",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Cascade
+                    );
                     table.ForeignKey(
                         name: "FK_ProductMedia_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductMedia_ProductId",
                 table: "ProductMedia",
-                column: "ProductId");
+                column: "ProductId"
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "ProductMedia");
+            migrationBuilder.DropTable(name: "ProductMedia");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Ean",
@@ -70,14 +73,15 @@ namespace ProductAggregator.Infrastructure.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(13)",
                 oldMaxLength: 13,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.CreateTable(
                 name: "MediaProduct",
                 columns: table => new
                 {
                     MediaId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ProductId = table.Column<Guid>(type: "uuid", nullable: false)
+                    ProductId = table.Column<Guid>(type: "uuid", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -87,19 +91,23 @@ namespace ProductAggregator.Infrastructure.Migrations
                         column: x => x.MediaId,
                         principalTable: "Media",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Cascade
+                    );
                     table.ForeignKey(
                         name: "FK_MediaProduct_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_MediaProduct_ProductId",
                 table: "MediaProduct",
-                column: "ProductId");
+                column: "ProductId"
+            );
         }
     }
 }

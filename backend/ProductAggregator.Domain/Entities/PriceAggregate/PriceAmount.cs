@@ -11,10 +11,12 @@ public partial struct PriceAmount
 
         if (value < 0m)
             return Validation.Invalid("PriceAmount cannot be negative");
-        
+
         if (decimal.Round(value, maxDecimalPlaces) != value)
-            return Validation.Invalid($"PriceAmount cannot have more than {maxDecimalPlaces} decimal places");
-        
+            return Validation.Invalid(
+                $"PriceAmount cannot have more than {maxDecimalPlaces} decimal places"
+            );
+
         return Validation.Ok;
     }
 }

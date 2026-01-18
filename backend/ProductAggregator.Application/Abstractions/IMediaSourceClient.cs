@@ -1,9 +1,6 @@
 namespace ProductAggregator.Application.Abstractions;
 
-public sealed record MediaDownload(
-    Stream Stream,
-    long? Size
-);
+public sealed record MediaDownload(Stream Stream, long? Size);
 
 public interface IMediaSourceClient
 {

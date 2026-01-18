@@ -12,15 +12,19 @@ var services = new ServiceCollection();
 var configuration = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
     .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development"}.json", optional: true)
+    .AddJsonFile(
+        $"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development"}.json",
+        optional: true
+    )
     .AddEnvironmentVariables()
     .Build();
 
 services.AddSingleton<IConfiguration>(configuration);
 
 // Infrastructure
-var connectionString = configuration.GetConnectionString("DefaultConnection") 
-                       ?? "Host=localhost;Port=5432;Database=aggregator;Username=admin;Password=password";
+var connectionString =
+    configuration.GetConnectionString("DefaultConnection")
+    ?? "Host=localhost;Port=5432;Database=aggregator;Username=admin;Password=password";
 
 services.AddInfrastructure(connectionString);
 
@@ -33,8 +37,7 @@ var app = new CommandApp(registrar);
 
 app.Configure(config =>
 {
-    config.AddCommand<SeedCommand>("seed")
-        .WithDescription("Seeds the database with fake data.");
+    config.AddCommand<SeedCommand>("seed").WithDescription("Seeds the database with fake data.");
 });
 
 return await app.RunAsync(args);

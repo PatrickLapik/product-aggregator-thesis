@@ -2,18 +2,18 @@ namespace ProductAggregator.Test.Domain.Entities.VolumeAggregate;
 
 public class VolumeUnitShould
 {
-    [Fact]    
+    [Fact]
     public void ThrowWhenUnitIsEmptyString()
     {
         Assert.Throws<ValueObjectValidationException>(() => VolumeUnit.From(""));
     }
-    
+
     [Fact]
     public void ThrowWhenInvalidUnit()
     {
         Assert.Throws<ValueObjectValidationException>(() => VolumeUnit.From("Mg"));
     }
-    
+
     [Fact]
     public void CreateWhenValidUnit()
     {

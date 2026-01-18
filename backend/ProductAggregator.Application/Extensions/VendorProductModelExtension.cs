@@ -11,23 +11,27 @@ public static class VendorProductModelExtension
 {
     public static string ToEmbeddingFormat(this VendorProductModel model)
     {
-        if (model == null) return String.Empty;
-        
+        if (model == null)
+            return String.Empty;
+
         var (amount, unit, origin) = (
             model.Product?.Volume?.Amount,
             model.Product?.Volume?.Unit,
             model.Product?.Meta?.Origin
-          );
-        
-        return 
-            $"Product: {model.Title}" +
-            amount != null && unit != null ? $"Volume: {amount} {unit}" : String.Empty +
-            origin != null ? $"Origin: {origin}" : String.Empty +
-            $"Description: {model.Description}"
-        ;
+        );
+
+        return $"Product: {model.Title}" + amount != null && unit != null
+                ? $"Volume: {amount} {unit}"
+            : String.Empty + origin != null ? $"Origin: {origin}"
+            : String.Empty + $"Description: {model.Description}";
     }
-    
-    public static VendorProduct ToVendorProductAggregate(this VendorProductModel model, VendorId vendorId, ProductId productId, Vector embedding)
+
+    public static VendorProduct ToVendorProductAggregate(
+        this VendorProductModel model,
+        VendorId vendorId,
+        ProductId productId,
+        Vector embedding
+    )
     {
         var (title, description) = (model?.Title, model?.Description);
 

@@ -3,7 +3,8 @@ using MediatR;
 
 namespace ProductAggregator.Api.Endpoints.VendorProducts.Create;
 
-public class CreateVendorProductEndpoint(IMediator mediator) : EndpointWithMapper<CreateVendorProductRequest, CreateVendorProductMapper>
+public class CreateVendorProductEndpoint(IMediator mediator)
+    : EndpointWithMapper<CreateVendorProductRequest, CreateVendorProductMapper>
 {
     private readonly IMediator _mediator = mediator;
 
@@ -11,21 +12,25 @@ public class CreateVendorProductEndpoint(IMediator mediator) : EndpointWithMappe
     {
         Post("/vendors/{VendorId}/products");
         AllowAnonymous();
-        
+
         Summary(s =>
         {
             s.Summary = "Creates a new vendor product resource";
-            s.Description = "Creates a new vendor prodcut resource. Runs an AI matching workflow when new vendor product gets added, uploads media. When vendor product is found by sku, updates only price.";
+            s.Description =
+                "Creates a new vendor prodcut resource. Runs an AI matching workflow when new vendor product gets added, uploads media. When vendor product is found by sku, updates only price.";
             s.Response(400, "Bad request, probably body validation errors");
         });
     }
-    
-    public override async Task HandleAsync(CreateVendorProductRequest req, CancellationToken cancellationToken)
+
+    public override async Task HandleAsync(
+        CreateVendorProductRequest req,
+        CancellationToken cancellationToken
+    )
     {
         var command = Map.ToCommand(req);
-        
+
         await _mediator.Send(command, cancellationToken);
-        
+
         await Send.OkAsync(cancellation: cancellationToken);
     }
 }

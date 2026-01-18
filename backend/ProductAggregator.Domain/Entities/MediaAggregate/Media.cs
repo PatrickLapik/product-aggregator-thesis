@@ -8,12 +8,7 @@ public class Media : AggregateRoot
 {
     private Media() { }
 
-    public Media(
-        MediaId id,
-        Text key,
-        Text name,
-        MediaSize? size = null
-        )
+    public Media(MediaId id, Text key, Text name, MediaSize? size = null)
     {
         Id = id;
         Key = key;
@@ -25,7 +20,7 @@ public class Media : AggregateRoot
     public Text Key { get; private set; }
     public Text Name { get; private set; }
     public MediaSize? Size { get; private set; }
-    
+
     public Media SetSize(MediaSize size)
     {
         Size = size;

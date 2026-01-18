@@ -17,8 +17,7 @@ public class ProductVolumeModelValidatorShould
     [Fact]
     public void PassIfAmountAndUnitIsProvided()
     {
-        var model = builder
-            .Build();
+        var model = builder.Build();
 
         var result = validator.TestValidate(model);
 
@@ -29,58 +28,47 @@ public class ProductVolumeModelValidatorShould
     [Fact]
     public void FailIfAmountIsGivenButUnitIsMissing()
     {
-        var model = builder
-            .WithUnit(null)
-            .Build();
+        var model = builder.WithUnit(null).Build();
 
         var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.Unit);
     }
-    
+
     [Fact]
     public void FailIfUnitIsGivenButAmountIsMissing()
     {
-        var model = builder
-            .WithAmount(null)
-            .Build();
+        var model = builder.WithAmount(null).Build();
 
         var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.Amount);
     }
-    
+
     [Fact]
     public void FailIfAmountIsNegative()
     {
-        var model = builder
-            .WithAmount(-10)
-            .Build();
-
-        var result = validator.TestValidate(model);
-
-        result.ShouldHaveValidationErrorFor(x => x.Amount);
-    }   
-    
-    [Fact]
-    public void FailIfUnitIsEmptyString()
-    {
-        var model = builder
-            .WithUnit("  ")
-            .Build();
+        var model = builder.WithAmount(-10).Build();
 
         var result = validator.TestValidate(model);
 
         result.ShouldHaveValidationErrorFor(x => x.Amount);
     }
-    
+
+    [Fact]
+    public void FailIfUnitIsEmptyString()
+    {
+        var model = builder.WithUnit("  ").Build();
+
+        var result = validator.TestValidate(model);
+
+        result.ShouldHaveValidationErrorFor(x => x.Amount);
+    }
+
     [Fact]
     public void PassIfBothAmountAndUnitAreMissing()
     {
-        var model = builder
-            .WithAmount(null)
-            .WithUnit(null)
-            .Build();
+        var model = builder.WithAmount(null).WithUnit(null).Build();
 
         var result = validator.TestValidate(model);
 

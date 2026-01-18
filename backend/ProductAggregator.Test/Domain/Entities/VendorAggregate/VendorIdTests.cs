@@ -7,13 +7,13 @@ public class VendorIdShould
     [Fact]
     public void CreateFromValidGuid()
     {
-        var guid = Guid.NewGuid(); 
-        
-        var vendorId = VendorId.From(guid); 
-        
+        var guid = Guid.NewGuid();
+
+        var vendorId = VendorId.From(guid);
+
         Assert.Equal(guid, vendorId.Value);
     }
-    
+
     [Fact]
     public void ThrowWhenGuidIsEmpty()
     {

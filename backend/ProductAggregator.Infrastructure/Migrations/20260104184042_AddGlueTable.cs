@@ -10,45 +10,41 @@ namespace ProductAggregator.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ProductMedia",
-                table: "ProductMedia");
+            migrationBuilder.DropPrimaryKey(name: "PK_ProductMedia", table: "ProductMedia");
 
-            migrationBuilder.DropIndex(
-                name: "IX_ProductMedia_ProductId",
-                table: "ProductMedia");
+            migrationBuilder.DropIndex(name: "IX_ProductMedia_ProductId", table: "ProductMedia");
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_ProductMedia",
                 table: "ProductMedia",
-                columns: new[] { "ProductId", "MediaId" });
+                columns: new[] { "ProductId", "MediaId" }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductMedia_MediaId",
                 table: "ProductMedia",
-                column: "MediaId");
+                column: "MediaId"
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ProductMedia",
-                table: "ProductMedia");
+            migrationBuilder.DropPrimaryKey(name: "PK_ProductMedia", table: "ProductMedia");
 
-            migrationBuilder.DropIndex(
-                name: "IX_ProductMedia_MediaId",
-                table: "ProductMedia");
+            migrationBuilder.DropIndex(name: "IX_ProductMedia_MediaId", table: "ProductMedia");
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_ProductMedia",
                 table: "ProductMedia",
-                columns: new[] { "MediaId", "ProductId" });
+                columns: new[] { "MediaId", "ProductId" }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductMedia_ProductId",
                 table: "ProductMedia",
-                column: "ProductId");
+                column: "ProductId"
+            );
         }
     }
 }

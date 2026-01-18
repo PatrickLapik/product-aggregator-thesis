@@ -7,22 +7,18 @@ public class ProdcutShould
     {
         var guid = Guid.NewGuid();
 
-        var product = new ProductBuilder()
-            .WithId(guid).Build(); 
-        
+        var product = new ProductBuilder().WithId(guid).Build();
+
         Assert.Equal(guid, product.Id.Value);
     }
-    
+
     [Fact]
     public void CreateWhenEmptyEan()
     {
         var guid = Guid.NewGuid();
 
-        var product = new ProductBuilder()
-            .WithId(guid)
-            .WithEan(null)
-            .Build();
-        
+        var product = new ProductBuilder().WithId(guid).WithEan(null).Build();
+
         Assert.Equal(guid, product.Id.Value);
         Assert.Null(product.Ean);
     }

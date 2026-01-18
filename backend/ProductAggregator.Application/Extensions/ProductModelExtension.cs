@@ -9,8 +9,11 @@ using UnitsNet;
 namespace ProductAggregator.Application.Extensions;
 
 public static class ProductModelExtension
-{ 
-    public static Product ToProductAggregate(this ProductModel model, ProductId? productId = default)
+{
+    public static Product ToProductAggregate(
+        this ProductModel model,
+        ProductId? productId = default
+    )
     {
         productId ??= ProductId.From(Guid.NewGuid());
         var ean = model?.Ean;
@@ -40,11 +43,12 @@ public static class ProductModelExtension
         if (model?.Volume is { } v)
         {
             var volumeId = ProductVolumeId.From(Guid.NewGuid());
-            
-            (VolumeAmount? normalizedAmount, VolumeUnit? normalizedUnit) = v.Amount.HasValue && !string.IsNullOrWhiteSpace(v.Unit)
-                ? NormalizeVolume(v.Amount.Value, v.Unit)
-                : ((VolumeAmount?)null, (VolumeUnit?)null);
-            
+
+            (VolumeAmount? normalizedAmount, VolumeUnit? normalizedUnit) =
+                v.Amount.HasValue && !string.IsNullOrWhiteSpace(v.Unit)
+                    ? NormalizeVolume(v.Amount.Value, v.Unit)
+                    : ((VolumeAmount?)null, (VolumeUnit?)null);
+
             volume = new ProductVolume(
                 volumeId,
                 productId.Value,
@@ -56,12 +60,7 @@ public static class ProductModelExtension
         }
 
         if (model?.Meta is { } m)
-            meta = new ProductMeta(
-                m.Origin,
-                m.Ingredients,
-                m.Allergens,
-                m.StorageConditionAndUse
-            );
+            meta = new ProductMeta(m.Origin, m.Ingredients, m.Allergens, m.StorageConditionAndUse);
 
         Product product = new(
             productId.Value,
@@ -70,27 +69,29 @@ public static class ProductModelExtension
             nutrition,
             volume
         );
-        
+
         return product;
     }
-    
+
     private static (VolumeAmount, VolumeUnit) NormalizeVolume(double value, string unit)
     {
         var normalizedUnit = unit.ToLowerInvariant().Trim();
-        
+
         var (amount, unitStr) = normalizedUnit switch
         {
             "kg" => (Mass.FromKilograms(value).Grams, "g"),
             "g" => (value, "g"),
             "mg" => (Mass.FromMilligrams(value).Grams, "g"),
-            
+
             "l" => (Volume.FromLiters(value).Milliliters, "ml"),
             "dl" => (Volume.FromDeciliters(value).Milliliters, "ml"),
             "ml" => (value, "ml"),
-            
-            _ => throw new InvalidOperationException($"Failed normalizing volume. Unknown unit: {unit}")
+
+            _ => throw new InvalidOperationException(
+                $"Failed normalizing volume. Unknown unit: {unit}"
+            ),
         };
-        
+
         return (VolumeAmount.From(amount), VolumeUnit.From(unitStr));
     }
 }
