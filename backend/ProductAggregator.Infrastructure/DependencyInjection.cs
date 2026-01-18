@@ -39,6 +39,8 @@ public static class DependencyInjection
 
         services.AddOptionsWithValidateOnStart<RabbitMQOptions>().BindConfiguration("RabbitMQ");
 
+        services.AddMemoryCache();
+
         services.AddChatClient(sp =>
         {
             var settings = sp.GetRequiredService<IOptions<OllamaOptions>>().Value;

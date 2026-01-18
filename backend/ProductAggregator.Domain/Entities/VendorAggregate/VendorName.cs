@@ -13,5 +13,5 @@ public readonly partial struct VendorName
         return Validation.Ok;
     }
 
-    private static string NormalizeInput(string name) => name.Trim();
+    private static string NormalizeInput(string name) => name.Trim().ToLower();
 }

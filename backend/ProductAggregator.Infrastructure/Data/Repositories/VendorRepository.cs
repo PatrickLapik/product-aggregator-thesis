@@ -21,4 +21,13 @@ public class VendorRepository(AppDbContext context) : IVendorRepository
 
         return vendor;
     }
+
+    public async Task<Vendor?> GetByName(VendorName name, CancellationToken cancellationToken)
+    {
+        var vendor = await context
+            .Vendors.Where(v => v.Name == name)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return vendor;
+    }
 }

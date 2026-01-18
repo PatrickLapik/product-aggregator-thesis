@@ -1,0 +1,5 @@
+using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
+
+namespace ProductAggregator.Application.AI.VendorProductParsing;
+
+public record VendorProductDetailParsingRequest(VendorProductRecievedEvent VendorProduct);

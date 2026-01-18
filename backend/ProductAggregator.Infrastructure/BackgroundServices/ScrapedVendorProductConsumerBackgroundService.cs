@@ -1,10 +1,13 @@
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Infrastructure.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -14,11 +17,13 @@ namespace ProductAggregator.Infrastructure.BackgroundServices;
 public class ScrapedVendorProductConsumerBackgroundService(
     IOptions<RabbitMQOptions> settings,
     IServiceScopeFactory serviceScopeFactory,
+    IMemoryCache cache,
     ILogger<ScrapedVendorProductConsumerBackgroundService> logger
 ) : BackgroundService
 {
     private readonly RabbitMQOptions _settings = settings.Value;
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+    private readonly IMemoryCache _cache = cache;
     private readonly ILogger<ScrapedVendorProductConsumerBackgroundService> _logger = logger;
     private static readonly JsonSerializerOptions _jsonOpts = new()
     {
@@ -73,12 +78,25 @@ public class ScrapedVendorProductConsumerBackgroundService(
                 var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
                 var message =
-                    JsonSerializer.Deserialize<VendorProductRecievedEvent>(ea.Body.Span, _jsonOpts)
+                    JsonSerializer.Deserialize<VendorProductRecieved>(ea.Body.Span, _jsonOpts)
                     ?? throw new InvalidOperationException(
                         $"Failed to parse consumed message: {ea.ConsumerTag}"
                     );
 
-                scopedUow.AddApplicationEvent(message);
+                var vendorName = ExtractVendorName(ea.RoutingKey);
+
+                var vendorId = await GetVendorIdAsync(vendorName, cancellationToken);
+
+                scopedUow.AddApplicationEvent(
+                    new VendorProductRecievedEvent(
+                        vendorId,
+                        message.Sku,
+                        message.Title,
+                        message.ImageUrl,
+                        message.PriceHtml,
+                        message.DetailsHtml
+                    )
+                );
 
                 await scopedUow.SaveChangesAsync(cancellationToken);
 
@@ -107,5 +125,46 @@ public class ScrapedVendorProductConsumerBackgroundService(
         );
 
         await Task.Delay(Timeout.Infinite, cancellationToken);
+    }
+
+    private async Task<Guid?> GetVendorIdAsync(
+        string vendorName,
+        CancellationToken cancellationToken
+    )
+    {
+        if (_cache.TryGetValue(vendorName, out Guid cachedId))
+            return cachedId;
+
+        using var scope = _serviceScopeFactory.CreateScope();
+        var scopedVendorRepo = scope.ServiceProvider.GetRequiredService<IVendorRepository>();
+        var vendor = await scopedVendorRepo.GetByName(
+            VendorName.From(vendorName),
+            cancellationToken
+        );
+
+        if (vendor is null)
+            return null;
+
+        _cache.Set(
+            vendorName,
+            vendor.Id.Value,
+            new MemoryCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1),
+                SlidingExpiration = TimeSpan.FromMinutes(15),
+            }
+        );
+
+        return vendor.Id.Value;
+    }
+
+    private static string ExtractVendorName(string routingKey)
+    {
+        var splitKey = routingKey.Split('.');
+
+        if (splitKey.Length >= 3)
+            return splitKey[1];
+
+        return "";
     }
 }
