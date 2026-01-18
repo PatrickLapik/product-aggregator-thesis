@@ -1,18 +1,21 @@
-using System.Text;
-using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
+using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace ProductAggregator.Infrastructure.BackgroundServices;
 
-public class ScrapedVendorProductConsumerBackgroundService(IOptions<RabbitMQOptions> settings, ILogger<ScrapedVendorProductConsumerBackgroundService> logger) : BackgroundService
+public class ScrapedVendorProductConsumerBackgroundService(IOptions<RabbitMQOptions> settings, IServiceScopeFactory serviceScopeFactory) : BackgroundService
 {
     private readonly RabbitMQOptions _settings = settings.Value;
-    private readonly ILogger<ScrapedVendorProductConsumerBackgroundService> _logger = logger;
+    private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+    private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
@@ -53,17 +56,21 @@ public class ScrapedVendorProductConsumerBackgroundService(IOptions<RabbitMQOpti
         {
             try
             {
-                
+                using var scope = _serviceScopeFactory.CreateScope();
+                var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+                var message = JsonSerializer.Deserialize<VendorProductRecievedEvent>(ea.Body.Span, _jsonOpts) ?? throw new InvalidOperationException($"Failed to parse consumed message: {ea.ConsumerTag}");
+
+                scopedUow.AddApplicationEvent(message);
+
+                await scopedUow.SaveChangesAsync(cancellationToken);
+
+                await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: cancellationToken);
             }
             catch (Exception)
             {
-                
+                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, cancellationToken: cancellationToken);
             }
-
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
-            _logger.LogInformation("[X] Recieved message: {}", message);
-            await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: cancellationToken);
         };
 
         await channel.BasicConsumeAsync(_settings.Queue, autoAck: false, consumer: consumer, cancellationToken: cancellationToken);
