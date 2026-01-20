@@ -8,15 +8,26 @@ namespace ProductAggregator.Domain.Entities.PriceAggregate;
 
 public class Price : AggregateRoot
 {
+    private PriceId priceId;
+    private VendorId vendorId;
+    private ProductId productId;
+    private PriceBaseAmount priceBaseAmount;
+    private PriceMultiplier priceMultiplier;
+    private PriceType priceType;
+    private PricingType package;
+    private DateTime utcNow;
+
     private Price() { }
 
     public Price(
         PriceId id,
         VendorId vendorId,
         ProductId productId,
-        PriceAmount amount,
-        PriceMultiplier priceMultiplier,
-        PriceType type,
+        PriceBaseAmount baseAmount,
+        UnitPrice unitPrice,
+        PriceMultiplier discountMultiplier,
+        PriceType priceType,
+        PricingType pricingType,
         DateTime validFrom,
         DateTime? validTo = null
     )
@@ -29,19 +40,35 @@ public class Price : AggregateRoot
         Id = id;
         VendorId = vendorId;
         ProductId = productId;
-        Amount = amount;
-        PriceMultiplier = priceMultiplier;
-        Type = type;
+        BaseAmount = baseAmount;
+        UnitPrice = unitPrice;
+        DiscountMultiplier = discountMultiplier;
+        PriceType = priceType;
+        PricingType = pricingType;
         ValidFrom = validFrom;
         ValidTo = validTo;
+    }
+
+    public Price(PriceId priceId, VendorId vendorId, ProductId productId, PriceBaseAmount priceBaseAmount, PriceMultiplier priceMultiplier, PriceType priceType, PricingType package, DateTime utcNow)
+    {
+        this.priceId = priceId;
+        this.vendorId = vendorId;
+        this.productId = productId;
+        this.priceBaseAmount = priceBaseAmount;
+        this.priceMultiplier = priceMultiplier;
+        this.priceType = priceType;
+        this.package = package;
+        this.utcNow = utcNow;
     }
 
     public PriceId Id { get; private set; }
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
-    public PriceAmount Amount { get; private set; }
-    public PriceMultiplier PriceMultiplier { get; private set; }
-    public PriceType Type { get; private set; }
+    public PriceBaseAmount BaseAmount { get; private set; }
+    public UnitPrice UnitPrice { get; private set; }
+    public PriceMultiplier DiscountMultiplier { get; private set; }
+    public PriceType PriceType { get; private set; }
+    public PricingType PricingType { get; private set; }
     public DateTime ValidFrom { get; private set; }
     public DateTime? ValidTo { get; private set; }
 
@@ -53,9 +80,9 @@ public class Price : AggregateRoot
 
     public bool IsSameAs(Price other)
     {
-        return Amount == other.Amount
-            && PriceMultiplier == other.PriceMultiplier
-            && Type == other.Type;
+        return BaseAmount == other.BaseAmount
+            && DiscountMultiplier == other.DiscountMultiplier
+            && PriceType == other.PriceType;
     }
 
     public Price Expire()

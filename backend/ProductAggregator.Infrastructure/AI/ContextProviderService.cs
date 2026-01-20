@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
+using ProductAggregator.Infrastructure.Data;
 
 namespace ProductAggregator.Infrastructure.AI;
 

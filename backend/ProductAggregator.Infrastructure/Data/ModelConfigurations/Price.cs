@@ -16,9 +16,9 @@ public class PriceTypeConfiguration : IEntityTypeConfiguration<Price>
             .WithMany()
             .HasForeignKey(p => new { p.VendorId, p.ProductId });
 
-        builder.Property(p => p.Amount).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(p => p.BaseAmount).HasColumnType("decimal(18,2)").IsRequired();
 
-        builder.Property(b => b.PriceMultiplier).HasColumnType("decimal(5,4)");
+        builder.Property(b => b.DiscountMultiplier).HasColumnType("decimal(5,4)");
 
         builder
             .HasIndex(p => new { p.VendorId, p.ProductId })

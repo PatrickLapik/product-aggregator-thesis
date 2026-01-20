@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Infrastructure.Data;
 using Quartz;
 
 namespace ProductAggregator.Infrastructure.BackgroundJobs;

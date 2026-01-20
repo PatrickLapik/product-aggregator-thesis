@@ -41,7 +41,7 @@ public class CreateVendorProductRequest
     public string? MetaStorageConditionAndUse { get; init; }
 
     // Price
-    public decimal PriceAmount { get; init; }
+    public decimal PriceBaseAmount { get; init; }
     public decimal PriceMultiplier { get; init; }
     public PriceType PriceType { get; init; }
 }

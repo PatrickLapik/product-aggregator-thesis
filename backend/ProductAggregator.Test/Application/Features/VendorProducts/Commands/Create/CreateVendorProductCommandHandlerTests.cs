@@ -57,9 +57,9 @@ public class CreateVendorProductCommandHandlerShould
 
         var commandPrice = _fixture
             .Build<PriceModel>()
-            .With(x => x.Amount, currentPrice.Amount.Value)
-            .With(x => x.PriceMulitplier, currentPrice.PriceMultiplier.Value)
-            .With(x => x.PriceType, currentPrice.Type)
+            .With(x => x.Amount, currentPrice.BaseAmount.Value)
+            .With(x => x.PriceMulitplier, currentPrice.DiscountMultiplier.Value)
+            .With(x => x.PriceType, currentPrice.PriceType)
             .Create();
 
         var commandVendorProduct = _fixture

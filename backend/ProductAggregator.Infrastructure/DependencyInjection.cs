@@ -14,6 +14,7 @@ using ProductAggregator.Infrastructure.AI;
 using ProductAggregator.Infrastructure.AI.Prompts;
 using ProductAggregator.Infrastructure.BackgroundJobs;
 using ProductAggregator.Infrastructure.BackgroundServices;
+using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Data.Repositories;
 using ProductAggregator.Infrastructure.Options;
 using ProductAggregator.Infrastructure.Services.Clients;

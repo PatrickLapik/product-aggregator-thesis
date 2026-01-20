@@ -1,5 +1,7 @@
+using Microsoft.VisualBasic;
 using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.CategoryAggregate;
+using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
@@ -23,7 +25,12 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 [EfCoreConverter<Text>]
 [EfCoreConverter<VolumeAmount>]
 [EfCoreConverter<VolumeUnit>]
-[EfCoreConverter<PriceAmount>]
+[EfCoreConverter<PriceBaseAmount>]
+[EfCoreConverter<UnitPrice>]
 [EfCoreConverter<PriceMultiplier>]
 [EfCoreConverter<MediaSize>]
+[EfCoreConverter<MeasurementUnitId>]
+[EfCoreConverter<Unit>]
+[EfCoreConverter<BaseUnit>]
+[EfCoreConverter<ConversionFactor>]
 internal partial class VogenEfCoreConverters;

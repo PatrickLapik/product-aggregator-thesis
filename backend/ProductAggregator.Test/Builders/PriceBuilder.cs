@@ -9,9 +9,11 @@ public class PriceBuilder
     PriceId Id = PriceId.From(Guid.NewGuid());
     ProductId ProductId = ProductId.From(Guid.NewGuid());
     VendorId VendorId = VendorId.From(Guid.NewGuid());
-    PriceAmount Amount = PriceAmount.From(12.00m);
+    PriceBaseAmount Amount = PriceBaseAmount.From(12.00m);
     PriceMultiplier PriceMultiplier = PriceMultiplier.From(0.90m);
-    PriceType Type = PriceType.Regular;
+    UnitPrice UnitPrice = UnitPrice.From(15.00m);
+    PriceType PriceType = PriceType.Regular;
+    PricingType PricingType = PricingType.PerUnit;
     DateTime ValidFrom = DateTime.UtcNow;
     DateTime? ValidTo = null;
 
@@ -33,9 +35,9 @@ public class PriceBuilder
         return this;
     }
 
-    public PriceBuilder WithPriceAmount(decimal value)
+    public PriceBuilder WithPriceBaseAmount(decimal value)
     {
-        Amount = PriceAmount.From(value);
+        Amount = PriceBaseAmount.From(value);
         return this;
     }
 
@@ -45,9 +47,15 @@ public class PriceBuilder
         return this;
     }
 
-    public PriceBuilder WithType(PriceType value)
+    public PriceBuilder WithPriceType(PriceType value)
     {
-        Type = value;
+        PriceType = value;
+        return this;
+    }
+
+    public PriceBuilder WithPricingType(PricingType value)
+    {
+        PricingType = value;
         return this;
     }
 
@@ -70,8 +78,10 @@ public class PriceBuilder
             VendorId,
             ProductId,
             Amount,
+            UnitPrice,
             PriceMultiplier,
-            Type,
+            PriceType,
+            PricingType,
             ValidFrom,
             ValidTo
         );

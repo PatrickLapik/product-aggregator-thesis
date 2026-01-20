@@ -17,7 +17,7 @@ public partial struct PriceMultiplier
 
         if (decimal.Round(value, maxDecimalPlaces) != value)
             return Validation.Invalid(
-                $"PriceAmount cannot have more than {maxDecimalPlaces} decimal places"
+                $"PriceBaseAmount cannot have more than {maxDecimalPlaces} decimal places"
             );
 
         return Validation.Ok;

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Domain.Entities.CategoryAggregate;
+using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
@@ -10,7 +11,7 @@ using ProductAggregator.Domain.Entities.VolumeAggregate;
 using ProductAggregator.Infrastructure.Data.Entities;
 using ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
-namespace ProductAggregator.Infrastructure;
+namespace ProductAggregator.Infrastructure.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
@@ -22,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Media> Media => Set<Media>();
     public DbSet<Price> Prices => Set<Price>();
+    public DbSet<MeasurementUnit> MeasurementUnits => Set<MeasurementUnit>();
     public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -19,9 +19,11 @@ public static class PriceModelExtension
             PriceId.From(Guid.NewGuid()),
             vendorId,
             productId,
-            PriceAmount.From(model.Amount),
+            PriceBaseAmount.From(model.Amount),
+            UnitPrice.From(1m),
             PriceMultiplier.From(model.PriceMulitplier),
             model.PriceType,
+            PricingType.Package,
             DateTime.UtcNow
         );
     }

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Pgvector;
-using ProductAggregator.Infrastructure;
+using ProductAggregator.Infrastructure.Data;
 
 #nullable disable
 
@@ -56,6 +56,95 @@ namespace ProductAggregator.Infrastructure.Migrations
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.MeasurementUnitAggregate.MeasurementUnit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BaseUnit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ConversionFactor")
+                        .HasColumnType("decimal(18,10)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Unit", "BaseUnit")
+                        .IsUnique();
+
+                    b.ToTable("MeasurementUnits");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000001"),
+                            BaseUnit = "kg",
+                            ConversionFactor = 0.001m,
+                            Unit = "g"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000002"),
+                            BaseUnit = "kg",
+                            ConversionFactor = 0.000001m,
+                            Unit = "mg"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000003"),
+                            BaseUnit = "kg",
+                            ConversionFactor = 1000m,
+                            Unit = "t"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000004"),
+                            BaseUnit = "kg",
+                            ConversionFactor = 1m,
+                            Unit = "kg"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000001"),
+                            BaseUnit = "l",
+                            ConversionFactor = 0.001m,
+                            Unit = "ml"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000002"),
+                            BaseUnit = "l",
+                            ConversionFactor = 1m,
+                            Unit = "l"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000003"),
+                            BaseUnit = "l",
+                            ConversionFactor = 0.1m,
+                            Unit = "dl"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000004"),
+                            BaseUnit = "l",
+                            ConversionFactor = 0.01m,
+                            Unit = "cl"
+                        },
+                        new
+                        {
+                            Id = new Guid("30000000-0000-0000-0000-000000000001"),
+                            BaseUnit = "tk",
+                            ConversionFactor = 1m,
+                            Unit = "tk"
+                        });
                 });
 
             modelBuilder.Entity("ProductAggregator.Domain.Entities.MediaAggregate.Media", b =>
@@ -136,17 +225,23 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("Amount")
+                    b.Property<decimal>("BaseAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("PriceMultiplier")
+                    b.Property<decimal>("DiscountMultiplier")
                         .HasColumnType("decimal(5,4)");
+
+                    b.Property<int>("PriceType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PricingType")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("timestamp with time zone");
