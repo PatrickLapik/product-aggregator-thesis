@@ -1,4 +1,6 @@
+from re import I
 import chompjs
+from parsel import Selector
 from scrapy.http import Response
 
 from scraper.rimi.pages.products.components.main_section import RimiProductPageMainSectionComponent
@@ -13,12 +15,19 @@ class RimiProductPage:
         return RimiProductPageMainSectionComponent(main)
     
     def product_details(self):
-        details = self.response.css(
+        details_js_obj = self.response.css(
             'script:contains("Storefront.product_details_page")::text'
         ).get()
 
-        if details:
-            obj = chompjs.parse_js_object(details)
-            return obj['tabs'][0]['html'] 
+        if details_js_obj:
+            obj = chompjs.parse_js_object(details_js_obj)
+            html = obj['tabs'][0]['html']
+        
+            selector = Selector(text=html)
+            details = selector.css('.product-details').get()
+            
+            if details:
+                return details
+
         
         return ""

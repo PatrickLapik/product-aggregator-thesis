@@ -63,6 +63,7 @@ public class VendorProductRecievedHandler(
             Media = new ProductMediaModel { Url = notification.ImageUrl },
             Meta = response.ProductMetaModel,
             Nutrition = response.NutritionModel,
+            UnitAmount = response.ProductUnitAmountModel,
         };
 
         var vendorProductModel = new VendorProductModel

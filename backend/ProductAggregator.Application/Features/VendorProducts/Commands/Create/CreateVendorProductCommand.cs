@@ -31,7 +31,7 @@ public sealed class PriceModel
 
 public sealed class ProductUnitAmountModel
 {
-    public decimal Amount { get; init; }
+    public decimal? Amount { get; init; }
     public string MeasurementUnit { get; init; } = null!;
 }
 

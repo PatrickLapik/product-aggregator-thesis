@@ -22,10 +22,22 @@ public class ParseVendorProductDetailsPrompt : IPrompt<VendorProductDetailParsin
             - Look for 13-digit EAN codes
             - IF YOU DO NOT FIND ANY EAN CODES DO NOT MASH RANDOM HALLUCINATED VALUES HERE
 
-            ### Product Volume/Weight
-            - Extract the amount and unit separately (e.g., "500ml" → amount: 500, unit: "ml", "500g" → amount: 500, unit: "g")
-            - DO NOT NORMALIZE THE UNITS
-            - Look in: title, description, specifications table, product attributes
+            ### Product Unit Amount (CRITICAL)
+
+            Look for VISIBLE TEXT that specifies the product's quantity/weight/volume.
+            Common labels: "Kogus", "Quantity", "Size", "Weight", "Volume", "Net weight", etc.
+
+            **Type A: PACKAGED products** - have a stated quantity in visible text
+            - Example: "Kogus: 0.4 kg" → amount: 0.4, unit: "kg"
+            - Example: "500ml" in title → amount: 500, unit: "ml"
+            - The price may show both "€/tk" (per piece) AND "€/kg" (unit price for comparison) - still extract the package amount
+
+            **Type B: UNIT-PRICED products** - NO stated quantity, sold loose by weight
+            - Title like "Bananas kg" with ONLY "€/kg" pricing and NO quantity specified anywhere
+            - Return: amount = null, unit = null
+
+            KEY: If you find a specific quantity in visible text (like "0.4 kg", "500g", "1L"), extract it.
+            Only return null if there is NO quantity information anywhere in the visible content.
 
             ### Nutrition Information (per 100g/100ml)
             - Extract ALL available nutritional values
@@ -36,7 +48,6 @@ public class ParseVendorProductDetailsPrompt : IPrompt<VendorProductDetailParsin
             - Return `null` for any field you cannot confidently extract
             - Do NOT hallucinate or guess values - only extract what's explicitly in the HTML
             - If HTML is malformed or missing product data, return nulls rather than incorrect data
-            - Numbers should be parsed as actual numbers, not strings
             """
         );
 
@@ -52,8 +63,6 @@ public class ParseVendorProductDetailsPrompt : IPrompt<VendorProductDetailParsin
             ```html
             {request.VendorProduct.DetailsHtml}
             ```
-
-            Extract and return the product details as JSON.
             """
         );
     }

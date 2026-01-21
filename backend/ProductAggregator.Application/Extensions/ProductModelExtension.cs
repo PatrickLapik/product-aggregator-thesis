@@ -50,7 +50,7 @@ public static class ProductModelExtension
                 UnitAmountId.From(Guid.NewGuid()),
                 productId.Value,
                 measurementUnitId,
-                UnitAmountValue.From(u.Amount)
+                u.Amount.HasValue ? UnitAmountValue.From(u.Amount.Value) : null
             );
 
         Product product = new(
