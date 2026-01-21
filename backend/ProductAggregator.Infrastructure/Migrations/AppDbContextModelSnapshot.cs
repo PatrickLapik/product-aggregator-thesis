@@ -311,14 +311,14 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Property<Guid>("MeasurementUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("PriceId")
+                    b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MeasurementUnitId");
 
-                    b.HasIndex("PriceId")
+                    b.HasIndex("ProductId")
                         .IsUnique();
 
                     b.ToTable("UnitAmounts");
@@ -466,9 +466,9 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ProductAggregator.Domain.Entities.PriceAggregate.Price", null)
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
                         .WithOne("UnitAmount")
-                        .HasForeignKey("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", "PriceId")
+                        .HasForeignKey("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", "ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -503,15 +503,11 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProductAggregator.Domain.Entities.PriceAggregate.Price", b =>
-                {
-                    b.Navigation("UnitAmount")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("ProductAggregator.Domain.Entities.ProductAggregate.Product", b =>
                 {
                     b.Navigation("Nutrition");
+
+                    b.Navigation("UnitAmount");
                 });
 #pragma warning restore 612, 618
         }

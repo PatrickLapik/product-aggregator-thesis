@@ -104,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<IVendorProductRepository, VendorProductRepository>();
         services.AddScoped<IPriceRepository, PriceRepository>();
         services.AddScoped<IProductMediaRepository, ProductMediaRepository>();
+        services.AddScoped<IMeasurementUnitRepository, MeasurementUnitRepository>();
 
         services.AddQuartz(q =>
         {

@@ -2,6 +2,7 @@ using Microsoft.Extensions.AI;
 using Pgvector;
 using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.Events.Media.ProductMediaRequestedForUpload;
+using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
@@ -17,6 +18,7 @@ public class VendorProductCreationService(
     IProductRepository productRepository,
     IVendorProductRepository vendorProductRepository,
     IPriceRepository priceRepository,
+    IMeasurementUnitRepository measurementUnitRepository,
     IProductMediaRepository productMediaRepository,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     IUnitOfWork uow
@@ -55,7 +57,13 @@ public class VendorProductCreationService(
         {
             productId = ProductId.From(Guid.NewGuid());
 
-            var product = model.Product.ToProductAggregate(productId);
+            var unit = Unit.From(model.Product.UnitAmount.MeasurementUnit);
+
+            var measurementUnit =
+                await measurementUnitRepository.GetByUnitAsync(unit, cancellationToken)
+                ?? throw new BusinessRuleException($"No specified unit found {unit.Value}");
+
+            var product = model.Product.ToProductAggregate(productId, measurementUnit.Id);
 
             await productRepository.CreateAsync(product, cancellationToken);
         }
@@ -87,13 +95,7 @@ public class VendorProductCreationService(
 
         var vendorProduct = model.ToVendorProductAggregate(vendorId, productId.Value, embedding);
 
-        // temp values for now
-        var price = model.Price.ToPriceAggregate(
-            vendorId,
-            productId.Value,
-            MeasurementUnitId.From(Guid.NewGuid()),
-            UnitPrice.From(1m)
-        );
+        var price = model.Price.ToPriceAggregate(vendorId, productId.Value);
 
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
 

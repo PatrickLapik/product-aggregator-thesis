@@ -13,34 +13,31 @@ namespace ProductAggregator.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameColumn(
-                name: "Type",
-                table: "Prices",
-                newName: "PricingType");
+            migrationBuilder.RenameColumn(name: "Type", table: "Prices", newName: "PricingType");
 
             migrationBuilder.RenameColumn(
                 name: "PriceMultiplier",
                 table: "Prices",
-                newName: "DiscountMultiplier");
+                newName: "DiscountMultiplier"
+            );
 
-            migrationBuilder.RenameColumn(
-                name: "Amount",
-                table: "Prices",
-                newName: "BaseAmount");
+            migrationBuilder.RenameColumn(name: "Amount", table: "Prices", newName: "BaseAmount");
 
             migrationBuilder.AddColumn<int>(
                 name: "PriceType",
                 table: "Prices",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             migrationBuilder.AddColumn<decimal>(
                 name: "UnitPrice",
                 table: "Prices",
                 type: "numeric",
                 nullable: false,
-                defaultValue: 0m);
+                defaultValue: 0m
+            );
 
             migrationBuilder.CreateTable(
                 name: "MeasurementUnits",
@@ -49,12 +46,16 @@ namespace ProductAggregator.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Unit = table.Column<string>(type: "text", nullable: false),
                     BaseUnit = table.Column<string>(type: "text", nullable: false),
-                    ConversionFactor = table.Column<decimal>(type: "numeric(18,10)", nullable: false)
+                    ConversionFactor = table.Column<decimal>(
+                        type: "numeric(18,10)",
+                        nullable: false
+                    ),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MeasurementUnits", x => x.Id);
-                });
+                }
+            );
 
             migrationBuilder.InsertData(
                 table: "MeasurementUnits",
@@ -69,44 +70,36 @@ namespace ProductAggregator.Infrastructure.Migrations
                     { new Guid("20000000-0000-0000-0000-000000000002"), "l", 1m, "l" },
                     { new Guid("20000000-0000-0000-0000-000000000003"), "l", 0.1m, "dl" },
                     { new Guid("20000000-0000-0000-0000-000000000004"), "l", 0.01m, "cl" },
-                    { new Guid("30000000-0000-0000-0000-000000000001"), "tk", 1m, "tk" }
-                });
+                    { new Guid("30000000-0000-0000-0000-000000000001"), "tk", 1m, "tk" },
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_MeasurementUnits_Unit_BaseUnit",
                 table: "MeasurementUnits",
                 columns: new[] { "Unit", "BaseUnit" },
-                unique: true);
+                unique: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "MeasurementUnits");
+            migrationBuilder.DropTable(name: "MeasurementUnits");
 
-            migrationBuilder.DropColumn(
-                name: "PriceType",
-                table: "Prices");
+            migrationBuilder.DropColumn(name: "PriceType", table: "Prices");
 
-            migrationBuilder.DropColumn(
-                name: "UnitPrice",
-                table: "Prices");
+            migrationBuilder.DropColumn(name: "UnitPrice", table: "Prices");
 
-            migrationBuilder.RenameColumn(
-                name: "PricingType",
-                table: "Prices",
-                newName: "Type");
+            migrationBuilder.RenameColumn(name: "PricingType", table: "Prices", newName: "Type");
 
             migrationBuilder.RenameColumn(
                 name: "DiscountMultiplier",
                 table: "Prices",
-                newName: "PriceMultiplier");
+                newName: "PriceMultiplier"
+            );
 
-            migrationBuilder.RenameColumn(
-                name: "BaseAmount",
-                table: "Prices",
-                newName: "Amount");
+            migrationBuilder.RenameColumn(name: "BaseAmount", table: "Prices", newName: "Amount");
         }
     }
 }

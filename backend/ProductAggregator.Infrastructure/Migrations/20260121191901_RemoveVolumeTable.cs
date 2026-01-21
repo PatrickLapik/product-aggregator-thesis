@@ -11,8 +11,7 @@ namespace ProductAggregator.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "ProductVolumes");
+            migrationBuilder.DropTable(name: "ProductVolumes");
         }
 
         /// <inheritdoc />
@@ -24,10 +23,13 @@ namespace ProductAggregator.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Amount = table.Column<double>(type: "double precision", nullable: true),
-                    NormalizedAmount = table.Column<double>(type: "double precision", nullable: true),
+                    NormalizedAmount = table.Column<double>(
+                        type: "double precision",
+                        nullable: true
+                    ),
                     NormalizedUnit = table.Column<string>(type: "text", nullable: true),
                     ProductId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Unit = table.Column<string>(type: "text", nullable: true)
+                    Unit = table.Column<string>(type: "text", nullable: true),
                 },
                 constraints: table =>
                 {
@@ -37,14 +39,17 @@ namespace ProductAggregator.Infrastructure.Migrations
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductVolumes_ProductId",
                 table: "ProductVolumes",
                 column: "ProductId",
-                unique: true);
+                unique: true
+            );
         }
     }
 }

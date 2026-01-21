@@ -18,21 +18,21 @@ public sealed class ProductModel
     public ProductMediaModel? Media { get; init; }
     public ProductNutritionModel? Nutrition { get; init; }
     public ProductMetaModel? Meta { get; init; }
+    public ProductUnitAmountModel UnitAmount { get; init; } = null!;
 }
 
 public sealed class PriceModel
 {
     public decimal Amount { get; init; }
+    public decimal UnitPrice { get; init; }
     public decimal PriceMulitplier { get; init; }
-    public decimal UnitAmount { get; init; }
-    public string MeasurementUnit { get; init; } = null!;
     public PriceType PriceType { get; init; }
 }
 
-public sealed class ProductVolumeModel
+public sealed class ProductUnitAmountModel
 {
-    public double? Amount { get; init; }
-    public string? Unit { get; init; }
+    public decimal Amount { get; init; }
+    public string MeasurementUnit { get; init; } = null!;
 }
 
 public sealed class ProductNutritionModel

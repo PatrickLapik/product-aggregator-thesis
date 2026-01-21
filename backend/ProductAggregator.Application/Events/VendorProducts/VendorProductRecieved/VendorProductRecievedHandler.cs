@@ -46,12 +46,13 @@ public class VendorProductRecievedHandler(
                 "Price response not recieved while processing request"
             );
 
-        var priceMultiplier = priceResponse.Result.Amount / priceResponse.Result.FullAmount;
+        var priceMultiplier = priceResponse.Result.Price / priceResponse.Result.FullPrice;
 
         var priceModel = new PriceModel
         {
             PriceMulitplier = priceMultiplier,
-            Amount = priceResponse.Result.FullAmount,
+            Amount = priceResponse.Result.FullPrice,
+            UnitPrice = priceResponse.Result.FullUnitPrice,
             PriceType = priceResponse.Result.PriceType,
         };
 

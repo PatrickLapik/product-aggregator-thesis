@@ -10,9 +10,7 @@ namespace ProductAggregator.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "PricingType",
-                table: "Prices");
+            migrationBuilder.DropColumn(name: "PricingType", table: "Prices");
         }
 
         /// <inheritdoc />
@@ -23,7 +21,8 @@ namespace ProductAggregator.Infrastructure.Migrations
                 table: "Prices",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
         }
     }
 }

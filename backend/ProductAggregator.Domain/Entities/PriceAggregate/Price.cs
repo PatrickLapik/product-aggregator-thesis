@@ -1,7 +1,6 @@
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.PriceAggregate.Events;
 using ProductAggregator.Domain.Entities.ProductAggregate;
-using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Exceptions;
 
@@ -15,7 +14,6 @@ public class Price : AggregateRoot
         PriceId id,
         VendorId vendorId,
         ProductId productId,
-        UnitAmount unitAmount,
         PriceBaseAmount baseAmount,
         UnitPrice unitPrice,
         PriceMultiplier discountMultiplier,
@@ -32,7 +30,6 @@ public class Price : AggregateRoot
         Id = id;
         VendorId = vendorId;
         ProductId = productId;
-        UnitAmount = unitAmount;
         BaseAmount = baseAmount;
         UnitPrice = unitPrice;
         DiscountMultiplier = discountMultiplier;
@@ -44,7 +41,6 @@ public class Price : AggregateRoot
     public PriceId Id { get; private set; }
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
-    public UnitAmount UnitAmount { get; private set; } = null!;
     public PriceBaseAmount BaseAmount { get; private set; }
     public UnitPrice UnitPrice { get; private set; }
     public PriceMultiplier DiscountMultiplier { get; private set; }

@@ -1,8 +1,10 @@
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using UnitsNet;
 
 namespace ProductAggregator.Application.Extensions;
@@ -11,13 +13,15 @@ public static class ProductModelExtension
 {
     public static Product ToProductAggregate(
         this ProductModel model,
-        ProductId? productId = default
+        ProductId? productId,
+        MeasurementUnitId measurementUnitId
     )
     {
         productId ??= ProductId.From(Guid.NewGuid());
         var ean = model?.Ean;
         ProductNutrition? nutrition = null;
         ProductMeta? meta = null;
+        UnitAmount? unitAmount = null;
 
         if (model?.Nutrition is { } n)
         {
@@ -41,7 +45,21 @@ public static class ProductModelExtension
         if (model?.Meta is { } m)
             meta = new ProductMeta(m.Origin, m.Ingredients, m.Allergens, m.StorageConditionAndUse);
 
-        Product product = new(productId.Value, ean != null ? Ean.From(ean) : null, meta, nutrition);
+        if (model?.UnitAmount is { } u)
+            unitAmount = new(
+                UnitAmountId.From(Guid.NewGuid()),
+                productId.Value,
+                measurementUnitId,
+                UnitAmountValue.From(u.Amount)
+            );
+
+        Product product = new(
+            productId.Value,
+            ean != null ? Ean.From(ean) : null,
+            meta,
+            nutrition,
+            unitAmount
+        );
 
         return product;
     }
