@@ -394,34 +394,6 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("VendorProducts");
                 });
 
-            modelBuilder.Entity("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<double?>("Amount")
-                        .HasColumnType("double precision");
-
-                    b.Property<double?>("NormalizedAmount")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("NormalizedUnit")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Unit")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId")
-                        .IsUnique();
-
-                    b.ToTable("ProductVolumes");
-                });
-
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.OutboxMessagesEF", b =>
                 {
                     b.Property<Guid>("Id")
@@ -519,15 +491,6 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", b =>
-                {
-                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
-                        .WithOne("Volume")
-                        .HasForeignKey("ProductAggregator.Domain.Entities.VolumeAggregate.ProductVolume", "ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
                 {
                     b.HasOne("ProductAggregator.Domain.Entities.MediaAggregate.Media", null)
@@ -552,8 +515,6 @@ namespace ProductAggregator.Infrastructure.Migrations
             modelBuilder.Entity("ProductAggregator.Domain.Entities.ProductAggregate.Product", b =>
                 {
                     b.Navigation("Nutrition");
-
-                    b.Navigation("Volume");
                 });
 #pragma warning restore 612, 618
         }

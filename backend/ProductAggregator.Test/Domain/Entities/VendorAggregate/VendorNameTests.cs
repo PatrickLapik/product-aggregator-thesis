@@ -7,7 +7,7 @@ public class VendorNameShould
     [Fact]
     public void CreateFromValidName()
     {
-        var name = "Rimi";
+        var name = "rimi";
 
         var vendorName = VendorName.From(name);
 
@@ -25,10 +25,10 @@ public class VendorNameShould
     [Fact]
     public void BeTrimmed()
     {
-        var name = " Selver   ";
+        var name = " selver   ";
 
         var vendorName = VendorName.From(name);
 
-        Assert.Equal("Selver", vendorName.Value);
+        Assert.Equal("selver", vendorName.Value);
     }
 }

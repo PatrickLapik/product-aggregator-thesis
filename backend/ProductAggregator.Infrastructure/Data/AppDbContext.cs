@@ -8,7 +8,6 @@ using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
-using ProductAggregator.Domain.Entities.VolumeAggregate;
 using ProductAggregator.Infrastructure.Data.Entities;
 using ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
@@ -19,7 +18,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductNutrition> ProductNutritions => Set<ProductNutrition>();
-    public DbSet<ProductVolume> ProductVolumes => Set<ProductVolume>();
     public DbSet<VendorProduct> VendorProducts => Set<VendorProduct>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Media> Media => Set<Media>();

@@ -13,7 +13,6 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
 [EfCoreConverter<CategoryId>]
 [EfCoreConverter<ProductNutritionId>]
-[EfCoreConverter<ProductVolumeId>]
 [EfCoreConverter<MediaId>]
 [EfCoreConverter<PriceId>]
 [EfCoreConverter<ProductId>]
@@ -24,8 +23,6 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 [EfCoreConverter<Ean>]
 [EfCoreConverter<VendorName>]
 [EfCoreConverter<Text>]
-[EfCoreConverter<VolumeAmount>]
-[EfCoreConverter<VolumeUnit>]
 [EfCoreConverter<PriceBaseAmount>]
 [EfCoreConverter<UnitPrice>]
 [EfCoreConverter<PriceMultiplier>]

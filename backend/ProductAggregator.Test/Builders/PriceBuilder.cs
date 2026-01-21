@@ -1,5 +1,7 @@
+using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Test.Builders;
@@ -9,6 +11,13 @@ public class PriceBuilder
     PriceId Id = PriceId.From(Guid.NewGuid());
     ProductId ProductId = ProductId.From(Guid.NewGuid());
     VendorId VendorId = VendorId.From(Guid.NewGuid());
+    UnitAmount UnitAmount = new(
+        UnitAmountId.From(Guid.NewGuid()),
+        PriceId.From(Guid.NewGuid()),
+        MeasurementUnitId.From(Guid.NewGuid()),
+        null
+    );
+
     PriceBaseAmount Amount = PriceBaseAmount.From(12.00m);
     PriceMultiplier PriceMultiplier = PriceMultiplier.From(0.90m);
     UnitPrice UnitPrice = UnitPrice.From(15.00m);
@@ -77,6 +86,7 @@ public class PriceBuilder
             Id,
             VendorId,
             ProductId,
+            UnitAmount,
             Amount,
             UnitPrice,
             PriceMultiplier,

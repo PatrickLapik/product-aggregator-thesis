@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
-using ProductAggregator.Domain.Entities.VolumeAggregate;
 using ProductAggregator.Infrastructure.Data.Extensions;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
@@ -22,8 +21,6 @@ public class ProductTypeConfiguration : IEntityTypeConfiguration<Product>
             .HasOne(p => p.Nutrition)
             .WithOne()
             .HasForeignKey<ProductNutrition>(n => n.ProductId);
-
-        builder.HasOne(p => p.Volume).WithOne().HasForeignKey<ProductVolume>(v => v.ProductId);
 
         builder.HasShadowTimestamps();
     }
