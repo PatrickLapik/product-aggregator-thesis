@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
+using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
@@ -15,6 +16,8 @@ public class MeasurementUnitTypeConfiguration : IEntityTypeConfiguration<Measure
         builder.Property(m => m.ConversionFactor).HasColumnType("decimal(18,10)").IsRequired();
 
         builder.HasIndex(m => new { m.Unit, m.BaseUnit }).IsUnique();
+
+        builder.HasMany<UnitAmount>().WithOne().HasForeignKey(m => m.MeasurementUnitId);
 
         builder.HasData(
             new

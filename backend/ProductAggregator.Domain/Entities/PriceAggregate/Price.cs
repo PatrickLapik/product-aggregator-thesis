@@ -1,6 +1,7 @@
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.PriceAggregate.Events;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Exceptions;
 
@@ -8,21 +9,13 @@ namespace ProductAggregator.Domain.Entities.PriceAggregate;
 
 public class Price : AggregateRoot
 {
-    private PriceId priceId;
-    private VendorId vendorId;
-    private ProductId productId;
-    private PriceBaseAmount priceBaseAmount;
-    private PriceMultiplier priceMultiplier;
-    private PriceType priceType;
-    private PricingType package;
-    private DateTime utcNow;
-
     private Price() { }
 
     public Price(
         PriceId id,
         VendorId vendorId,
         ProductId productId,
+        UnitAmount unitAmount,
         PriceBaseAmount baseAmount,
         UnitPrice unitPrice,
         PriceMultiplier discountMultiplier,
@@ -40,6 +33,7 @@ public class Price : AggregateRoot
         Id = id;
         VendorId = vendorId;
         ProductId = productId;
+        UnitAmount = unitAmount;
         BaseAmount = baseAmount;
         UnitPrice = unitPrice;
         DiscountMultiplier = discountMultiplier;
@@ -49,21 +43,10 @@ public class Price : AggregateRoot
         ValidTo = validTo;
     }
 
-    public Price(PriceId priceId, VendorId vendorId, ProductId productId, PriceBaseAmount priceBaseAmount, PriceMultiplier priceMultiplier, PriceType priceType, PricingType package, DateTime utcNow)
-    {
-        this.priceId = priceId;
-        this.vendorId = vendorId;
-        this.productId = productId;
-        this.priceBaseAmount = priceBaseAmount;
-        this.priceMultiplier = priceMultiplier;
-        this.priceType = priceType;
-        this.package = package;
-        this.utcNow = utcNow;
-    }
-
     public PriceId Id { get; private set; }
     public VendorId VendorId { get; private set; }
     public ProductId ProductId { get; private set; }
+    public UnitAmount UnitAmount { get; private set; } = null!;
     public PriceBaseAmount BaseAmount { get; private set; }
     public UnitPrice UnitPrice { get; private set; }
     public PriceMultiplier DiscountMultiplier { get; private set; }

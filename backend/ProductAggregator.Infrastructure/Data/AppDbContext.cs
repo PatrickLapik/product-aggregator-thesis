@@ -5,6 +5,7 @@ using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
 using ProductAggregator.Domain.Entities.VolumeAggregate;
@@ -24,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Media> Media => Set<Media>();
     public DbSet<Price> Prices => Set<Price>();
     public DbSet<MeasurementUnit> MeasurementUnits => Set<MeasurementUnit>();
+    public DbSet<UnitAmount> UnitAmounts => Set<UnitAmount>();
     public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

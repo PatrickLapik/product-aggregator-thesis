@@ -228,6 +228,9 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Property<decimal>("BaseAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<decimal>("DiscountMultiplier")
                         .HasColumnType("decimal(5,4)");
 
@@ -242,6 +245,9 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("timestamp with time zone");
@@ -295,6 +301,30 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("MeasurementUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PriceId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeasurementUnitId");
+
+                    b.HasIndex("PriceId")
+                        .IsUnique();
+
+                    b.ToTable("UnitAmounts");
                 });
 
             modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorAggregate.Vendor", b =>
@@ -459,6 +489,21 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", b =>
+                {
+                    b.HasOne("ProductAggregator.Domain.Entities.MeasurementUnitAggregate.MeasurementUnit", null)
+                        .WithMany()
+                        .HasForeignKey("MeasurementUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProductAggregator.Domain.Entities.PriceAggregate.Price", null)
+                        .WithOne("UnitAmount")
+                        .HasForeignKey("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", "PriceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorProductAggregate.VendorProduct", b =>
                 {
                     b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
@@ -495,6 +540,12 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.PriceAggregate.Price", b =>
+                {
+                    b.Navigation("UnitAmount")
                         .IsRequired();
                 });
 
