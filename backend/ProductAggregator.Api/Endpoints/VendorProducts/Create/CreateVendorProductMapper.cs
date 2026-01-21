@@ -1,12 +1,13 @@
 using FastEndpoints;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductCreated;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 namespace ProductAggregator.Api.Endpoints.VendorProducts.Create;
 
 public class CreateVendorProductMapper
-    : RequestMapper<CreateVendorProductRequest, CreateVendorProductCommand>
+    : RequestMapper<CreateVendorProductRequest, VendorProductCreatedEvent>
 {
-    public CreateVendorProductCommand ToCommand(CreateVendorProductRequest r) =>
+    public VendorProductCreatedEvent ToCommand(CreateVendorProductRequest r) =>
         new(
             r.VendorId,
             new VendorProductModel
@@ -19,7 +20,6 @@ public class CreateVendorProductMapper
                 {
                     Ean = r.Ean,
                     Media = MapMedia(r),
-                    Volume = MapVolume(r),
                     Nutrition = MapNutrition(r),
                     Meta = MapMeta(r),
                 },
@@ -34,11 +34,6 @@ public class CreateVendorProductMapper
 
     private static ProductMediaModel? MapMedia(CreateVendorProductRequest r) =>
         r.MediaUrl is not null ? new ProductMediaModel { Url = r.MediaUrl } : null;
-
-    private static ProductVolumeModel? MapVolume(CreateVendorProductRequest r) =>
-        r.VolumeAmount is not null || r.VolumeUnit is not null
-            ? new ProductVolumeModel { Amount = r.VolumeAmount, Unit = r.VolumeUnit }
-            : null;
 
     private static ProductNutritionModel? MapNutrition(CreateVendorProductRequest r) =>
         r.NutritionFat is not null

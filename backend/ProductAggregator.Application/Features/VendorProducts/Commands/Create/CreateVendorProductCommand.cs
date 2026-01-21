@@ -1,10 +1,6 @@
-using MediatR;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
-
-public record CreateVendorProductCommand(Guid VendorId, VendorProductModel VendorProduct)
-    : IRequest;
 
 public sealed class VendorProductModel
 {
@@ -20,7 +16,6 @@ public sealed class ProductModel
 {
     public string? Ean { get; init; }
     public ProductMediaModel? Media { get; init; }
-    public ProductVolumeModel? Volume { get; init; }
     public ProductNutritionModel? Nutrition { get; init; }
     public ProductMetaModel? Meta { get; init; }
 }
@@ -29,6 +24,8 @@ public sealed class PriceModel
 {
     public decimal Amount { get; init; }
     public decimal PriceMulitplier { get; init; }
+    public decimal UnitAmount { get; init; }
+    public string MeasurementUnit { get; init; } = null!;
     public PriceType PriceType { get; init; }
 }
 

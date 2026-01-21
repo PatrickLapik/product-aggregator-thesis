@@ -1,3 +1,4 @@
+using ProductAggregator.Application.Events.VendorProducts.VendorProductCreated;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
@@ -37,9 +38,9 @@ public class CreateVendorProductCommandHandlerShould
             .Setup(r => r.GetBySkuAsync(It.IsAny<Text>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((VendorProduct?)null);
 
-        var command = _fixture.Create<CreateVendorProductCommand>();
+        var command = _fixture.Create<VendorProductCreatedEvent>();
 
-        var sut = _fixture.Create<CreateVendorProductHandler>();
+        var sut = _fixture.Create<VendorProductCreateHandler>();
 
         await sut.Handle(command, TestContext.Current.CancellationToken);
 
@@ -68,7 +69,7 @@ public class CreateVendorProductCommandHandlerShould
             .Create();
 
         var commandWithIncomingPrice = _fixture
-            .Build<CreateVendorProductCommand>()
+            .Build<VendorProductCreatedEvent>()
             .With(x => x.VendorProduct, commandVendorProduct)
             .Create();
 
@@ -86,7 +87,7 @@ public class CreateVendorProductCommandHandlerShould
             )
             .ReturnsAsync(currentPrice);
 
-        var sut = _fixture.Create<CreateVendorProductHandler>();
+        var sut = _fixture.Create<VendorProductCreateHandler>();
 
         await sut.Handle(commandWithIncomingPrice, TestContext.Current.CancellationToken);
 
@@ -102,7 +103,7 @@ public class CreateVendorProductCommandHandlerShould
         var vendorProduct = _vendorProductBuilder.Build();
         var currentPrice = _priceBuilder.Build();
 
-        var command = _fixture.Create<CreateVendorProductCommand>();
+        var command = _fixture.Create<VendorProductCreatedEvent>();
 
         vendorProductRepoMock
             .Setup(r => r.GetBySkuAsync(It.IsAny<Text>(), It.IsAny<CancellationToken>()))
@@ -118,7 +119,7 @@ public class CreateVendorProductCommandHandlerShould
             )
             .ReturnsAsync(currentPrice);
 
-        var sut = _fixture.Create<CreateVendorProductHandler>();
+        var sut = _fixture.Create<VendorProductCreateHandler>();
 
         await sut.Handle(command, TestContext.Current.CancellationToken);
 

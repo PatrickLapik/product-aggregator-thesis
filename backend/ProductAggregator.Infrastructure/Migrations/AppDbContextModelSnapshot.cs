@@ -237,9 +237,6 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Property<int>("PriceType")
                         .HasColumnType("integer");
 
-                    b.Property<int>("PricingType")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 

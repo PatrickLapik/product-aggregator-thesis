@@ -22,7 +22,6 @@ public class PriceBuilder
     PriceMultiplier PriceMultiplier = PriceMultiplier.From(0.90m);
     UnitPrice UnitPrice = UnitPrice.From(15.00m);
     PriceType PriceType = PriceType.Regular;
-    PricingType PricingType = PricingType.PerUnit;
     DateTime ValidFrom = DateTime.UtcNow;
     DateTime? ValidTo = null;
 
@@ -62,12 +61,6 @@ public class PriceBuilder
         return this;
     }
 
-    public PriceBuilder WithPricingType(PricingType value)
-    {
-        PricingType = value;
-        return this;
-    }
-
     public PriceBuilder WithValidFrom(DateTime value)
     {
         ValidFrom = value;
@@ -91,7 +84,6 @@ public class PriceBuilder
             UnitPrice,
             PriceMultiplier,
             PriceType,
-            PricingType,
             ValidFrom,
             ValidTo
         );

@@ -20,7 +20,6 @@ public class Price : AggregateRoot
         UnitPrice unitPrice,
         PriceMultiplier discountMultiplier,
         PriceType priceType,
-        PricingType pricingType,
         DateTime validFrom,
         DateTime? validTo = null
     )
@@ -38,7 +37,6 @@ public class Price : AggregateRoot
         UnitPrice = unitPrice;
         DiscountMultiplier = discountMultiplier;
         PriceType = priceType;
-        PricingType = pricingType;
         ValidFrom = validFrom;
         ValidTo = validTo;
     }
@@ -51,7 +49,6 @@ public class Price : AggregateRoot
     public UnitPrice UnitPrice { get; private set; }
     public PriceMultiplier DiscountMultiplier { get; private set; }
     public PriceType PriceType { get; private set; }
-    public PricingType PricingType { get; private set; }
     public DateTime ValidFrom { get; private set; }
     public DateTime? ValidTo { get; private set; }
 

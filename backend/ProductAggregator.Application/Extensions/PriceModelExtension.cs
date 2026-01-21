@@ -12,7 +12,9 @@ public static class PriceModelExtension
     public static Price ToPriceAggregate(
         this PriceModel model,
         VendorId vendorId,
-        ProductId productId
+        ProductId productId,
+        MeasurementUnitId measurementUnitId,
+        UnitPrice unitPrice
     )
     {
         var priceId = PriceId.From(Guid.NewGuid());
@@ -20,21 +22,19 @@ public static class PriceModelExtension
         var unitAmount = new UnitAmount(
             UnitAmountId.From(Guid.NewGuid()),
             priceId,
-            MeasurementUnitId.From(Guid.Parse("10000000-0000-0000-0000-000000000001")),
-            null
+            measurementUnitId,
+            UnitAmountValue.From(model.UnitAmount)
         );
 
-        // TODO UPDATE THIS SHIT
         return new(
             priceId,
             vendorId,
             productId,
             unitAmount,
             PriceBaseAmount.From(model.Amount),
-            UnitPrice.From(1m),
+            unitPrice,
             PriceMultiplier.From(model.PriceMulitplier),
             model.PriceType,
-            PricingType.Package,
             DateTime.UtcNow
         );
     }

@@ -6,6 +6,8 @@ using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
+using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 
@@ -85,7 +87,13 @@ public class VendorProductCreationService(
 
         var vendorProduct = model.ToVendorProductAggregate(vendorId, productId.Value, embedding);
 
-        var price = model.Price.ToPriceAggregate(vendorId, productId.Value);
+        // temp values for now
+        var price = model.Price.ToPriceAggregate(
+            vendorId,
+            productId.Value,
+            MeasurementUnitId.From(Guid.NewGuid()),
+            UnitPrice.From(1m)
+        );
 
         await vendorProductRepository.CreateAsync(vendorProduct, cancellationToken);
 
