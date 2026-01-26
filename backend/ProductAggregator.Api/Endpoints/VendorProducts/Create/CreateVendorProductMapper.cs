@@ -1,13 +1,13 @@
 using FastEndpoints;
-using ProductAggregator.Application.Events.VendorProducts.VendorProductCreated;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 
 namespace ProductAggregator.Api.Endpoints.VendorProducts.Create;
 
 public class CreateVendorProductMapper
-    : RequestMapper<CreateVendorProductRequest, VendorProductCreatedEvent>
+    : RequestMapper<CreateVendorProductRequest, VendorProductRecievedEvent>
 {
-    public VendorProductCreatedEvent ToCommand(CreateVendorProductRequest r) =>
+    public VendorProductRecievedEvent ToCommand(CreateVendorProductRequest r) =>
         new(
             r.VendorId,
             new VendorProductModel

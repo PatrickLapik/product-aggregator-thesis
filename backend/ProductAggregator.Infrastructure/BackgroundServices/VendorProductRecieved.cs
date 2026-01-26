@@ -1,10 +1,31 @@
+using ProductAggregator.Domain.Entities.PriceAggregate;
+
 namespace ProductAggregator.Infrastructure.BackgroundServices;
 
 public record VendorProductRecieved(
-    string Sku,
     string Url,
-    string Title,
-    string ImageUrl,
-    string PriceHtml,
-    string DetailsHtml
+    string Sku,
+    string? Title,
+    string? Description,
+    string? Ean,
+    string? MediaUrl,
+    double? VolumeAmount,
+    string? VolumeUnit,
+    double? NutritionFat,
+    double? NutritionSaturatedFat,
+    double? NutritionCarbohydrates,
+    double? NutritionSugars,
+    double? NutritionFiber,
+    double? NutritionProteins,
+    double? NutritionSalt,
+    double? NutritionSodium,
+    double? NutritionAlcohol,
+    double? NutritionCalories,
+    string? MetaOrigin,
+    string? MetaIngredients,
+    string? MetaAllergens,
+    string? MetaStorageConditionAndUse,
+    decimal PriceBaseAmount,
+    decimal PriceMultiplier,
+    PriceType PriceType
 );

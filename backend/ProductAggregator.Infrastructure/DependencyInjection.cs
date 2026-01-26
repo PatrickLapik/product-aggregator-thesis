@@ -79,15 +79,6 @@ public static class DependencyInjection
 
         //prompts
         services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
-        services.AddScoped<
-            IPrompt<VendorProductDetailParsingRequest>,
-            ParseVendorProductDetailsPrompt
-        >();
-
-        services.AddScoped<
-            IPrompt<VendorProductPriceParsingRequest>,
-            ParseVendorProductPricePrompt
-        >();
 
         //services
         services.AddScoped<

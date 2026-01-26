@@ -8,6 +8,5 @@ public sealed class RabbitMQOptions
     public int Port { get; init; }
     public string Queue { get; init; } = null!;
     public string Exchange { get; init; } = null!;
-    public string PriceRoutingKey { get; init; } = null!;
-    public string ProductRoutingKey { get; init; } = null!;
+    public string QueueBindRoutingKey { get; init; } = null!;
 }

@@ -4,10 +4,10 @@ namespace ProductAggregator.Test.Builders;
 
 public class ProductVolumeModelBuilder
 {
-    double? Amount = 100;
+    decimal? Amount = 100;
     string? Unit = "ml";
 
-    public ProductVolumeModelBuilder WithAmount(double? amount)
+    public ProductVolumeModelBuilder WithAmount(decimal? amount)
     {
         Amount = amount;
         return this;
@@ -19,8 +19,8 @@ public class ProductVolumeModelBuilder
         return this;
     }
 
-    public ProductVolumeModel Build()
+    public ProductUnitAmountModel Build()
     {
-        return new ProductVolumeModel { Amount = Amount, Unit = Unit };
+        return new ProductUnitAmountModel { Amount = Amount, MeasurementUnit = Unit ?? "" };
     }
 }

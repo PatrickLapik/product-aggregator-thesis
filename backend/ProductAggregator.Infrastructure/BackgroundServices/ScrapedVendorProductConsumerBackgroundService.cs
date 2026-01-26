@@ -8,6 +8,7 @@ using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Infrastructure.Extensions;
 using ProductAggregator.Infrastructure.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -27,7 +28,7 @@ public class ScrapedVendorProductConsumerBackgroundService(
     private readonly ILogger<ScrapedVendorProductConsumerBackgroundService> _logger = logger;
     private static readonly JsonSerializerOptions _jsonOpts = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -63,8 +64,8 @@ public class ScrapedVendorProductConsumerBackgroundService(
 
         await channel.QueueBindAsync(
             queue: _settings.Queue,
+            routingKey: _settings.QueueBindRoutingKey,
             exchange: _settings.Exchange,
-            routingKey: _settings.ProductRoutingKey,
             cancellationToken: cancellationToken
         );
 
@@ -85,19 +86,11 @@ public class ScrapedVendorProductConsumerBackgroundService(
 
                 var vendorName = ExtractVendorName(ea.RoutingKey);
 
-                var vendorId = await GetVendorIdAsync(vendorName, cancellationToken);
+                var vendorId =
+                    await GetVendorIdAsync(vendorName, cancellationToken)
+                    ?? throw new InvalidOperationException("Couldn't find specified vendor");
 
-                scopedUow.AddApplicationEvent(
-                    new VendorProductRecievedEvent(
-                        vendorId,
-                        message.Sku,
-                        message.Url,
-                        message.Title,
-                        message.ImageUrl,
-                        message.PriceHtml,
-                        message.DetailsHtml
-                    )
-                );
+                scopedUow.AddApplicationEvent(message.ToVendorProductRecievedEvent(vendorId));
 
                 await scopedUow.SaveChangesAsync(cancellationToken);
 
@@ -106,14 +99,22 @@ public class ScrapedVendorProductConsumerBackgroundService(
                     multiple: false,
                     cancellationToken: cancellationToken
                 );
+
+                _logger.LogInformation("Consumed message from {}", ea.RoutingKey);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 await channel.BasicNackAsync(
                     ea.DeliveryTag,
                     multiple: false,
                     requeue: false,
                     cancellationToken: cancellationToken
+                );
+
+                _logger.LogError(
+                    "Failed to consume message from {} \n Further details {}",
+                    ea.RoutingKey,
+                    ex.Message
                 );
             }
         };

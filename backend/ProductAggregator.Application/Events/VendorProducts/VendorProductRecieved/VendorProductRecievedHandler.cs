@@ -1,18 +1,19 @@
 using MediatR;
-using Microsoft.Extensions.AI;
-using ProductAggregator.Application.Abstractions.AI;
-using ProductAggregator.Application.AI.VendorProductParsing;
-using ProductAggregator.Application.Events.VendorProducts.VendorProductCreated;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
+using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
+using ProductAggregator.Application.Exceptions;
+using ProductAggregator.Application.Extensions;
 using ProductAggregator.Domain.Abstractions;
+using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Common;
+using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 
 public class VendorProductRecievedHandler(
-    IPrompt<VendorProductDetailParsingRequest> productDetailPrompt,
-    IPrompt<VendorProductPriceParsingRequest> productPricePrompt,
-    IChatClient chatClient,
-    IUnitOfWork uow
+    IUnitOfWork uow,
+    IVendorProductRepository vendorProductRepository,
+    IVendorRepository vendorRepository,
+    IPriceRepository priceRepository
 ) : INotificationHandler<VendorProductRecievedEvent>
 {
     public async Task Handle(
@@ -20,66 +21,43 @@ public class VendorProductRecievedHandler(
         CancellationToken cancellationToken
     )
     {
-        var builtDetailPrompt = productDetailPrompt.BuildMessages(
-            new VendorProductDetailParsingRequest(notification)
+        var vendorExists =
+            await vendorRepository.GetById(VendorId.From(notification.VendorId), cancellationToken)
+            ?? throw new BusinessRuleException($"Vendor {notification.VendorId}, does not exists");
+
+        var existingVendorProduct = await vendorProductRepository.GetBySkuAsync(
+            Text.From(notification.VendorProduct.Sku),
+            cancellationToken
         );
 
-        var detailsResponse =
-            await chatClient.GetResponseAsync<VendorProductDetailParsingResponse>(
-                builtDetailPrompt,
-                cancellationToken: cancellationToken
-            )
-            ?? throw new InvalidOperationException(
-                "Details response not recieved while processing request"
+        if (existingVendorProduct is null)
+        {
+            uow.AddApplicationEvent(
+                new VendorProductMatchNotFoundViaSkuEvent(
+                    vendorExists.Id,
+                    notification.VendorProduct
+                )
             );
 
-        var builtPricePrompt = productPricePrompt.BuildMessages(
-            new VendorProductPriceParsingRequest(notification)
+            return;
+        }
+
+        var currentPrice = await priceRepository.GetCurrentPriceAsync(
+            existingVendorProduct.VendorId,
+            existingVendorProduct.ProductId,
+            cancellationToken
         );
 
-        var priceResponse =
-            await chatClient.GetResponseAsync<VendorProductPriceParsingResponse>(
-                builtPricePrompt,
-                cancellationToken: cancellationToken
-            )
-            ?? throw new InvalidOperationException(
-                "Price response not recieved while processing request"
-            );
-
-        var priceMultiplier = priceResponse.Result.Price / priceResponse.Result.FullPrice;
-
-        var priceModel = new PriceModel
-        {
-            PriceMulitplier = priceMultiplier,
-            Amount = priceResponse.Result.FullPrice,
-            UnitPrice = priceResponse.Result.FullUnitPrice,
-            PriceType = priceResponse.Result.PriceType,
-        };
-
-        var response = detailsResponse.Result;
-
-        var productModel = new ProductModel
-        {
-            Media = new ProductMediaModel { Url = notification.ImageUrl },
-            Meta = response.ProductMetaModel,
-            Nutrition = response.NutritionModel,
-            UnitAmount = response.ProductUnitAmountModel,
-        };
-
-        var vendorProductModel = new VendorProductModel
-        {
-            Price = priceModel,
-            Product = productModel,
-            Title = notification.Title,
-            Sku = notification.Sku,
-            Url = notification.Url,
-            Description = detailsResponse.Result.Description,
-        };
-
-        uow.AddApplicationEvent(
-            new VendorProductCreatedEvent(notification.VendorId ?? Guid.Empty, vendorProductModel)
+        var newPrice = notification.VendorProduct.Price.ToPriceAggregate(
+            currentPrice.VendorId,
+            currentPrice.ProductId
         );
 
-        await uow.SaveChangesAsync(cancellationToken);
+        if (!currentPrice.IsSameAs(newPrice))
+        {
+            currentPrice.Expire();
+
+            await priceRepository.CreateAsync(newPrice, cancellationToken);
+        }
     }
 }
