@@ -3,13 +3,28 @@ using System.Text.Json.Serialization;
 using FastEndpoints;
 using FastEndpoints.Swagger;
 using ProductAggregator.Api.Middleware;
+using ProductAggregator.Api.Swagger;
 using ProductAggregator.Application;
 using ProductAggregator.Infrastructure;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddFastEndpoints().SwaggerDocument();
+builder
+    .Services.AddFastEndpoints()
+    .SwaggerDocument(o =>
+    {
+        o.DocumentSettings = s =>
+        {
+            s.DocumentName = "v1";
+            s.Title = "Product Aggregator API";
+            s.Description = "Includes RabbitMQ message schemas for reference.";
+            s.SchemaSettings.GenerateEnumMappingDescription = true;
+
+            s.DocumentProcessors.Add(new AddExtraSchemasDocumentProcessor());
+        };
+        o.ExcludeNonFastEndpoints = true;
+    });
 
 builder.Services.ConfigureHttpJsonOptions(o =>
 {

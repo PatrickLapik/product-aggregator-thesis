@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Infrastructure.BackgroundServices;
@@ -27,5 +28,5 @@ public record VendorProductRecieved(
     string? MetaStorageConditionAndUse,
     decimal PriceBaseAmount,
     decimal PriceMultiplier,
-    PriceType PriceType
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] PriceType PriceType
 );
