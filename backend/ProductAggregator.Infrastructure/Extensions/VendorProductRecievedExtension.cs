@@ -1,6 +1,5 @@
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
-using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Infrastructure.BackgroundServices;
 
 namespace ProductAggregator.Infrastructure.Extensions;
@@ -58,12 +57,9 @@ public static class VendorProductRecievedExtension
             },
             Price = new PriceModel
             {
-                Amount = received.PriceBaseAmount,
-                UnitPrice =
-                    received.PriceMultiplier != 0
-                        ? received.PriceBaseAmount / received.PriceMultiplier
-                        : received.PriceBaseAmount,
-                PriceMulitplier = received.PriceMultiplier,
+                Amount = Math.Round(received.PriceBaseAmount, 2),
+                UnitPrice = Math.Round(received.UnitPrice, 2),
+                FinalAmount = Math.Round(received.PriceFinalAmount, 2),
                 PriceType = received.PriceType,
             },
         };

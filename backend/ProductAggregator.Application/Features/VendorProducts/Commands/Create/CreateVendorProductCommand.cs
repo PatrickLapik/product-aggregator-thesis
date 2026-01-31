@@ -25,7 +25,7 @@ public sealed class PriceModel
 {
     public decimal Amount { get; init; }
     public decimal UnitPrice { get; init; }
-    public decimal PriceMulitplier { get; init; }
+    public decimal FinalAmount { get; init; }
     public PriceType PriceType { get; init; }
 }
 

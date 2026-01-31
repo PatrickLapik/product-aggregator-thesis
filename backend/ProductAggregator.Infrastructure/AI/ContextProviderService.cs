@@ -52,17 +52,18 @@ public class ContextProviderService(AppDbContext context)
             SELECT vp."VendorId", vp."ProductId", 
                 COALESCE(vp."Title", '') as "Title", 
                 COALESCE(vp."Description", '') as "Description", 
-                COALESCE(pri."Amount", 0) as "UnitPrice",
-                COALESCE(pv."Unit", '') as "Unit", 
-                COALESCE(pv."Amount", 0) as "Volume",
+                COALESCE(pri."BaseAmount", 0) as "BaseAmount",
+                COALESCE(mu."Unit", '') as "MeasurementUnit",
+                COALESCE(ua."Amount", 0) as "MeasurementAmount",
                 (COALESCE(1.5 / (60 + s.rank_semantic), 0) +
                     COALESCE(1.0 / (60 + t.rank_title), 0) +
                     COALESCE(1.0 / (60 + d.rank_desc), 0)) as "Rank"
             FROM all_ids a
             JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
             LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
-            LEFT JOIN "ProductVolumes" pv ON p."Id" = pv."ProductId"
+            LEFT JOIN "UnitAmounts" ua ON p."Id" = ua."ProductId"
             LEFT JOIN "Prices" pri ON a."VendorId" = pri."VendorId" AND a."ProductId" = pri."ProductId"
+            LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
             LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
             LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
             LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"

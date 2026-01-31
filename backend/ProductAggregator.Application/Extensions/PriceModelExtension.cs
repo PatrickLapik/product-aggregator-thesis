@@ -15,13 +15,16 @@ public static class PriceModelExtension
     {
         var priceId = PriceId.From(Guid.NewGuid());
 
+        decimal multiplier =
+            model.Amount > 0 ? Math.Round(model.FinalAmount / model.Amount, 5) : 1m;
+
         return new(
             priceId,
             vendorId,
             productId,
             PriceBaseAmount.From(model.Amount),
             UnitPrice.From(model.UnitPrice),
-            PriceMultiplier.From(model.PriceMulitplier),
+            PriceMultiplier.From(multiplier),
             model.PriceType,
             DateTime.UtcNow
         );

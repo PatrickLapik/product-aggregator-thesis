@@ -106,7 +106,7 @@ public static class DependencyInjection
                 opts.ForJob(jobKey)
                     .WithIdentity("PublishOutboxMessagesJob-trigger")
                     .WithSimpleSchedule(schedule =>
-                        schedule.WithIntervalInSeconds(10).RepeatForever()
+                        schedule.WithIntervalInSeconds(1).RepeatForever()
                     )
             );
         });

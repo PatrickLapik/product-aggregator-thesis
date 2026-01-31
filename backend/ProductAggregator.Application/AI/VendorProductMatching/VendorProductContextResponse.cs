@@ -5,9 +5,9 @@ public record VendorProductContext(
     Guid ProductId,
     string Title,
     string Description,
-    int UnitPrice,
-    string Unit,
-    double Volume,
+    double BaseAmount,
+    string MeasurementUnit,
+    double MeasurementAmount,
     double Rank
 );
 

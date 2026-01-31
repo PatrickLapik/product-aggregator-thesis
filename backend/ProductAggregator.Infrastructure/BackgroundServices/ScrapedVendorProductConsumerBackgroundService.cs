@@ -29,7 +29,7 @@ public class ScrapedVendorProductConsumerBackgroundService(
     private readonly ILogger<ScrapedVendorProductConsumerBackgroundService> _logger = logger;
     private static readonly JsonSerializerOptions _jsonOpts = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)

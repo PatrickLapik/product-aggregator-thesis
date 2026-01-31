@@ -40,7 +40,10 @@ public class VendorProductRepository(AppDbContext context) : IVendorProductRepos
     {
         var vendorProduct = await context
             .VendorProducts.Where(vp => vp.ProductId == productId && vp.VendorId == vendorId)
-            .FirstAsync(cancellationToken: cancellationToken);
+            .FirstOrDefaultAsync(cancellationToken: cancellationToken);
+
+        if (vendorProduct is null)
+            return null;
 
         return vendorProduct;
     }

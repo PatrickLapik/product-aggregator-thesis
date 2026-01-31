@@ -26,7 +26,7 @@ public class CreateVendorProductMapper
                 Price = new PriceModel
                 {
                     Amount = r.PriceBaseAmount,
-                    PriceMulitplier = r.PriceMultiplier,
+                    FinalAmount = r.PriceMultiplier,
                     PriceType = r.PriceType,
                 },
             }

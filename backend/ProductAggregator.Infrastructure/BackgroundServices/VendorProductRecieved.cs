@@ -27,6 +27,7 @@ public record VendorProductRecieved(
     string? MetaAllergens,
     string? MetaStorageConditionAndUse,
     decimal PriceBaseAmount,
-    decimal PriceMultiplier,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] PriceType PriceType
+    decimal PriceFinalAmount,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] PriceType PriceType,
+    decimal UnitPrice
 );

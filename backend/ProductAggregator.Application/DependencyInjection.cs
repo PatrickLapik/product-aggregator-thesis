@@ -18,7 +18,7 @@ public static class DependencyInjection
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
-        services.AddScoped<IVendorProductCreationService, VendorProductCreationService>();
+        services.AddScoped<IVendorProductCreationService, VendorProductAndProductCreationService>();
 
         return services;
     }

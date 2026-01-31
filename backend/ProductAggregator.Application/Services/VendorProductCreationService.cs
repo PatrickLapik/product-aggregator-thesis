@@ -8,13 +8,12 @@ using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
-using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 
 namespace ProductAggregator.Application.Services;
 
-public class VendorProductCreationService(
+public class VendorProductAndProductCreationService(
     IProductRepository productRepository,
     IVendorProductRepository vendorProductRepository,
     IPriceRepository priceRepository,
