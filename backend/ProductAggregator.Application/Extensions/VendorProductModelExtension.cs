@@ -14,11 +14,23 @@ public static class VendorProductModelExtension
         if (model == null)
             return string.Empty;
 
-        var origin = model.Product?.Meta?.Origin;
+        var parts = new List<string>();
 
-        return $"Product: {model.Title}" + string.Empty + origin != null
-            ? $"Origin: {origin}"
-            : string.Empty + $"Description: {model.Description}";
+        if (!string.IsNullOrWhiteSpace(model.Title))
+            parts.Add($"Product: {model.Title}");
+
+        var unitAmount = model.Product?.UnitAmount;
+        if (unitAmount?.Amount != null && !string.IsNullOrWhiteSpace(unitAmount.MeasurementUnit))
+            parts.Add($"Size: {unitAmount.Amount} {unitAmount.MeasurementUnit}");
+
+        var meta = model.Product?.Meta;
+        if (!string.IsNullOrWhiteSpace(meta?.Origin))
+            parts.Add($"Origin: {meta.Origin}");
+
+        if (!string.IsNullOrWhiteSpace(model.Description))
+            parts.Add($"Description: {model.Description}");
+
+        return string.Join(". ", parts);
     }
 
     public static VendorProduct ToVendorProductAggregate(

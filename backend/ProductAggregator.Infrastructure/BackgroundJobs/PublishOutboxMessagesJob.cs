@@ -10,6 +10,7 @@ using Quartz;
 
 namespace ProductAggregator.Infrastructure.BackgroundJobs;
 
+[DisallowConcurrentExecution]
 public class PublishOutboxMessagesJob(
     AppDbContext dbContext,
     IUnitOfWork uow,

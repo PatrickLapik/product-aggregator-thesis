@@ -30,8 +30,10 @@ public class VendorProductAndProductCreationService(
         CancellationToken cancellationToken = default
     )
     {
+        var embeddingFormat = model.ToEmbeddingFormat();
+
         var embedding = await embeddingGenerator.GenerateAsync(
-            model.ToEmbeddingFormat(),
+            embeddingFormat,
             cancellationToken: cancellationToken
         );
 
