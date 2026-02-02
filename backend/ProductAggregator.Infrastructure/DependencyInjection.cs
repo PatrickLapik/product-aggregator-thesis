@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using OllamaSharp;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
@@ -35,7 +34,7 @@ public static class DependencyInjection
             opts.UseNpgsql(connectionString, o => o.UseVector())
         );
 
-        services.AddOptionsWithValidateOnStart<OllamaOptions>().BindConfiguration("Ollama");
+        services.AddOptionsWithValidateOnStart<AIClientOptions>().BindConfiguration("AI");
 
         services.AddOptionsWithValidateOnStart<R2Options>().BindConfiguration("R2");
 
@@ -43,22 +42,18 @@ public static class DependencyInjection
 
         services.AddMemoryCache();
 
+        services.AddSingleton<IAIClientFactory, AIClientFactory>();
+
         services.AddChatClient(sp =>
         {
-            var settings = sp.GetRequiredService<IOptions<OllamaOptions>>().Value;
-
-            var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Chat.Model);
-
-            return client;
+            var factory = sp.GetRequiredService<IAIClientFactory>();
+            return factory.CreateChatClient();
         });
 
         services.AddEmbeddingGenerator(sp =>
         {
-            var settings = sp.GetRequiredService<IOptions<OllamaOptions>>().Value;
-
-            var client = new OllamaApiClient(new Uri(settings.BaseUrl), settings.Embedding.Model);
-
-            return client;
+            var factory = sp.GetRequiredService<IAIClientFactory>();
+            return factory.CreateEmbeddingGenerator();
         });
 
         services.AddSingleton<IAmazonS3>(sp =>
