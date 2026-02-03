@@ -1,12 +1,68 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* hsl (fallback color) */
+  --bg-dark: hsl(0 0% 90%);
+  --bg: hsl(0 0% 95%);
+  --bg-light: hsl(300 50% 100%);
+  --text: hsl(330 0% 4%);
+  --text-muted: hsl(0 0% 28%);
+  --highlight: hsl(300 50% 100%);
+  --border: hsl(300 0% 50%);
+  --border-muted: hsl(340 0% 62%);
+  --primary: hsl(206 82% 26%);
+  --secondary: hsl(37 100% 17%);
+  --danger: hsl(9 21% 41%);
+  --warning: hsl(52 23% 34%);
+  --success: hsl(147 19% 36%);
+  --info: hsl(217 22% 41%);
+  /* oklch */
+  --bg-dark: oklch(0.92 0 248);
+  --bg: oklch(0.96 0 248);
+  --bg-light: oklch(1 0 248);
+  --text: oklch(0.15 0 248);
+  --text-muted: oklch(0.4 0 248);
+  --highlight: oklch(1 0 248);
+  --border: oklch(0.6 0 248);
+  --border-muted: oklch(0.7 0 248);
+  --primary: oklch(0.4 0.1 248);
+  --secondary: oklch(0.4 0.1 68);
+  --danger: oklch(0.5 0.05 30);
+  --warning: oklch(0.5 0.05 100);
+  --success: oklch(0.5 0.05 160);
+  --info: oklch(0.5 0.05 260);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* hsl (fallback color) */
+    --bg-dark: hsl(336 0% 1%);
+    --bg: hsl(330 0% 4%);
+    --bg-light: hsl(0 0% 9%);
+    --text: hsl(0 0% 95%);
+    --text-muted: hsl(300 0% 69%);
+    --highlight: hsl(330 0% 39%);
+    --border: hsl(0 0% 28%);
+    --border-muted: hsl(300 0% 18%);
+    --primary: hsl(209 77% 71%);
+    --secondary: hsl(31 62% 64%);
+    --danger: hsl(9 26% 64%);
+    --warning: hsl(52 19% 57%);
+    --success: hsl(146 17% 59%);
+    --info: hsl(217 28% 65%);
+    /* oklch */
+    --bg-dark: oklch(0.1 0 248);
+    --bg: oklch(0.15 0 248);
+    --bg-light: oklch(0.2 0 248);
+    --text: oklch(0.96 0 248);
+    --text-muted: oklch(0.76 0 248);
+    --highlight: oklch(0.5 0 248);
+    --border: oklch(0.4 0 248);
+    --border-muted: oklch(0.3 0 248);
+    --primary: oklch(0.76 0.1 248);
+    --secondary: oklch(0.76 0.1 68);
+    --danger: oklch(0.7 0.05 30);
+    --warning: oklch(0.7 0.05 100);
+    --success: oklch(0.7 0.05 160);
+    --info: oklch(0.7 0.05 260);
   }
 }
 
@@ -17,9 +73,9 @@ body {
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: var(--bg-dark);
+  font-family: "Roboto", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -31,7 +87,10 @@ body {
 }
 
 a {
-  color: inherit;
+  background: linear-gradient(360deg, var(--primary), var(--text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   text-decoration: none;
 }
 
