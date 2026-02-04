@@ -6,32 +6,37 @@
         "nav"
         "main"
         "footer";
-    justify-items: center;
 }
 
 nav {
     display: grid;
     align-content: center;
-    width: 100%;
-    margin: 0 auto 0 auto;
-    min-height: 4rem;
+    /* width: 100%; -> Removed (redundant in Grid) */
+    margin: 0;      /* Removed 'auto' margins (redundant) */
+    min-height: 5rem;
     grid-area: nav;
     background-color: var(--bg-light);
     padding: 0 var(--space-md) 0 var(--space-md);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow); 
+    border-radius: 0 0 var(--radius) var(--radius);
+    border-bottom: 1px solid var(--border-muted);
 }
 
 main {
     grid-area: main;
+    padding: var(--space-md);
+    /* Prevent Grid Blowout: allows the track to shrink smaller than its content */
+    min-width: 0; 
 }
 
 footer {
     display: grid;
     align-items: center;
     grid-area: footer;
-    background-color: var(--bg-dark);
-    width: 100%;
-    min-height: 4rem;
+    /* width: 100%; -> Removed */
+    background-color: var(--bg);
+    min-height: 5rem;
     padding: 0 var(--space-md) 0 var(--space-md);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-top: 1px solid var(--border-muted)
 }

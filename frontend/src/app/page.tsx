@@ -1,7 +1,7 @@
+import Landing from "@/components/Landing/Landing";
+
 export default function Page() {
   return (
-    <div className="page">
-      <a href="#">Swoosh</a>
-    </div>
+    <Landing/>
   );
 }

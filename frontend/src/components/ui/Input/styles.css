@@ -1,0 +1,14 @@
+.input {
+    padding: var(--space-sm);
+    border-radius: var(--radius); 
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--highlight);
+    background-color: var(--bg);
+    height: 2rem;
+    color: var(--text);
+}
+
+.input:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
