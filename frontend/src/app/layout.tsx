@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import LayoutMain from "@/components/ui/LayoutMain/LayoutMain";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -12,10 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        {children}
-      </body>
-    </html>
+    <LayoutMain navBarSlot={<div>NavBar</div>} footerSlot={<div>Footer</div>}>
+      {children}
+    </LayoutMain>
   );
 }

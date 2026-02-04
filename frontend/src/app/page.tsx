@@ -1,6 +1,4 @@
-import "./page.module.css";
-
-export default function Home() {
+export default function Page() {
   return (
     <div className="page">
       <a href="#">Swoosh</a>
