@@ -8,6 +8,7 @@ public class VendorBuilder
     VendorId Id = VendorId.From(Guid.NewGuid());
     VendorName Name = VendorName.From("Rimi");
     Url WebsiteUrl = Url.From("https://rimi.ee");
+    string LogoUrl = "https://rimi.ee/logo.png";
 
     public VendorBuilder WithId(Guid id)
     {
@@ -27,8 +28,14 @@ public class VendorBuilder
         return this;
     }
 
+    public VendorBuilder WithLogoUrl(string url)
+    {
+        LogoUrl = url;
+        return this;
+    }
+
     public Vendor Build()
     {
-        return new Vendor(Id, Name, WebsiteUrl);
+        return new Vendor(Id, Name, WebsiteUrl, LogoUrl);
     }
 }

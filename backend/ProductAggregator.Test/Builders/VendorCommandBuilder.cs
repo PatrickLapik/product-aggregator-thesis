@@ -6,6 +6,7 @@ public class VendorCommandBuilder
 {
     string Name = "Rimi";
     string WebsiteUrl = "https://rimi.ee";
+    string LogoUrl = "https://rimi.ee/logo.png";
 
     public VendorCommandBuilder WithName(string name)
     {
@@ -19,8 +20,14 @@ public class VendorCommandBuilder
         return this;
     }
 
+    public VendorCommandBuilder WithLogoUrl(string url)
+    {
+        LogoUrl = url;
+        return this;
+    }
+
     public CreateVendorCommand Build()
     {
-        return new CreateVendorCommand(Name, WebsiteUrl);
+        return new CreateVendorCommand(Name, WebsiteUrl, LogoUrl);
     }
 }

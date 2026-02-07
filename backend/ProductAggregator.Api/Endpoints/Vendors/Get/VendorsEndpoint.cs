@@ -9,6 +9,7 @@ public class VendorsResponse
     public Guid Id { get; init; }
     public string Name { get; init; } = null!;
     public string WebsiteUrl { get; init; } = null!;
+    public string LogoUrl { get; init; } = null!;
 }
 
 public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<VendorsResponse>>
@@ -19,10 +20,13 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
     {
         Get("/vendors");
         AllowAnonymous();
-
-        Summary(s =>
+        Options(s =>
         {
-            s.Description = "Returns all available vendors";
+            s.WithTags("Vendors");
+            s.WithName("GetVendors")
+                .WithSummary("Get all vendors")
+                .WithDescription("Returns a list of all available vendors.");
+            s.WithDescription("Returns a list of all available vendors.");
         });
     }
 
@@ -45,6 +49,7 @@ public static class VendorsResponseMapper
                     Id = v.Id,
                     Name = v.Name,
                     WebsiteUrl = v.WebsiteUrl,
+                    LogoUrl = v.LogoUrl,
                 })
                 .ToList()
             ?? [];

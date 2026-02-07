@@ -6,7 +6,7 @@ namespace ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 
 public record VendorsGetAllRequest() : IRequest<List<VendorDto>>;
 
-public record VendorDto(Guid Id, string Name, string WebsiteUrl);
+public record VendorDto(Guid Id, string Name, string WebsiteUrl, string LogoUrl);
 
 public class VendorsGetAllHandler(IDbConnection db)
     : IRequestHandler<VendorsGetAllRequest, List<VendorDto>>
@@ -19,7 +19,7 @@ public class VendorsGetAllHandler(IDbConnection db)
     )
     {
         var sql = """
-                SELECT "Id", "Name", "WebsiteUrl"
+                SELECT "Id", "Name", "WebsiteUrl", "LogoUrl"
                 FROM "Vendors"
             """;
 

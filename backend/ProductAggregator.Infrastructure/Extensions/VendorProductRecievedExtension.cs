@@ -1,5 +1,5 @@
+using ProductAggregator.Application.Events.VendorProducts;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Infrastructure.BackgroundServices;
 
 namespace ProductAggregator.Infrastructure.Extensions;
