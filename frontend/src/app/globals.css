@@ -1,6 +1,16 @@
 @import './typography.css';
 
-body.light {
+:root {
+  /* Spacing Scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  --radius: 0.5rem;
+
   /* hsl (fallback color) */
   --bg-dark: hsl(0 0% 90%);
   --bg: hsl(0 0% 95%);
@@ -39,21 +49,9 @@ body.light {
   --skeleton-shimmer: oklch(1 0 248);
 }
 
-:root {
-  /* Spacing Scale */
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
-
-  --radius: 0.5rem;
-  
+html.dark {
   --shadow: 0px 4px 6px oklch(0 0 0 / 0.4), 0px 2px 4px oklch(0 0 0 / 0.2); 
   --text-shadow: 0 2px 4px oklch(0 0 0 / 0.5);
-  
-  --mobile: 
 
   /* hsl (fallback color) */
   --bg-dark: hsl(336 0% 1%);

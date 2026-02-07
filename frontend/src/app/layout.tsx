@@ -14,15 +14,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <LayoutMain
-      navBarSlot={
-        <div>
-          <ThemeSwitcher />
-        </div>
-      }
-      footerSlot={<div>Footer</div>}
-    >
-      {children}
-    </LayoutMain>
+    <html lang="en" suppressHydrationWarning>
+      <LayoutMain
+        navBarSlot={
+          <div>
+            <ThemeSwitcher />
+          </div>
+        }
+        footerSlot={<div>Footer</div>}
+      >
+        {children}
+      </LayoutMain>
+    </html>
   );
 }

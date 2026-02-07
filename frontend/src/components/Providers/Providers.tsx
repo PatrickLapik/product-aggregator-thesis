@@ -1,14 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { ThemeProvider } from '../contexts/ThemeContext';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from 'next-themes';
 
 const Providers: React.FunctionComponent<React.PropsWithChildren> = (props) => {
   const [queryClient] = React.useState(() => new QueryClient());
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>{props.children}</ThemeProvider>
+      <ThemeProvider attribute="class">{props.children}</ThemeProvider>
     </QueryClientProvider>
   );
 };

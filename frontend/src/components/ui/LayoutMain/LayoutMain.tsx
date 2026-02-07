@@ -11,8 +11,7 @@ interface LayoutMainProps extends React.PropsWithChildren {
 
 const LayoutMain: React.FunctionComponent<LayoutMainProps> = (props) => {
   return (
-    <html lang="en">
-      <body id="body" className="light">
+      <body id="body">
         <Providers>
           <div id="page">
             <nav>{props.navBarSlot}</nav>
@@ -21,7 +20,6 @@ const LayoutMain: React.FunctionComponent<LayoutMainProps> = (props) => {
           </div>
         </Providers>
       </body>
-    </html>
   );
 };
 
