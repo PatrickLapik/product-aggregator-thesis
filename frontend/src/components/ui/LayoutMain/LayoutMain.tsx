@@ -1,6 +1,6 @@
-import * as React from "react";
-import "./styles.css";
-import Providers from "@/components/Providers/Providers";
+import * as React from 'react';
+import './styles.css';
+import Providers from '@/components/Providers/Providers';
 
 interface LayoutMainProps extends React.PropsWithChildren {
   footerSlot: React.ReactNode;

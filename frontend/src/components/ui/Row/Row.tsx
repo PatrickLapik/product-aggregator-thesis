@@ -1,9 +1,11 @@
-import clsx from "clsx";
-import * as React from "react";
-import "./styles.css";
+'use client';
 
-type GapType = "sm" | "md" | "lg";
-type AlignType = "stretch" | "center" | "start" | "end";
+import clsx from 'clsx';
+import * as React from 'react';
+import './styles.css';
+
+type GapType = 'sm' | 'md' | 'lg';
+type AlignType = 'stretch' | 'center' | 'start' | 'end';
 
 interface RowProps extends React.PropsWithChildren {
   gap?: GapType;
@@ -13,8 +15,8 @@ interface RowProps extends React.PropsWithChildren {
 }
 
 const Row: React.FunctionComponent<RowProps> = ({
-  gap = "sm",
-  align = "stretch",
+  gap = 'sm',
+  align = 'stretch',
   nowrap = false,
   className,
   children,
@@ -22,9 +24,9 @@ const Row: React.FunctionComponent<RowProps> = ({
   return (
     <div
       className={clsx(
-        "row",
+        'row',
         `gap-${gap}`,
-        align !== "stretch" && `align-${align}`,
+        align !== 'stretch' && `align-${align}`,
         { nowrap },
         className,
       )}

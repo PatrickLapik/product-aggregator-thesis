@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 
-type Theme = "light" | "dark";
+type Theme = 'light' | 'dark';
 
 interface ThemeContextInterface {
   theme: Theme;
@@ -16,11 +16,11 @@ export const ThemeContext = React.createContext<
 export const ThemeProvider: React.FunctionComponent<React.PropsWithChildren> = (
   props,
 ) => {
-  const [theme, setTheme] = React.useState<Theme>("light");
+  const [theme, setTheme] = React.useState<Theme>('light');
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme;
+    const savedTheme = localStorage.getItem('theme') as Theme;
     if (savedTheme) {
       setTheme(savedTheme);
     }
@@ -29,17 +29,17 @@ export const ThemeProvider: React.FunctionComponent<React.PropsWithChildren> = (
 
   React.useEffect(() => {
     const body = document.body;
-    if (theme === "light") {
-      body.classList.add("light");
+    if (theme === 'light') {
+      body.classList.add('light');
     } else {
-      body.classList.remove("light");
+      body.classList.remove('light');
     }
 
-    localStorage.setItem("theme", theme);
+    localStorage.setItem('theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   if (!isMounted) return null;
