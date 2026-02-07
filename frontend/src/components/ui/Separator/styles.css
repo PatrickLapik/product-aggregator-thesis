@@ -1,0 +1,16 @@
+.separator {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.separator > hr {
+    flex: 1;
+    border: none;
+    border-top: 1px solid var(--border-muted);
+}
+
+.separator-text {
+    color: var(--text-muted);
+    font-size: 1rem;
+}

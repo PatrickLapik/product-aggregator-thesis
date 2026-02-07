@@ -1,0 +1,25 @@
+.vendor-card {
+    width: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    padding: var(--space-sm);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--highlight);
+    background-color: var(--bg); 
+    max-height: 6rem;
+    overflow: hidden;
+}
+
+.vendor-card > img {
+    border-radius: var(--radius);
+    object-fit: contain;
+    max-height: 3rem;
+}
+
+.vendor-card > h3 {
+    margin-top: var(--space-sm);
+    font-weight: 600;
+}

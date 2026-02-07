@@ -1,5 +1,28 @@
 .well {
     padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-lg);
-    gap: var(--space-md);
     display: grid;
+}
+
+.well.gap-xs {
+    gap: var(--space-xs);
+}
+
+.well.gap-sm {
+    gap: var(--space-sm);
+}
+
+.well.gap-md {
+    gap: var(--space-md);
+}
+
+.well.gap-lg {
+    gap: var(--space-lg);
+}
+
+.well.gap-xl {
+    gap: var(--space-xl);
+}
+
+.well.gap-2xl {
+    gap: var(--space-2xl);
 }

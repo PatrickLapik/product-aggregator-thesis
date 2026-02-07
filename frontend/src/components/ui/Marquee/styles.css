@@ -1,0 +1,63 @@
+.marquee {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    overflow: hidden;
+}
+
+.marquee.scrolling {
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 10%,
+        black 90%,
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 10%,
+        black 90%,
+        transparent 100%
+    );
+}
+
+.marquee-track {
+    display: flex;
+    gap: var(--space-md);
+}
+
+.marquee:not(.scrolling) .marquee-track {
+    width: 100%;
+}
+
+.marquee:not(.scrolling) .marquee-item {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Scrolling layout */
+.marquee.scrolling .marquee-track {
+    width: max-content;
+    /* ~5s per item keeps a consistent scroll speed regardless of item count */
+    animation: marquee-scroll calc(var(--item-count) * 2s) linear infinite;
+    will-change: transform;
+}
+
+.marquee.scrolling .marquee-item {
+    flex-shrink: 0;
+    width: 12rem;
+}
+
+/* Pause on hover */
+.marquee.scrolling:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}

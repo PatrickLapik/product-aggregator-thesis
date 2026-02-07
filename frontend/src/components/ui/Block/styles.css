@@ -1,4 +1,10 @@
 .block {
+    width: 100%;
+    min-height: 12rem;
+    padding: var(--space-2xl) 0;
+}
+
+.block > * {
     width: clamp(16rem, 87vw + 1rem, 76rem);
-    margin: 0 auto;
+    margin-inline: auto;
 }
