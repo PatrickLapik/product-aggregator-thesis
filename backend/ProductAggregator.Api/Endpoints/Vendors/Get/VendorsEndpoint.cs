@@ -20,11 +20,11 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
 
     public override void Configure()
     {
-        Get("/vendors");
+        Get(EndpointPath.Vendors);
         AllowAnonymous();
         Options(s =>
         {
-            s.WithTags("Vendors");
+            s.WithTags(EndpointPath.Vendors);
             s.WithName("GetVendors")
                 .WithSummary("Get all vendors")
                 .WithDescription("Returns a list of all available vendors.");

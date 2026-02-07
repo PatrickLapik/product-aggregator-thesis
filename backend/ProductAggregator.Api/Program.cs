@@ -21,6 +21,7 @@ builder
             s.Description = "Includes RabbitMQ message schemas for reference.";
             s.SchemaSettings.GenerateEnumMappingDescription = true;
             s.SchemaSettings.SchemaNameGenerator = new DisplayNameSchemaNameGenerator();
+            s.MarkNonNullablePropsAsRequired();
 
             // s.DocumentProcessors.Add(new AddExtraSchemasDocumentProcessor());
         };
