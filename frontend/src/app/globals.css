@@ -34,6 +34,9 @@ body.light {
   
   --shadow: 0px 4px 6px oklch(0 0 0 / 0.1), 0px 2px 4px oklch(0 0 0 / 0.06);
   --text-shadow: 0 1px 1px oklch(0 0 0 / 0.1);
+
+  --skeleton-base: oklch(0.9 0 248);
+  --skeleton-shimmer: oklch(1 0 248);
 }
 
 :root {
@@ -82,6 +85,9 @@ body.light {
   --warning: oklch(0.7 0.05 100);
   --success: oklch(0.7 0.05 160);
   --info: oklch(0.7 0.05 260);
+
+  --skeleton-base: oklch(0.2 0 248);
+  --skeleton-shimmer: oklch(0.35 0 248);
 }
 
 html,
@@ -102,4 +108,42 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+}
+
+.skeleton {
+  position: relative !important;
+  background-color: var(--skeleton-base) !important;
+  border-radius: var(--radius) !important;
+  color: transparent !important;
+  overflow: hidden !important;
+  cursor: progress !important;
+}
+
+.skeleton * {
+  visibility: hidden !important;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    var(--skeleton-base) 35%,
+    var(--skeleton-shimmer) 50%,
+    var(--skeleton-base) 65%,
+    transparent 80%
+  );
+  filter: blur(6px);
+  animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
