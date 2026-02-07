@@ -4,8 +4,10 @@
     border: 1px solid var(--border);
     border-top: 1px solid var(--highlight);
     background-color: var(--bg);
-    height: 2rem;
+    height: 3rem;
+    width: 100%;
     color: var(--text);
+    box-shadow: var(--shadow);
 }
 
 .input:focus {

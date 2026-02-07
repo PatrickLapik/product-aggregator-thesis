@@ -1,3 +1,4 @@
 .block {
-    width: 100%;
+    width: clamp(16rem, 87vw + 1rem, 76rem);
+    margin: 0 auto;
 }

@@ -15,6 +15,7 @@
         height: 0.75rem;
         border-radius: var(--radius);
         background-color: var(--bg-dark);
+        box-shadow: var(--shadow);
     }
     .circle {
         grid-area: stack;

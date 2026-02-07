@@ -1,3 +1,5 @@
+@import './typography.css';
+
 body.light {
   /* hsl (fallback color) */
   --bg-dark: hsl(0 0% 90%);
@@ -29,6 +31,9 @@ body.light {
   --warning: oklch(0.5 0.05 100);
   --success: oklch(0.5 0.05 160);
   --info: oklch(0.5 0.05 260);
+  
+  --shadow: 0px 4px 6px oklch(0 0 0 / 0.1), 0px 2px 4px oklch(0 0 0 / 0.06);
+  --text-shadow: 0 1px 1px oklch(0 0 0 / 0.1);
 }
 
 :root {
@@ -42,7 +47,10 @@ body.light {
 
   --radius: 0.5rem;
   
-  --shadow: 0px 2px 2px oklch(0 0 0 / 0.2), 0px 4px 4px oklch(0 0 0 / 0.1); 
+  --shadow: 0px 4px 6px oklch(0 0 0 / 0.4), 0px 2px 4px oklch(0 0 0 / 0.2); 
+  --text-shadow: 0 2px 4px oklch(0 0 0 / 0.5);
+  
+  --mobile: 
 
   /* hsl (fallback color) */
   --bg-dark: hsl(336 0% 1%);
@@ -94,76 +102,4 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-}
-
-a {
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-p {
-  line-height: 1.5rem;
-  margin-top: 1.5rem;
-  margin-bottom: 0;
-}
-ul,
-ol {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-ul li,
-ol li {
-  line-height: 1.5rem;
-}
-ul ul,
-ol ul,
-ul ol,
-ol ol {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-blockquote {
-  line-height: 1.5rem;
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-/* Headings */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  /* Change heading typefaces here */
-  font-family: inherit;
-  font-weight: 600;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  line-height: 1.3;
-}
-h1 {
-  font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
-  line-height: 1.2;
-}
-h2 {
-  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
-  line-height: 1.3;
-}
-h3 {
-  font-size: clamp(1.5rem, 1.125rem + 1.5vw, 2rem);
-  line-height: 1.4;
-}
-h4 {
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  line-height: 1.5;
-}
-h5 {
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
-  line-height: 1.5;
-}
-h6 {
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
-  line-height: 1.5;
 }

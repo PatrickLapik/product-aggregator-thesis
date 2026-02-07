@@ -23,6 +23,8 @@ nav {
 
 main {
     grid-area: main;
+    margin: 0 auto;
+    width: 100%;
     padding: var(--space-md);
     /* Prevent Grid Blowout: allows the track to shrink smaller than its content */
     min-width: 0; 
