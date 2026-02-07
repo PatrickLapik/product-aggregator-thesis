@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder
     .Services.AddFastEndpoints()
+    .AddResponseCaching()
     .SwaggerDocument(o =>
     {
         o.DocumentSettings = s =>
@@ -43,12 +44,22 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services.AddCors(o =>
+{
+    o.AddDefaultPolicy(p =>
+    {
+        p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+    });
+});
+
 if (builder.Environment.IsDevelopment())
 {
     builder.Configuration.AddUserSecrets<Program>();
 }
 
 var app = builder.Build();
+
+app.UseResponseCaching();
 
 app.UseFastEndpoints(c =>
 {
@@ -65,5 +76,7 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.Run();

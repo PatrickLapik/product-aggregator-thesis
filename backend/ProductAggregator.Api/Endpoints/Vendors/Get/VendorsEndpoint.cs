@@ -30,6 +30,7 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
                 .WithDescription("Returns a list of all available vendors.");
             s.WithDescription("Returns a list of all available vendors.");
         });
+        ResponseCache(60);
     }
 
     public override async Task HandleAsync(CancellationToken ct)
