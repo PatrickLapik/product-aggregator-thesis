@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import './styles.css';
 import Providers from '@/components/Providers/Providers';

@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import Block from '../../components/ui/Block/Block';
 import Input from '../../components/ui/Input/Input';
