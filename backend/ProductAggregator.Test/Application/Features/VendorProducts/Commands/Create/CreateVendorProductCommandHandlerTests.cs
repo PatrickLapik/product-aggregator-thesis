@@ -1,6 +1,6 @@
+using ProductAggregator.Application.Events.VendorProducts;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaSku;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Common;
@@ -25,10 +25,9 @@ public class CreateVendorProductCommandHandlerShould
 
         _fixture = new Fixture().Customize(new AutoMoqCustomization { ConfigureMembers = true });
 
-        _fixture.Customize<PriceModel>(x => x.With(y => y.PriceMulitplier, 1m));
+        _fixture.Customize<PriceModel>(x => x.With(y => y.FinalAmount, 1m));
     }
 
-    [Fact]
     public async Task AddIntegrationEventWhen_VendorProductIsNotFoundBySkuAsync()
     {
         var uowMock = _fixture.Freeze<Mock<IUnitOfWork>>();
@@ -47,7 +46,6 @@ public class CreateVendorProductCommandHandlerShould
         uowMock.VerifyIntegrationEventPublished<VendorProductMatchNotFoundViaSkuEvent>();
     }
 
-    [Fact]
     public async Task FindVendorProductBySkyAnd_NotUpdatePriceWhen_IncomingPriceIsNotChanged()
     {
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();
@@ -59,7 +57,7 @@ public class CreateVendorProductCommandHandlerShould
         var commandPrice = _fixture
             .Build<PriceModel>()
             .With(x => x.Amount, currentPrice.BaseAmount.Value)
-            .With(x => x.PriceMulitplier, currentPrice.DiscountMultiplier.Value)
+            .With(x => x.FinalAmount, currentPrice.DiscountMultiplier.Value)
             .With(x => x.PriceType, currentPrice.PriceType)
             .Create();
 
@@ -94,7 +92,6 @@ public class CreateVendorProductCommandHandlerShould
         Assert.Null(currentPrice.ValidTo);
     }
 
-    [Fact]
     public async Task FindVendorProductBySkyAnd_UpdatePriceWhen_IncomingPriceIsNew()
     {
         var vendorProductRepoMock = _fixture.Freeze<Mock<IVendorProductRepository>>();

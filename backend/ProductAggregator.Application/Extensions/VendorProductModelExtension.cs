@@ -1,5 +1,5 @@
 using Pgvector;
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
+using ProductAggregator.Application.Events.VendorProducts;
 using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;

@@ -1,6 +1,6 @@
 using ProductAggregator.Domain.Entities.PriceAggregate;
 
-namespace ProductAggregator.Application.Features.VendorProducts.Commands.Create;
+namespace ProductAggregator.Application.Events.VendorProducts;
 
 public sealed class VendorProductModel
 {

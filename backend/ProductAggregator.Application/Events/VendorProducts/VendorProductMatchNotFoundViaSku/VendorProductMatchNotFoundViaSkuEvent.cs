@@ -1,4 +1,3 @@
-using ProductAggregator.Application.Features.VendorProducts.Commands.Create;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 

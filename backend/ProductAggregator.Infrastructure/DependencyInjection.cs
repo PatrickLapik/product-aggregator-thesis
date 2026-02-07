@@ -1,12 +1,13 @@
+using System.Data;
 using Amazon.S3;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.AI.VendorProductMatching;
-using ProductAggregator.Application.AI.VendorProductParsing;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.AI;
@@ -33,6 +34,8 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(opts =>
             opts.UseNpgsql(connectionString, o => o.UseVector())
         );
+
+        services.AddScoped<IDbConnection>(_ => new NpgsqlConnection(connectionString));
 
         services.AddOptionsWithValidateOnStart<AIClientOptions>().BindConfiguration("AI");
 
