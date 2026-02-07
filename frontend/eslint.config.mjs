@@ -5,11 +5,11 @@ import nextTs from 'eslint-config-next/typescript';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  {
-    rules: {
-      quotes: ['error', 'single', { avoidEscape: true }],
-    },
-  },
+  // {
+  //   rules: {
+  //     quotes: ['error', 'single', { avoidEscape: true }],
+  //   },
+  // },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -18,7 +18,7 @@ const Landing: React.FunctionComponent = () => {
           <h1>Odavamalt</h1>
           <p>Leia parim hind lemmikutele toidukaupadele</p>
           <Row>
-            <Input className="expand" placeholder="Otsi mingit ägedat toodet" />
+            <Input className="expand" placeholder="Otsi ägedat toodet" />
             <Button icon={Search} size="md" className="expand-mobile">
               Otsi
             </Button>
@@ -26,9 +26,6 @@ const Landing: React.FunctionComponent = () => {
           <Separator text='Poodides' />
           <VendorMarquee />
         </Well>
-      </Block>
-      <Block>
-        
       </Block>
     </React.Fragment>
   );

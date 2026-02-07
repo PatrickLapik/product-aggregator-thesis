@@ -20,6 +20,7 @@ builder
             s.Title = "Product Aggregator API";
             s.Description = "Includes RabbitMQ message schemas for reference.";
             s.SchemaSettings.GenerateEnumMappingDescription = true;
+            s.SchemaSettings.SchemaNameGenerator = new DisplayNameSchemaNameGenerator();
 
             // s.DocumentProcessors.Add(new AddExtraSchemasDocumentProcessor());
         };

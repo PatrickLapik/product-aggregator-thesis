@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using FastEndpoints;
 using MediatR;
 using ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 
-namespace ProductAggregator.Api.Endpoints.VendorProducts.Get;
+namespace ProductAggregator.Api.Endpoints.Vendors.Get;
 
+[DisplayName("Vendor")]
 public class VendorsResponse
 {
     public Guid Id { get; init; }
