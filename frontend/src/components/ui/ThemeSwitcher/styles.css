@@ -1,0 +1,62 @@
+.theme-switcher {
+    --width: 3rem;
+
+    border: none;
+    background-color: transparent;
+    display: grid;
+    grid-template-areas: "stack";
+    align-items: center;
+    width: var(--width);
+    cursor: pointer;
+    .pill {
+        grid-area: stack;
+
+        width: 100%;
+        height: 0.75rem;
+        border-radius: var(--radius);
+        background-color: var(--bg-dark);
+    }
+    .circle {
+        grid-area: stack;
+
+        display: grid;
+        grid-template-areas: "circle-stack";
+        place-items: center; /* Centers items both horizontally and vertically */
+        width: calc(var(--width) / 2);
+        height: calc(var(--width) / 2);
+        border-radius: 100%;
+        background-color: var(--secondary);
+        color: var(--bg);
+        transform: translateX(0);
+        transition: transform 0.3s cubic-bezier(0.075, 0.82, 0.165, 1);
+
+        .icon {
+            grid-area: circle-stack;
+            width: 70%;
+            height: 70%;
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+    }
+}
+
+.theme-switcher.light .circle {
+    transform: translateX(100%);
+}
+
+.theme-switcher.light .circle .sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+.theme-switcher.light .circle .moon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+}
+
+.theme-switcher.dark .circle .sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+}
+.theme-switcher.dark .circle .moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
