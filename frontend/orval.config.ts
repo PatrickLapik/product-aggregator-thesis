@@ -14,6 +14,12 @@ export default defineConfig({
       target: 'src/api/aggregator.ts',
       schemas: 'src/api/model',
       baseUrl: backendBaseUrl,
+      override: {
+        query: {
+          useQuery: true,
+          useSuspenseQuery: true,
+        }
+      }
     },
     input: {
       target: openApiSpecUrl,

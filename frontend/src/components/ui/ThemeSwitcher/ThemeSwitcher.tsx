@@ -5,13 +5,17 @@ import { Moon, Sun } from 'lucide-react';
 import './styles.css';
 import { useTheme } from 'next-themes';
 
-const ThemeSwitcher: React.FunctionComponent = () => {
+type ThemeSwitcherComponent = React.FunctionComponent & {
+  Skeleton: React.FunctionComponent;
+};
+
+const ThemeSwitcher: ThemeSwitcherComponent = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => setMounted(true), []);
-  
-  if (!mounted) return null;
+
+  if (!mounted) return <ThemeSwitcher.Skeleton />;
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === 'light' ? 'dark' : 'light');
@@ -33,5 +37,16 @@ const ThemeSwitcher: React.FunctionComponent = () => {
     </button>
   );
 };
+
+const Skeleton: React.FunctionComponent = () => {
+  return (
+    <div className="theme-switcher">
+      <div className="pill skeleton" />
+    </div>
+  );
+};
+
+Skeleton.displayName = 'ThemeSwitcher.Skeleton';
+ThemeSwitcher.Skeleton = Skeleton;
 
 export default ThemeSwitcher;

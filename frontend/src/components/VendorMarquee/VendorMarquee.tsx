@@ -7,25 +7,18 @@ import { useGetVendors } from '@/api/vendors/vendors';
 
 const VendorMarquee: React.FunctionComponent = () => {
   const { data, isLoading } = useGetVendors();
-  
-  const vendors = data?.data;
-  
-  if (isLoading) {
-    return (
-      <Marquee>
-        {Array.from({ length: 5 }).map((_, index) => (
-          <VendorCard.Skeleton key={index} />
-        ))}
-      </Marquee>
-    )
-  }
 
+  const vendors = data?.data;
 
   return (
     <Marquee>
-      {vendors?.map((vendor) => (
-        <VendorCard key={vendor.id} vendor={vendor} />
-      ))}
+      {isLoading
+        ? Array.from({ length: 5 }).map((_, index) => (
+            <VendorCard.Skeleton key={index} />
+          ))
+        : vendors?.map((vendor) => (
+            <VendorCard key={vendor.id} vendor={vendor} />
+          ))}
     </Marquee>
   );
 };

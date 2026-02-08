@@ -5,7 +5,6 @@ import './styles.css';
 import clsx from 'clsx';
 
 interface MarqueeProps extends React.PropsWithChildren {
-  maxVisible?: number;
   className?: string;
 }
 
@@ -14,8 +13,7 @@ const Marquee: React.FunctionComponent<MarqueeProps> = ({
   children,
 }) => {
   const items = React.Children.toArray(children);
-
-  const repeatCount = Math.max(2, items.length + 1) * 2;
+  const repeatCount = Math.max(2, items.length + 1);
 
   return (
     <div
@@ -26,13 +24,13 @@ const Marquee: React.FunctionComponent<MarqueeProps> = ({
         style={{ '--item-count': items.length * repeatCount } as React.CSSProperties}
       >
         {Array.from({ length: repeatCount }, (_, setIndex) =>
-          items.map((child, i) => (
+          items.map((item, i) => (
             <div
               className="marquee-item"
               key={`${setIndex}-${i}`}
               aria-hidden={setIndex > 0}
             >
-              {child}
+              {item}
             </div>
           ))
         )}
