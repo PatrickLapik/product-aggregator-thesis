@@ -4,11 +4,11 @@ import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
 
-const Block: React.FunctionComponent<React.HTMLAttributes<HTMLDivElement>> = ({ className, children, ...props }) => {
+const Block: React.FunctionComponent<React.HTMLAttributes<HTMLElement>> = ({ className, children, ...props }) => {
    return (
-    <div className={clsx('block', className)} {...props}>
+    <section className={clsx('block', className)} {...props}>
         {children}
-    </div>
+    </section>
    ); 
 }
 

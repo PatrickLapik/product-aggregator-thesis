@@ -29,7 +29,7 @@
         background-color: var(--secondary);
         color: var(--bg);
         transform: translateX(0);
-        transition: transform 0.3s cubic-bezier(0.075, 0.82, 0.165, 1);
+        transition: transform 0.3s var(--cubic-bezier);
 
         .icon {
             grid-area: circle-stack;

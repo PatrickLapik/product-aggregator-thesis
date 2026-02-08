@@ -5,6 +5,6 @@
 }
 
 .block > * {
-    width: clamp(16rem, 87vw + 1rem, 76rem);
+    width: var(--container-width);
     margin-inline: auto;
 }

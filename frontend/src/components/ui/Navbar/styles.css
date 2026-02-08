@@ -1,0 +1,44 @@
+.navigation {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: var(--container-width);
+    height: 100%;
+    margin: 0 auto;
+}
+
+.navigation-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.navigation * a {
+    position: relative;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.2s var(--cubic-bezier);
+}
+
+.navigation * a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--cubic-bezier);
+}
+
+.navigation * a:hover {
+    color: var(--primary);
+}
+
+.navigation * a:hover::after {
+    transform: scaleX(1);
+}

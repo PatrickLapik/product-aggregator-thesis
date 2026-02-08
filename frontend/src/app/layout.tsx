@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import LayoutMain from '@/components/ui/LayoutMain/LayoutMain';
-import ThemeSwitcher from '@/components/ui/ThemeSwitcher/ThemeSwitcher';
+import Navbar from '@/components/ui/Navbar/Navbar';
 
 export const metadata: Metadata = {
   title: 'Create Next App',
@@ -17,11 +17,22 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <LayoutMain
         navBarSlot={
-          <div>
-            <ThemeSwitcher />
-          </div>
+          <Navbar
+            links={[
+              {
+                id: '1',
+                label: 'Tooted',
+                href: '/products',
+              },
+              {
+                id: '2',
+                label: 'Kategooriad',
+                href: '/categories',
+              }
+            ]}
+          />
         }
-        footerSlot={<div>Footer</div>}
+        footerSlot={'lmao'}
       >
         {children}
       </LayoutMain>
