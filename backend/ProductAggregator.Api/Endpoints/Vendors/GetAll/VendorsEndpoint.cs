@@ -3,7 +3,7 @@ using FastEndpoints;
 using MediatR;
 using ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 
-namespace ProductAggregator.Api.Endpoints.Vendors.Get;
+namespace ProductAggregator.Api.Endpoints.Vendors.GetAll;
 
 [DisplayName("Vendor")]
 public class VendorsResponse
@@ -25,7 +25,7 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
         Options(s =>
         {
             s.WithTags(EndpointPath.Vendors);
-            s.WithName("GetVendors")
+            s.WithName("GetAllVendors")
                 .WithSummary("Get all vendors")
                 .WithDescription("Returns a list of all available vendors.");
             s.WithDescription("Returns a list of all available vendors.");
