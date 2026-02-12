@@ -51,6 +51,11 @@
 
   --skeleton-base: oklch(0.9 0 248);
   --skeleton-shimmer: oklch(1 0 248);
+  
+  --rimi-bg: oklch(0.5621 0.1774 22.74);
+  --selver-bg: oklch(0.7878 0.149 105.92);
+  --prisma-bg: oklch(0.431 0.0851 159.43);
+  --maxima-bg: oklch(0.3774 0.0824 252.86);
 }
 
 html.dark {

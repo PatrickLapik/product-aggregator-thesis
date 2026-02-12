@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import VendorCard from '../ui/VendorCard/VendorCard';
+import VendorCard from '../VendorCard/VendorCard';
 import Marquee from '../ui/Marquee/Marquee';
 import { useGetVendors } from '@/api/vendors/vendors';
 
