@@ -2,6 +2,6 @@
   --item-min-width: 280px;
 
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--item-min-width), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--item-min-width) + .01rem + .01vw), 1fr));
   gap: 1rem;
 }

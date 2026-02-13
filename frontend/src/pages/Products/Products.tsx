@@ -6,23 +6,39 @@ import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
 
 const Products: React.FunctionComponent = () => {
+  const shit = [
+    'https://rimibaltic-res.cloudinary.com/image/upload/b_white,c_limit,dpr_1.0,f_auto,q_auto:low,w_350/d_ecommerce:backend-fallback.png/MAT_975422_PCE_EE',
+    'https://rimibaltic-res.cloudinary.com/image/upload/b_white,c_limit,dpr_1.0,f_auto,q_auto:low,w_350/d_ecommerce:backend-fallback.png/MAT_200280_PCE_EE'
+  ];
+  
+  const price = [
+    [2.49, undefined],
+    [1.99, 2.49]
+  ]
+    
+
   return (
     <Block>
       <Well>
         <h4>Tooted</h4>
         <Separator />
-        <ItemGrid>
-            
-<ProductCard
-  imageUrl="/products/milk.jpg"
-  name="Alma Piim 2.5%"
-  weight="1.5L"
-  price={1.99}
-  oldPrice={2.49}
-  unitPrice="€1.59/L"
-  label="Soodsaim valik"
-  vendorName="Rimi"
-/>
+        <ItemGrid minItemWidth="280px">
+          {Array.from({ length: 20 }).map((_, i) => {
+            const shittyPrice = price[i % price.length];
+
+            return <ProductCard
+              key={i}
+              imageUrl={shit[i % shit.length]}
+              name="Röst sai seemnetega 200g"
+              weight="1.5L"
+              price={shittyPrice[0]}
+              oldPrice={shittyPrice[1]}
+              otherVendorNames={['maxima', 'prisma']}
+              unitPrice="€1.59/L"
+              label="Soodsaim valik"
+              vendorName="rimi"
+            />
+          })}
         </ItemGrid>
       </Well>
     </Block>

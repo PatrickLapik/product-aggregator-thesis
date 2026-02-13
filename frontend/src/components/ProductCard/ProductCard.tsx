@@ -4,8 +4,7 @@ import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
 import Image from 'next/image';
-import VendorPill from '../VendorPill/VendorPill';
-import { VendorEnum } from '@/enums/vendors.enum';
+import VendorPill, { VendorName } from '../VendorPill/VendorPill';
 
 interface ProductCardProps {
   imageUrl: string;
@@ -16,6 +15,7 @@ interface ProductCardProps {
   unitPrice: string;
   label: string;
   vendorName: string;
+  otherVendorNames?: string[];
   className?: string;
 }
 
@@ -29,6 +29,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> = ({
   label,
   vendorName,
   className,
+  ...props
 }) => {
   const hasDiscount = oldPrice !== undefined;
 
@@ -40,12 +41,12 @@ const ProductCard: React.FunctionComponent<ProductCardProps> = ({
             src={imageUrl}
             alt={name}
             className="product-card__image"
-            width={160}
-            height={160}
+            width={100}
+            height={100}
           />
         </div>
         <div className="product-card__info">
-          <h3 className="product-card__name">{name}</h3>
+          <h6 className="product-card__name">{name}</h6>
           <span className="product-card__weight">{weight}</span>
         </div>
       </div>
@@ -58,13 +59,12 @@ const ProductCard: React.FunctionComponent<ProductCardProps> = ({
       >
         <div className="product-card__label-area">
           <span className="product-card__label">{label}</span>
-          <VendorPill kind={VendorEnum.PRISMA} />
+          <VendorPill vendor={vendorName as VendorName} />
         </div>
+
         <div className="product-card__price-area">
           <div className="product-card__prices">
-            <span className="product-card__price">
-              €{price.toFixed(2)}
-            </span>
+            <span className="product-card__price">€{price.toFixed(2)}</span>
             {oldPrice && (
               <span className="product-card__old-price">
                 €{oldPrice.toFixed(2)}
@@ -74,6 +74,10 @@ const ProductCard: React.FunctionComponent<ProductCardProps> = ({
           <span className="product-card__unit-price">{unitPrice}</span>
         </div>
       </div>
+
+      {props.otherVendorNames && props.otherVendorNames.length > 0 && (
+        <VendorPill.Group vendors={props.otherVendorNames as VendorName[]} />
+      )}
     </article>
   );
 };

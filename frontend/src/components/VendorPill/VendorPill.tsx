@@ -1,19 +1,43 @@
-import { VendorEnum } from '@/enums/vendors.enum';
 import clsx from 'clsx';
 import * as React from 'react';
 import './styles.css';
 
+export type VendorName = 'prisma' | 'rimi' | 'maxima' | 'selver';
+
 interface VendorPillProps {
-  kind: VendorEnum;
+  vendor: VendorName;
+  showName?: boolean;
   className?: string;
 }
 
-const VendorPill: React.FunctionComponent<VendorPillProps> = (props) => {
+interface VendorPillGroupProps {
+  vendors: VendorName[];
+}
+
+type VendorPillComponent = React.FunctionComponent<VendorPillProps> & {
+  Group: React.FunctionComponent<VendorPillGroupProps>;
+};
+
+const VendorPill: VendorPillComponent = ({ showName = true, ...props }) => {
   return (
-    <span className={clsx('vendor-pill', props.kind, props.className)}>
-      {props.kind}
+    <span className={clsx('vendor-pill', props.vendor, props.className)}>
+      {showName && props.vendor}
     </span>
   );
 };
+
+const VendorPillGroup: React.FunctionComponent<VendorPillGroupProps> = (
+  props,
+) => {
+  return (
+    <div className="vendor-pill__group">
+      {props.vendors.map((vendor) => (
+        <VendorPill key={vendor} vendor={vendor} />
+      ))}
+    </div>
+  );
+};
+
+VendorPill.Group = VendorPillGroup;
 
 export default VendorPill;
