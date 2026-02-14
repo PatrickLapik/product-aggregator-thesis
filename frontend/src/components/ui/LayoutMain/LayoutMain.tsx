@@ -14,9 +14,9 @@ const LayoutMain: React.FunctionComponent<LayoutMainProps> = (props) => {
       <body id="body">
         <Providers>
           <div id="page">
-            <nav>{props.navBarSlot}</nav>
-            <main>{props.children}</main>
-            <footer>{props.footerSlot}</footer>
+            <nav className='navbar'>{props.navBarSlot}</nav>
+            <main className='main-content'>{props.children}</main>
+            <footer className='footer'>{props.footerSlot}</footer>
           </div>
         </Providers>
       </body>

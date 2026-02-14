@@ -14,7 +14,7 @@ const Landing: React.FunctionComponent = () => {
   return (
     <React.Fragment>
       <Block style={{ textAlign: 'center' }}>
-        <Well gap='xl'>
+        <Well gap='xl' direction='column'>
           <h1>Odavamalt</h1>
           <p>Leia parim hind lemmikutele toidukaupadele</p>
           <Row>

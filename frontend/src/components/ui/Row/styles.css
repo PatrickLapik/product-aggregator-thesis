@@ -1,4 +1,4 @@
-.row {
+.row__container {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
@@ -6,43 +6,56 @@
 }
 
 /* Children that should take all remaining space */
-.row > .expand {
+.row__container > .expand {
     flex: 1;
     min-width: 12rem;
 }
 
-.row > .expand-mobile {
+.row__container > .expand-mobile {
     @media (max-width: 768px) {
         flex: 1;
         min-width: 100%;
     }
 }
 
-.row.nowrap {
+.row__container.nowrap {
     flex-wrap: nowrap;
 }
 
-.row.gap-sm {
+.row__container.gap-sm {
     gap: var(--space-sm)
 }
 
-.row.gap-md {
+.row__container.gap-md {
     gap: var(--space-md)
 }
 
-.row.gap-lg {
+.row__container.gap-lg {
     gap: var(--space-lg)
 }
 
 /* Vertical alignment overrides */
-.row.align-center {
+.row__container.align-center {
     align-items: center;
 }
 
-.row.align-start {
+.row__container.align-start {
     align-items: flex-start;
 }
 
-.row.align-end {
+.row__container.align-end {
     align-items: flex-end;
+}
+
+/* Horizontal alignment overrides */
+.row__container.justify-center {
+    justify-content: center;
+}
+
+.row__container.justify-end {
+    justify-content: flex-end;
+}
+
+.row__container.justify-start {
+    justify-content: flex-start;
 }

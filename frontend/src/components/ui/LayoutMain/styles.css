@@ -8,8 +8,9 @@
         "footer";
 }
 
-nav {
+.navbar {
     display: grid;
+    position: sticky;
     margin: 0;      /* Removed 'auto' margins (redundant) */
     min-height: 5rem;
     grid-area: nav;
@@ -18,14 +19,14 @@ nav {
     border-bottom: 1px solid var(--border-muted);
 }
 
-main {
+.main-content {
     grid-area: main;
     margin: 0;
     width: 100%;
     min-width: 0; 
 }
 
-footer {
+.footer {
     display: grid;
     align-items: center;
     grid-area: footer;

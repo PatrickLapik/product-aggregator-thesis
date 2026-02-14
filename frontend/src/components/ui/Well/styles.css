@@ -1,28 +1,36 @@
-.well {
+.well__component {
     padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-lg);
-    display: grid;
+    display: flex;
 }
 
-.well.gap-xs {
+.well__component.direction--column {
+    flex-direction: column;
+}
+
+.well__component.direction--row {
+    flex-direction: row;
+}
+
+.well__component.gap-xs {
     gap: var(--space-xs);
 }
 
-.well.gap-sm {
+.well__component.gap-sm {
     gap: var(--space-sm);
 }
 
-.well.gap-md {
+.well__component.gap-md {
     gap: var(--space-md);
 }
 
-.well.gap-lg {
+.well__component.gap-lg {
     gap: var(--space-lg);
 }
 
-.well.gap-xl {
+.well__component.gap-xl {
     gap: var(--space-xl);
 }
 
-.well.gap-2xl {
+.well__component.gap-2xl {
     gap: var(--space-2xl);
 }

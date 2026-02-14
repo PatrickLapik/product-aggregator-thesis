@@ -3,10 +3,10 @@
 import * as React from 'react';
 import VendorCard from '../VendorCard/VendorCard';
 import Marquee from '../ui/Marquee/Marquee';
-import { useGetVendors } from '@/api/vendors/vendors';
+import { useGetAllVendors } from '@/api/vendors/vendors';
 
 const VendorMarquee: React.FunctionComponent = () => {
-  const { data, isLoading } = useGetVendors();
+  const { data, isLoading } = useGetAllVendors();
 
   const vendors = data?.data;
 

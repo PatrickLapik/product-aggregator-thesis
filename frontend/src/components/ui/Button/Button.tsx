@@ -4,11 +4,11 @@ import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
 
-type StyleType = 'primary' | 'secondary';
+type ThemeType = 'primary' | 'secondary' | 'ghost';
 type SizeType = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  styleType?: StyleType;
+  theme?: ThemeType;
   size?: SizeType;
   fullWidth?: boolean;
   fullHeight?: boolean;
@@ -18,7 +18,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const Button: React.FunctionComponent<ButtonProps> = ({
   children,
   className,
-  styleType = 'primary',
+  theme: theme = 'primary',
   size = 'md',
   fullWidth = false,
   fullHeight = false,
@@ -27,7 +27,7 @@ const Button: React.FunctionComponent<ButtonProps> = ({
 }) => {
   const buttonClass = clsx(
     'button',
-    styleType,
+    theme,
     size,
     { 'full-width': fullWidth },
     { 'full-height': fullHeight },

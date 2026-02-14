@@ -50,9 +50,12 @@
 
 .product-card__name {
   margin: 0;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25;
   color: var(--text-muted);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 .product-card__weight {

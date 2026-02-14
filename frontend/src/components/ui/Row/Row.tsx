@@ -10,6 +10,7 @@ type AlignType = 'stretch' | 'center' | 'start' | 'end';
 interface RowProps extends React.PropsWithChildren {
   gap?: GapType;
   align?: AlignType;
+  justify?: AlignType;
   nowrap?: boolean;
   className?: string;
 }
@@ -17,6 +18,7 @@ interface RowProps extends React.PropsWithChildren {
 const Row: React.FunctionComponent<RowProps> = ({
   gap = 'sm',
   align = 'stretch',
+  justify = 'start',
   nowrap = false,
   className,
   children,
@@ -24,9 +26,10 @@ const Row: React.FunctionComponent<RowProps> = ({
   return (
     <div
       className={clsx(
-        'row',
+        'row__container',
         `gap-${gap}`,
         align !== 'stretch' && `align-${align}`,
+        justify !== 'start' && `justify-${justify}`,
         { nowrap },
         className,
       )}

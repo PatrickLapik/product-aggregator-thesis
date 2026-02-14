@@ -1,47 +1,66 @@
+'use client';
+
+import { useGetAllProducts } from '@/api/products/products';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import Block from '@/components/ui/Block/Block';
 import ItemGrid from '@/components/ui/ItemGrid/ItemGrid';
+import Pagination from '@/components/ui/Pagination/Pagination';
+import Row from '@/components/ui/Row/Row';
 import Separator from '@/components/ui/Separator/Separator';
 import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
 
 const Products: React.FunctionComponent = () => {
-  const shit = [
-    'https://rimibaltic-res.cloudinary.com/image/upload/b_white,c_limit,dpr_1.0,f_auto,q_auto:low,w_350/d_ecommerce:backend-fallback.png/MAT_975422_PCE_EE',
-    'https://rimibaltic-res.cloudinary.com/image/upload/b_white,c_limit,dpr_1.0,f_auto,q_auto:low,w_350/d_ecommerce:backend-fallback.png/MAT_200280_PCE_EE'
-  ];
-  
-  const price = [
-    [2.49, undefined],
-    [1.99, 2.49]
-  ]
-    
+  const [page, setPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+
+  const { data } = useGetAllProducts({
+    page,
+    limit: 20,
+  });
+
+  React.useEffect(() => {
+    if (data?.data?.totalPages) {
+      setTotalPages(data.data.totalPages);
+    }
+  }, [data]);
+
+  const products = data?.data?.items ?? [];
 
   return (
-    <Block>
-      <Well>
-        <h4>Tooted</h4>
-        <Separator />
-        <ItemGrid minItemWidth="280px">
-          {Array.from({ length: 20 }).map((_, i) => {
-            const shittyPrice = price[i % price.length];
-
-            return <ProductCard
-              key={i}
-              imageUrl={shit[i % shit.length]}
-              name="Röst sai seemnetega 200g"
-              weight="1.5L"
-              price={shittyPrice[0]}
-              oldPrice={shittyPrice[1]}
-              otherVendorNames={['maxima', 'prisma']}
-              unitPrice="€1.59/L"
-              label="Soodsaim valik"
-              vendorName="rimi"
+    <React.Fragment>
+      <Block>
+        <Well direction="column" gap="lg">
+          <Separator text='Tooted' />
+          <ItemGrid minItemWidth="280px">
+            {products.map((product, i) => {
+              return (
+                <ProductCard
+                  key={i}
+                  imageUrl={product.imageUrl}
+                  name={product.name}
+                  weight={product.volume}
+                  price={product.bestPrice}
+                  basePrice={product.bestPriceBaseAmount}
+                  otherVendorNames={product.otherVendors}
+                  unitPrice={product.unitPrice}
+                  label="Soodsaim valik"
+                  vendorName={product.bestPriceVendor}
+                />
+              );
+            })}
+          </ItemGrid>
+          <Separator />
+          <Row justify='center'>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={(page) => setPage(page)}
             />
-          })}
-        </ItemGrid>
-      </Well>
-    </Block>
+          </Row>
+        </Well>
+      </Block>
+    </React.Fragment>
   );
 };
 
