@@ -24,7 +24,6 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
         AllowAnonymous();
         Options(s =>
         {
-            s.WithTags(EndpointPath.Vendors);
             s.WithName("GetAllVendors")
                 .WithSummary("Get all vendors")
                 .WithDescription("Returns a list of all available vendors.");
