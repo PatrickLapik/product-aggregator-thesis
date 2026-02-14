@@ -1,6 +1,7 @@
 'use client';
 
 import { useGetAllProducts } from '@/api/products/products';
+import { useSearchParams } from '@/components/hooks/useSearchParams';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import Block from '@/components/ui/Block/Block';
 import ItemGrid from '@/components/ui/ItemGrid/ItemGrid';
@@ -11,27 +12,29 @@ import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
 
 const Products: React.FunctionComponent = () => {
-  const [page, setPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-
-  const { data } = useGetAllProducts({
-    page,
-    limit: 20,
+  const [params, setParams] = useSearchParams({
+    defaultValues: {
+      page: 1,
+      limit: 20,
+    },
   });
 
-  React.useEffect(() => {
-    if (data?.data?.totalPages) {
-      setTotalPages(data.data.totalPages);
-    }
-  }, [data]);
+  const handlePageChange = (page: number) => {
+    setParams({ page });
+  };
 
-  const products = data?.data?.items ?? [];
+  const { data } = useGetAllProducts({
+    page: params.page,
+    limit: params.limit,
+  });
+
+  const products = data?.data.items ?? [];
 
   return (
     <React.Fragment>
       <Block>
         <Well direction="column" gap="lg">
-          <Separator text='Tooted' />
+          <Separator text="Tooted" />
           <ItemGrid minItemWidth="280px">
             {products.map((product, i) => {
               return (
@@ -51,11 +54,11 @@ const Products: React.FunctionComponent = () => {
             })}
           </ItemGrid>
           <Separator />
-          <Row justify='center'>
+          <Row justify="center">
             <Pagination
-              page={page}
-              totalPages={totalPages}
-              onPageChange={(page) => setPage(page)}
+              page={params.page}
+              totalPages={data?.data.totalPages ?? 1}
+              onPageChange={handlePageChange}
             />
           </Row>
         </Well>

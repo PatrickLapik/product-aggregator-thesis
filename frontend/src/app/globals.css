@@ -11,7 +11,7 @@
 
   --radius: 0.5rem;
 
-  --container-width: clamp(16rem, 87vw + 1rem, 76rem);
+  --container-width: clamp(16rem, 87vw + 1rem, 82rem);
   
   --cubic-bezier: cubic-bezier(0.65, 0, 0.35, 1);
 

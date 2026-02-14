@@ -4,7 +4,6 @@ import * as React from 'react';
 import Button from '../Button/Button';
 import './styles.css';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import clsx from 'clsx';
 
 interface PaginationContextValue {
   page: number;
