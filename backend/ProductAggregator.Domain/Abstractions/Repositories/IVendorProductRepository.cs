@@ -17,4 +17,9 @@ public interface IVendorProductRepository
         ProductId productId,
         CancellationToken cancellationToken
     );
+
+    Task<List<VendorProduct>> GetByProductIdAsync(
+        ProductId productId,
+        CancellationToken cancellationToken
+    );
 }

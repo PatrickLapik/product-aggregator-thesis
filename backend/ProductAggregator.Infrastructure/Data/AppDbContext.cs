@@ -24,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Price> Prices => Set<Price>();
     public DbSet<MeasurementUnit> MeasurementUnits => Set<MeasurementUnit>();
     public DbSet<UnitAmount> UnitAmounts => Set<UnitAmount>();
+    public DbSet<ProductCategoryEF> ProductCategories => Set<ProductCategoryEF>();
     public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

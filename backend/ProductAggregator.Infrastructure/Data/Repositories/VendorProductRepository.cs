@@ -47,4 +47,16 @@ public class VendorProductRepository(AppDbContext context) : IVendorProductRepos
 
         return vendorProduct;
     }
+
+    public Task<List<VendorProduct>> GetByProductIdAsync(
+        ProductId productId,
+        CancellationToken cancellationToken
+    )
+    {
+        var vendorProducts = context
+            .VendorProducts.Where(vp => vp.ProductId == productId)
+            .ToListAsync(cancellationToken: cancellationToken);
+
+        return vendorProducts;
+    }
 }

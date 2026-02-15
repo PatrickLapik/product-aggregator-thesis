@@ -283,6 +283,8 @@ namespace ProductAggregator.Infrastructure.Migrations
                         {
                             b1.Property<string>("Allergens");
 
+                            b1.Property<string>("Category");
+
                             b1.Property<string>("Ingredients");
 
                             b1.Property<string>("Origin");
@@ -429,6 +431,21 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("OutboxMessages");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductCategoryEF", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProductId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("ProductCategories");
+                });
+
             modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductMediaEF", b =>
                 {
                     b.Property<Guid>("ProductId")
@@ -488,6 +505,21 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.HasOne("ProductAggregator.Domain.Entities.VendorAggregate.Vendor", null)
                         .WithMany()
                         .HasForeignKey("VendorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProductAggregator.Infrastructure.Data.Entities.ProductCategoryEF", b =>
+                {
+                    b.HasOne("ProductAggregator.Domain.Entities.CategoryAggregate.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

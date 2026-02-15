@@ -7,6 +7,8 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using ProductAggregator.Application.Abstractions;
 using ProductAggregator.Application.Abstractions.AI;
+using ProductAggregator.Application.Abstractions.Services;
+using ProductAggregator.Application.AI.ProductCategorization;
 using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
@@ -79,11 +81,19 @@ public static class DependencyInjection
 
         //prompts
         services.AddScoped<IPrompt<VendorProductMatchRequest>, MatchVendorProductPrompt>();
+        services.AddScoped<IPrompt<ProductCategorizationRequest>, CategorizeProductPrompt>();
 
         //services
         services.AddScoped<
             IContextProviderService<VendorProductContextRequest, VendorProductContextResponse>,
             ContextProviderService
+        >();
+        services.AddScoped<
+            IContextProviderService<
+                ProductCategorizationContextRequest,
+                ProductCategorizationContextResponse
+            >,
+            CategoryContextProviderService
         >();
         services.AddSingleton<IObjectStorage, R2ObjectStorage>();
         services.AddHttpClient<IMediaSourceClient, MediaSourceClient>();
@@ -96,6 +106,8 @@ public static class DependencyInjection
         services.AddScoped<IPriceRepository, PriceRepository>();
         services.AddScoped<IProductMediaRepository, ProductMediaRepository>();
         services.AddScoped<IMeasurementUnitRepository, MeasurementUnitRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
 
         services.AddQuartz(q =>
         {
@@ -109,16 +121,14 @@ public static class DependencyInjection
                         schedule.WithIntervalInSeconds(1).RepeatForever()
                     )
             );
-            
+
             var cleanOutboxJobKey = new JobKey("CleanOutboxMessagesJob");
             q.AddJob<CleanOutboxMessagesJob>(opts => opts.WithIdentity(cleanOutboxJobKey));
-            
+
             q.AddTrigger(opts =>
                 opts.ForJob(cleanOutboxJobKey)
                     .WithIdentity("CleanOutboxMessagesJob-trigger")
-                    .WithSimpleSchedule(schedule =>
-                        schedule.WithIntervalInHours(1).RepeatForever()
-                    )
+                    .WithSimpleSchedule(schedule => schedule.WithIntervalInHours(1).RepeatForever())
             );
         });
 
