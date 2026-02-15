@@ -15,15 +15,18 @@ public class TestEndpoint(IMediator publisher) : EndpointWithoutRequest
 
     private readonly List<Guid> testProductIds =
     [
-        Guid.Parse("bf69edb4-1893-4b65-95de-87dba689a3ba"),
-        Guid.Parse("02417547-8e40-4dec-a93a-488abdf06a6d"),
-        Guid.Parse("6454fb5b-1c75-4b0b-8edd-8d02540a02f9"),
-        Guid.Parse("6a41116d-372d-4550-ac9b-b0dc6755bb9e"),
-        Guid.Parse("05a231aa-e442-4783-a850-49329bcf07bf"),
-        Guid.Parse("54173385-9f2d-4949-bd56-30ae8f555b3c"),
-        Guid.Parse("009c94ff-e20b-4ab5-9d43-5a7a4cf9bfb9"),
-        Guid.Parse("064067d3-7ae3-4be5-bd02-7a26a309b9a9"),
-        Guid.Parse("ba9e1b22-fa4a-4f4a-bcc8-ef08f26406d3"),
+        Guid.Parse("c437d525-be19-4560-a53c-5e0a505a04c7"),
+        Guid.Parse("047da189-078d-4eed-b513-4e2462a3a817"),
+        Guid.Parse("81e325ad-fca1-408a-b03c-92c4bee1710d"),
+        Guid.Parse("55a0972c-3190-4f96-a36c-9c416faabacf"),
+        Guid.Parse("c4c51d77-0fc4-4250-91da-9220e24f7ff1"),
+        Guid.Parse("6de3953f-bb74-426f-9486-e6839ccbfbf7"),
+        Guid.Parse("0c40ff88-a31e-408b-8cda-4fc3c83f8888"),
+        Guid.Parse("386d9b08-05bd-47e2-96f9-4bbd08ec6218"),
+        Guid.Parse("59e3c18d-51dd-4a1a-b6cd-d38d367d1704"),
+        Guid.Parse("09a19f3b-6694-4873-b484-e308a693c612"),
+        Guid.Parse("13830037-d13c-40f3-a2ac-5893818478ce"),
+        Guid.Parse("b594792c-2548-45ab-82e2-b17937253582"),
     ];
 
     public override async Task HandleAsync(CancellationToken ct)

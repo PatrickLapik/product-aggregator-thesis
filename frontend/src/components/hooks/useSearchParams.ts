@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import {
   usePathname,
   useRouter,
@@ -50,7 +49,7 @@ export function useSearchParams<T extends SearchParams>(options: {
       }
     }
 
-    router.replace(`${pathname}?${params.toString()}`);
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   return [parsed(), set];

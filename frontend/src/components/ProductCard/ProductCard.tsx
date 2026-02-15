@@ -6,6 +6,10 @@ import clsx from 'clsx';
 import Image from 'next/image';
 import VendorPill, { VendorName } from '../VendorPill/VendorPill';
 
+type ProductCardComponent = React.FunctionComponent<ProductCardProps> & {
+  Skeleton: React.FunctionComponent;
+};
+
 interface ProductCardProps {
   imageUrl?: string | null;
   name: string;
@@ -19,7 +23,7 @@ interface ProductCardProps {
   className?: string;
 }
 
-const ProductCard: React.FunctionComponent<ProductCardProps> = ({
+const ProductCard: ProductCardComponent = ({
   imageUrl,
   name,
   weight,
@@ -83,5 +87,17 @@ const ProductCard: React.FunctionComponent<ProductCardProps> = ({
     </article>
   );
 };
+
+const Skeleton: React.FunctionComponent = () => {
+  return (
+    <article className={clsx('product-card', 'product-card--skeleton')}>
+      <div className="product-card__top skeleton" />
+
+      <div className="product-card__bottom skeleton" />
+    </article>
+  );
+};
+
+ProductCard.Skeleton = Skeleton;
 
 export default ProductCard;

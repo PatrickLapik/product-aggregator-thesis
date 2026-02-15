@@ -117,6 +117,9 @@ const PageButtons: React.FunctionComponent<PageButtonsProps> = ({
           </button>
         ),
       )}
+      <span className="pagination__mobile-indicator">
+        {page} / {totalPages}
+      </span>
       <Pagination.NextPage />
     </nav>
   );

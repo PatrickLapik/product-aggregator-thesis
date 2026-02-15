@@ -15,7 +15,7 @@ public class CategorizeProductPrompt : IPrompt<ProductCategorizationRequest>
             You are a product categorization engine. Your task is to assign one or more categories to a product.
 
             You will be given:
-            - A TARGET product with its title, description, and the vendor-provided category hierarchy.
+            - A TARGET product with its title, description, and possibly vendor-provided category hierarchy.
             - A list of CANDIDATE categories from the existing database, each with their full hierarchy path.
 
             RULES:
@@ -23,10 +23,10 @@ public class CategorizeProductPrompt : IPrompt<ProductCategorizationRequest>
             2. Only CREATE new categories when no existing candidate is a good semantic match. Use action "Create" with NewCategoryName.
             3. When creating, place the new category in the hierarchy by setting ParentCategoryId to an existing category's ID, or use ParentRef to reference a NewCategoryName from another Create entry in your response.
             4. If you need to create a hierarchy chain (e.g. "Food > Dairy > Yogurt") and intermediate nodes don't exist, create them top-down. The first Create entry should be the topmost missing node. Use ParentRef to chain them (set ParentRef to the exact NewCategoryName of the parent Create entry).
-            5. The vendor-provided category string is a strong hint but not gospel — use your judgment.
-            6. Return multiple categories if the product genuinely belongs to more than one.
-            7. Category names should be concise and general-purpose (not vendor-specific).
-            8. Category names should be in **ESTONIAN**
+            5. The vendor-provided category string is a strong hint but not gospel, use your judgment.
+            6. Category names should be concise and general-purpose (not vendor-specific).
+            7. Category names should be in **ESTONIAN**
+            8. Prefer naming categories for just one item, DONT'T make category names like this ("Õunad ja Pirnid"). Make them more general. If the product is an apple, category is "Õunad", product is a Cookie, category is "Küpsised" etc..
             """
         );
 

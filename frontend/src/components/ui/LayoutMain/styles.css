@@ -13,11 +13,12 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    margin: 0;
+    margin: auto;
     min-height: 5rem;
     grid-area: nav;
     background-color: var(--bg-light);
-    border-radius: 0 0 var(--radius) var(--radius);
+    border-radius: var(--radius);
+    width: 100%;
     border-bottom: 1px solid var(--border-muted);
 }
 

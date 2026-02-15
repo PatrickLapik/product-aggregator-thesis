@@ -21,11 +21,16 @@ export default function RootLayout({
             links={[
               {
                 id: '1',
+                label: 'Avaleht',
+                href: '/',
+              },
+              {
+                id: '2',
                 label: 'Tooted',
                 href: '/products',
               },
               {
-                id: '2',
+                id: '3',
                 label: 'Kategooriad',
                 href: '/categories',
               }
