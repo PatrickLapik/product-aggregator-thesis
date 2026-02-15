@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 
@@ -10,7 +11,7 @@ public record VendorProductRecieved(
     string? Description,
     string? Ean,
     string? MediaUrl,
-    double? VolumeAmount,
+    decimal? VolumeAmount,
     string? VolumeUnit,
     double? NutritionFat,
     double? NutritionSaturatedFat,
@@ -28,6 +29,7 @@ public record VendorProductRecieved(
     string? MetaStorageConditionAndUse,
     decimal PriceBaseAmount,
     decimal PriceFinalAmount,
+    string? MetaCategory,
     [property: JsonConverter(typeof(JsonStringEnumConverter))] PriceType PriceType,
     decimal UnitPrice
 );

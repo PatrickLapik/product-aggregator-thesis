@@ -8,17 +8,20 @@ public class ProductMeta
         string? origin = null,
         string? ingredients = null,
         string? allergens = null,
-        string? storageConditionAndUse = null
+        string? storageConditionAndUse = null,
+        string? category = null
     )
     {
         Origin = origin;
         Ingredients = ingredients;
         Allergens = allergens;
         StorageConditionAndUse = storageConditionAndUse;
+        Category = category;
     }
 
     public string? Origin { get; private set; }
     public string? Ingredients { get; private set; }
     public string? Allergens { get; private set; }
     public string? StorageConditionAndUse { get; private set; }
+    public string? Category { get; private set; }
 }

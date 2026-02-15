@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ProductAggregator.Application.Events.VendorProducts;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Infrastructure.BackgroundServices;
@@ -25,9 +26,7 @@ public static class VendorProductRecievedExtension
                     : null,
                 UnitAmount = new ProductUnitAmountModel
                 {
-                    Amount = received.VolumeAmount is not null
-                        ? (decimal)received.VolumeAmount
-                        : null,
+                    Amount = received.VolumeAmount is not null ? received.VolumeAmount : null,
                     MeasurementUnit = received.VolumeUnit ?? string.Empty,
                 },
                 Nutrition = HasNutritionData(received)
@@ -52,6 +51,7 @@ public static class VendorProductRecievedExtension
                         Ingredients = received.MetaIngredients,
                         Allergens = received.MetaAllergens,
                         StorageConditionAndUse = received.MetaStorageConditionAndUse,
+                        Category = received.MetaCategory,
                     }
                     : null,
             },
@@ -83,5 +83,6 @@ public static class VendorProductRecievedExtension
         received.MetaOrigin is not null
         || received.MetaIngredients is not null
         || received.MetaAllergens is not null
-        || received.MetaStorageConditionAndUse is not null;
+        || received.MetaStorageConditionAndUse is not null
+        || received.MetaCategory is not null;
 }

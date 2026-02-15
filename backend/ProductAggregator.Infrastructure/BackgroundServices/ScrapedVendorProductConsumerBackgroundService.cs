@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using MediatR;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,6 +10,7 @@ using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.VendorAggregate;
+using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Extensions;
 using ProductAggregator.Infrastructure.Options;
 using RabbitMQ.Client;
@@ -77,6 +79,9 @@ public class ScrapedVendorProductConsumerBackgroundService(
             try
             {
                 using var scope = _serviceScopeFactory.CreateScope();
+
+                var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
                 var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
                 var message =
@@ -91,7 +96,7 @@ public class ScrapedVendorProductConsumerBackgroundService(
                     await GetVendorIdAsync(vendorName, cancellationToken)
                     ?? throw new InvalidOperationException("Couldn't find specified vendor");
 
-                scopedUow.AddApplicationEvent(message.ToVendorProductRecievedEvent(vendorId));
+                await scopedPublisher.Publish(message.ToVendorProductRecievedEvent(vendorId));
 
                 await scopedUow.SaveChangesAsync(cancellationToken);
 

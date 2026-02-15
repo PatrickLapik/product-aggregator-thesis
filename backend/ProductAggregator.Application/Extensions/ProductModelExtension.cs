@@ -43,7 +43,13 @@ public static class ProductModelExtension
         }
 
         if (model?.Meta is { } m)
-            meta = new ProductMeta(m.Origin, m.Ingredients, m.Allergens, m.StorageConditionAndUse);
+            meta = new ProductMeta(
+                m.Origin,
+                m.Ingredients,
+                m.Allergens,
+                m.StorageConditionAndUse,
+                m.Category
+            );
 
         if (model?.UnitAmount is { } u)
             unitAmount = new(

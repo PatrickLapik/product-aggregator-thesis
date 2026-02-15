@@ -7,6 +7,6 @@ public partial struct ConversionFactor
 {
     private static Validation Validate(decimal value) =>
         value <= 0
-            ? Validation.Invalid("Conversion factor must be greater than zero")
+            ? Validation.Invalid("Conversion factor must be lower than zero")
             : Validation.Ok;
 }

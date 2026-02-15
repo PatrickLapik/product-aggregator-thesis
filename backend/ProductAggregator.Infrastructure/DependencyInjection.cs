@@ -37,6 +37,8 @@ public static class DependencyInjection
 
         services.AddScoped<IDbConnection>(_ => new NpgsqlConnection(connectionString));
 
+        services.AddOptionsWithValidateOnStart<GeneralOptions>().BindConfiguration("General");
+
         services.AddOptionsWithValidateOnStart<AIClientOptions>().BindConfiguration("AI");
 
         services.AddOptionsWithValidateOnStart<R2Options>().BindConfiguration("R2");
@@ -97,14 +99,25 @@ public static class DependencyInjection
 
         services.AddQuartz(q =>
         {
-            var jobKey = new JobKey("PublishOutboxMessagesJob");
-            q.AddJob<PublishOutboxMessagesJob>(opts => opts.WithIdentity(jobKey));
+            var publishOutboxJobKey = new JobKey("PublishOutboxMessagesJob");
+            q.AddJob<PublishOutboxMessagesJob>(opts => opts.WithIdentity(publishOutboxJobKey));
 
             q.AddTrigger(opts =>
-                opts.ForJob(jobKey)
+                opts.ForJob(publishOutboxJobKey)
                     .WithIdentity("PublishOutboxMessagesJob-trigger")
                     .WithSimpleSchedule(schedule =>
                         schedule.WithIntervalInSeconds(1).RepeatForever()
+                    )
+            );
+            
+            var cleanOutboxJobKey = new JobKey("CleanOutboxMessagesJob");
+            q.AddJob<CleanOutboxMessagesJob>(opts => opts.WithIdentity(cleanOutboxJobKey));
+            
+            q.AddTrigger(opts =>
+                opts.ForJob(cleanOutboxJobKey)
+                    .WithIdentity("CleanOutboxMessagesJob-trigger")
+                    .WithSimpleSchedule(schedule =>
+                        schedule.WithIntervalInHours(1).RepeatForever()
                     )
             );
         });

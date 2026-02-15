@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 
 namespace ProductAggregator.Application.Events.VendorProducts;
@@ -55,6 +56,7 @@ public sealed class ProductMetaModel
     public string? Ingredients { get; init; }
     public string? Allergens { get; init; }
     public string? StorageConditionAndUse { get; init; }
+    public string? Category { get; init; }
 }
 
 public sealed class ProductMediaModel
