@@ -119,6 +119,7 @@ services:
      DB_POSTGRESDB_USER: ${N8N_DB_USER:-n8n}
      DB_POSTGRESDB_SCHEMA: public
      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n_password}
+     NODE_FUNCTION_ALLOW_EXTERNAL: ${N8N_NODE_FUNCTION_ALLOW_BUILTIN:-cheerio}
     ports:
       - "${N8N_PORT:-5678}:${N8N_PORT:-5678}"
     volumes:

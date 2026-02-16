@@ -27,17 +27,17 @@ public class VendorProductMatchNotFoundViaEanHandler(
         CancellationToken cancellationToken
     )
     {
-        if (notification.Model.Product.Ean is not null)
-        {
-            await vendorProductCreationService.CreateVendorProductAsync(
-                notification.VendorId,
-                null,
-                notification.Model,
-                cancellationToken
-            );
+        // if (notification.Model.Product.Ean is not null)
+        // {
+        //     await vendorProductCreationService.CreateVendorProductAsync(
+        //         notification.VendorId,
+        //         null,
+        //         notification.Model,
+        //         cancellationToken
+        //     );
 
-            return;
-        }
+        //     return;
+        // }
 
         var generatedEmbedding = await embeddingGenerator.GenerateAsync(
             notification.Model.ToEmbeddingFormat(),
