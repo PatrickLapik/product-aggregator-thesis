@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
+using ProductAggregator.Infrastructure.Data.Extensions;
 
 namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 
@@ -21,5 +22,7 @@ public class VendroProductTypeConfiguration : IEntityTypeConfiguration<VendorPro
         builder.HasIndex(e => e.Description).HasMethod("gin").HasOperators("gin_trgm_ops");
 
         builder.Property(e => e.Embedding).HasColumnType("vector(768)");
+
+        builder.HasShadowTimestamps();
     }
 }

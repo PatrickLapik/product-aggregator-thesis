@@ -8,7 +8,10 @@ public record VendorProductContext(
     double BaseAmount,
     string MeasurementUnit,
     double MeasurementAmount,
-    double Rank
+    decimal Rank,
+    decimal SemanticRank,
+    decimal TitleRank,
+    decimal DescriptionRank
 );
 
 public record VendorProductContextResponse(List<VendorProductContext> Candidates);

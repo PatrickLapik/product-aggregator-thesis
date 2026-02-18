@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data;
 using Quartz;
+using Vogen;
 
 namespace ProductAggregator.Infrastructure.BackgroundJobs;
 
@@ -32,7 +34,7 @@ public class PublishOutboxMessagesJob(
         var messages = await _db
             .OutboxMessages.Where(m =>
                 m.SuccessfullyProcessedOn == null
-                && m.RetryCount <= MaxRetryCount
+                && m.RetryCount < MaxRetryCount
                 && (m.NextRetryAttemptOn == null || m.NextRetryAttemptOn <= DateTime.UtcNow)
             )
             .OrderBy(m => m.OccuredOn)
@@ -68,6 +70,16 @@ public class PublishOutboxMessagesJob(
             {
                 m.RetryCount++;
                 m.Error = ex.Message;
+
+                switch (ex)
+                {
+                    case ValueObjectValidationException:
+                        // Don't want to run messages again which will fail anyway
+                        m.RetryCount += MaxRetryCount;
+                        break;
+                    default:
+                        break;
+                }
 
                 if (m.RetryCount >= MaxRetryCount)
                 {
