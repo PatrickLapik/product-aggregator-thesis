@@ -24,4 +24,15 @@ public class ProductMeta
     public string? Allergens { get; private set; }
     public string? StorageConditionAndUse { get; private set; }
     public string? Category { get; private set; }
+
+    public ProductMeta UpdateMissingData(ProductMeta? meta)
+    {
+        Origin ??= meta?.Origin;
+        Ingredients ??= meta?.Ingredients;
+        Allergens ??= meta?.Allergens;
+        StorageConditionAndUse ??= meta?.StorageConditionAndUse;
+        Category ??= meta?.Category;
+
+        return this;
+    }
 }

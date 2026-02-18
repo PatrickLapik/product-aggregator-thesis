@@ -54,6 +54,7 @@ public class VendorProductAndProductCreationService(
         CancellationToken cancellationToken = default
     )
     {
+        Product product;
         if (productId is null)
         {
             productId = ProductId.From(Guid.NewGuid());
@@ -64,9 +65,22 @@ public class VendorProductAndProductCreationService(
                 await measurementUnitRepository.GetByUnitAsync(unit, cancellationToken)
                 ?? throw new BusinessRuleException($"No specified unit found {unit.Value}");
 
-            var product = model.Product.ToProductAggregate(productId, measurementUnit.Id);
+            product = model.Product.ToProductAggregate(productId, measurementUnit.Id);
 
             await productRepository.CreateAsync(product, cancellationToken);
+        }
+        else
+        {
+            product =
+                await productRepository.GetById(productId.Value, cancellationToken)
+                ?? throw new InvalidOperationException($"Product not found {productId.Value}");
+
+            var incomingData = model.Product.ToProductAggregate(
+                product.Id,
+                product.UnitAmount!.MeasurementUnitId
+            );
+
+            product.UpdateMissingData(incomingData);
         }
 
         if (model.Product.Media is not null)
@@ -74,7 +88,7 @@ public class VendorProductAndProductCreationService(
             var media = await productRepository.GetMediaAsync(productId.Value, cancellationToken);
 
             // For now only upload one media per product. Later maybe have a way to determine if the picture is better
-            if (media?.Count is not null || media?.Count is not 0)
+            if (media?.Count is not null || media?.Count is 0)
             {
                 var newMedia = model.Product.Media.ToMediaAggregate(productId.Value);
 

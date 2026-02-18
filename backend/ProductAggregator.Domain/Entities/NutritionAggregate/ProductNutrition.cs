@@ -48,4 +48,20 @@ public class ProductNutrition
     public NutrientAmount? Sodium { get; private set; }
     public NutrientAmount? Alcohol { get; private set; }
     public NutrientAmount? Calories { get; private set; }
+
+    public ProductNutrition UpdateMissingData(ProductNutrition? nutrition)
+    {
+        Fat ??= nutrition?.Fat;
+        SaturatedFat ??= nutrition?.SaturatedFat;
+        Carbohydrates ??= nutrition?.Carbohydrates;
+        Sugars ??= nutrition?.Sugars;
+        Fiber ??= nutrition?.Fiber;
+        Proteins ??= nutrition?.Proteins;
+        Salt ??= nutrition?.Sodium;
+        Sodium ??= nutrition?.Sodium;
+        Alcohol ??= nutrition?.Alcohol;
+        Calories ??= nutrition?.Calories;
+
+        return this;
+    }
 }

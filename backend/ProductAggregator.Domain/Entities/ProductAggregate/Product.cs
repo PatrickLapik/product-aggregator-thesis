@@ -28,4 +28,24 @@ public class Product : AggregateRoot
     public ProductMeta? Meta { get; private set; }
     public ProductNutrition? Nutrition { get; private set; }
     public UnitAmount? UnitAmount { get; private set; }
+
+    public Product UpdateMissingData(Product? incoming)
+    {
+        if (incoming is null)
+            return this;
+
+        Ean ??= incoming.Ean;
+
+        if (Meta is null)
+            Meta = incoming.Meta;
+        else if (incoming.Meta is not null)
+            Meta?.UpdateMissingData(incoming.Meta);
+
+        if (Nutrition is null)
+            Nutrition = incoming.Nutrition;
+        else if (incoming.Nutrition is not null)
+            Nutrition?.UpdateMissingData(incoming.Nutrition);
+
+        return this;
+    }
 }

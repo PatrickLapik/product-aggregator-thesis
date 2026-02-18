@@ -79,7 +79,7 @@ public class ContextProviderService(AppDbContext context)
                 LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
                 LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
             ORDER BY "Rank" DESC
-            LIMIT 5
+            LIMIT 15
             """
         );
 
