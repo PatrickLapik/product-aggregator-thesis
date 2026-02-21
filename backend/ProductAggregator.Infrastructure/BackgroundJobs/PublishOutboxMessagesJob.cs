@@ -5,6 +5,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data;
 using Quartz;
@@ -75,8 +76,17 @@ public class PublishOutboxMessagesJob(
                 {
                     case ValueObjectValidationException:
                         // Don't want to run messages again which will fail anyway
-                        m.RetryCount += MaxRetryCount;
-                        break;
+                        m.NextRetryAttemptOn = null;
+                        _logger.LogWarning(
+                            "Value object validation exception occured, aborting all together"
+                        );
+                        continue;
+                    case BusinessRuleException:
+                        m.NextRetryAttemptOn = null;
+                        _logger.LogWarning(
+                            "Business rule exception occured, aborting all together"
+                        );
+                        continue;
                     default:
                         break;
                 }

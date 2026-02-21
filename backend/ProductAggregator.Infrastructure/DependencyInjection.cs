@@ -47,6 +47,10 @@ public static class DependencyInjection
 
         services.AddOptionsWithValidateOnStart<RabbitMQOptions>().BindConfiguration("RabbitMQ");
 
+        services
+            .AddOptionsWithValidateOnStart<List<string>>()
+            .BindConfiguration("VendorsWithouthEan");
+
         services.AddMemoryCache();
 
         services.AddSingleton<IAIClientFactory, AIClientFactory>();

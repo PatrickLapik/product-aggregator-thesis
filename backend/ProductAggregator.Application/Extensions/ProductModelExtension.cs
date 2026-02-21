@@ -1,11 +1,9 @@
 using ProductAggregator.Application.Events.VendorProducts;
-using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.UnitAmountAggregate;
-using UnitsNet;
 
 namespace ProductAggregator.Application.Extensions;
 

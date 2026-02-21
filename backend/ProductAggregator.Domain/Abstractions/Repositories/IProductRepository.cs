@@ -15,4 +15,6 @@ public interface IProductRepository
         ProductId productId,
         CancellationToken cancellationToken = default
     );
+
+    Task<bool> ShouldGoForMatching(CancellationToken cancellation = default);
 }
