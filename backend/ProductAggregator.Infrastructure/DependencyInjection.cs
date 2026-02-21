@@ -14,15 +14,13 @@ using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Infrastructure.AI;
 using ProductAggregator.Infrastructure.AI.Prompts;
-using ProductAggregator.Infrastructure.BackgroundJobs;
 using ProductAggregator.Infrastructure.BackgroundServices;
 using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Data.Repositories;
 using ProductAggregator.Infrastructure.Options;
+using ProductAggregator.Infrastructure.ServiceCollectionConfigurations;
 using ProductAggregator.Infrastructure.Services.Clients;
 using ProductAggregator.Infrastructure.Services.ObjectStorages;
-using Quartz;
-using Quartz.AspNetCore;
 
 namespace ProductAggregator.Infrastructure;
 
@@ -40,12 +38,10 @@ public static class DependencyInjection
         services.AddScoped<IDbConnection>(_ => new NpgsqlConnection(connectionString));
 
         services.AddOptionsWithValidateOnStart<GeneralOptions>().BindConfiguration("General");
-
         services.AddOptionsWithValidateOnStart<AIClientOptions>().BindConfiguration("AI");
-
         services.AddOptionsWithValidateOnStart<R2Options>().BindConfiguration("R2");
-
         services.AddOptionsWithValidateOnStart<RabbitMQOptions>().BindConfiguration("RabbitMQ");
+        services.AddOptionsWithValidateOnStart<OutboxOptions>().BindConfiguration("Outbox");
 
         services
             .AddOptionsWithValidateOnStart<List<string>>()
@@ -113,33 +109,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
 
-        services.AddQuartz(q =>
-        {
-            var publishOutboxJobKey = new JobKey("PublishOutboxMessagesJob");
-            q.AddJob<PublishOutboxMessagesJob>(opts => opts.WithIdentity(publishOutboxJobKey));
-
-            q.AddTrigger(opts =>
-                opts.ForJob(publishOutboxJobKey)
-                    .WithIdentity("PublishOutboxMessagesJob-trigger")
-                    .UsingJobData("CurrentPollDelay", 2)
-                    .StartNow()
-            );
-
-            var cleanOutboxJobKey = new JobKey("CleanOutboxMessagesJob");
-            q.AddJob<CleanOutboxMessagesJob>(opts => opts.WithIdentity(cleanOutboxJobKey));
-
-            q.AddTrigger(opts =>
-                opts.ForJob(cleanOutboxJobKey)
-                    .WithIdentity("CleanOutboxMessagesJob-trigger")
-                    .WithSimpleSchedule(schedule => schedule.WithIntervalInHours(1).RepeatForever())
-            );
-        });
-
-        services.AddQuartzServer(options =>
-        {
-            options.WaitForJobsToComplete = true;
-            options.AwaitApplicationStarted = true;
-        });
+        services.AddQuartzConfig();
 
         services.AddHostedService<ScrapedVendorProductConsumerBackgroundService>();
 

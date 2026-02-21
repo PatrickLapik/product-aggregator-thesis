@@ -9,14 +9,14 @@ namespace ProductAggregator.Infrastructure.BackgroundJobs;
 
 public class CleanOutboxMessagesJob(
     IDbConnection db,
-    IOptions<GeneralOptions> options,
+    IOptions<OutboxOptions> options,
     ILogger<CleanOutboxMessagesJob> logger
 ) : IJob
 {
     private readonly IDbConnection _db = db;
     private readonly ILogger<CleanOutboxMessagesJob> _logger = logger;
 
-    private readonly string cleanInterval = options.Value.OutboxMessagesCleanInterval;
+    private readonly string cleanInterval = options.Value.MessagesCleanInterval;
 
     public async Task Execute(IJobExecutionContext context)
     {

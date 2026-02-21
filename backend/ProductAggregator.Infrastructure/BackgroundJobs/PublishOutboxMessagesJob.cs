@@ -4,57 +4,67 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Npgsql;
 using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Data.Entities;
+using ProductAggregator.Infrastructure.Options;
 using Quartz;
 using Vogen;
 
 namespace ProductAggregator.Infrastructure.BackgroundJobs;
 
-[DisallowConcurrentExecution]
 public class PublishOutboxMessagesJob(
     AppDbContext dbContext,
     IUnitOfWork uow,
+    IOptions<OutboxOptions> options,
     ILogger<PublishOutboxMessagesJob> logger,
     IServiceScopeFactory serviceScopeFactory
 ) : IJob
 {
+    private readonly OutboxOptions _outboxOptions = options.Value;
     private readonly AppDbContext _db = dbContext;
     private readonly ILogger<PublishOutboxMessagesJob> _logger = logger;
     private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
-    private readonly int MessagesBatchCount = 10;
-    private readonly int MaxRetryCount = 5;
-    private readonly int MaxRetryDelaySeconds = 3600;
-    private readonly double MinPollDelaySeconds = 0.5;
-    private readonly double MaxPollDelaySeconds = 60;
     private readonly string CurrentPollDelayKey = "CurrentPollDelay";
     private static readonly Assembly ApplicationAssembly =
         typeof(Application.DependencyInjection).Assembly;
 
     public async Task Execute(IJobExecutionContext context)
     {
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+
         var messages = await _db
-            .OutboxMessages.Where(m =>
-                m.SuccessfullyProcessedOn == null
-                && m.RetryCount <= MaxRetryCount
-                && (m.NextRetryAttemptOn == null || m.NextRetryAttemptOn <= DateTime.UtcNow)
+            .OutboxMessages.FromSqlRaw(
+                $"""
+                SELECT *
+                FROM "OutboxMessages" om
+                WHERE om."SuccessfullyProcessedOn" IS NULL
+                    AND om."RetryCount" <= @MaxRetryCount
+                    AND (om."NextRetryAttemptOn" IS NULL OR om."NextRetryAttemptOn" <= NOW())
+                ORDER BY om."OccuredOn"
+                FOR UPDATE SKIP LOCKED
+                LIMIT @MessageBatchCount
+                """,
+                new NpgsqlParameter("MaxRetryCount", _outboxOptions.MaxRetryCount),
+                new NpgsqlParameter("MessageBatchCount", _outboxOptions.MessagesBatchCount)
             )
-            .OrderBy(m => m.OccuredOn)
-            .Take(MessagesBatchCount)
             .ToListAsync();
 
         await ProcessMessagesAsync(messages);
 
         await uow.SaveChangesAsync();
 
+        await transaction.CommitAsync();
+
         var currentPollDelay = context.MergedJobDataMap.GetDouble(CurrentPollDelayKey);
 
         var nextPollDelay =
             messages.Count > 0
-                ? MinPollDelaySeconds
-                : Math.Min(MaxPollDelaySeconds, currentPollDelay * 2);
+                ? _outboxOptions.MinPollDelaySeconds
+                : Math.Min(_outboxOptions.MaxPollDelaySeconds, currentPollDelay * 2);
 
         var newTrigger = TriggerBuilder
             .Create()
@@ -117,7 +127,7 @@ public class PublishOutboxMessagesJob(
                         break;
                 }
 
-                if (m.RetryCount >= MaxRetryCount)
+                if (m.RetryCount >= _outboxOptions.MaxRetryCount)
                 {
                     m.NextRetryAttemptOn = null;
                     _logger.LogCritical(
@@ -130,7 +140,10 @@ public class PublishOutboxMessagesJob(
                     continue;
                 }
 
-                var delaySeconds = Math.Min(MaxRetryDelaySeconds, Math.Pow(4, m.RetryCount) * 10);
+                var delaySeconds = Math.Min(
+                    _outboxOptions.MaxRetryDelaySeconds,
+                    Math.Pow(4, m.RetryCount) * 10
+                );
                 m.NextRetryAttemptOn = DateTime.UtcNow.AddSeconds(delaySeconds);
 
                 _logger.LogWarning(
