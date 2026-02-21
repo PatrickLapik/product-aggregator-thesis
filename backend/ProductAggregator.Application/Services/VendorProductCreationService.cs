@@ -88,7 +88,7 @@ public class VendorProductAndProductCreationService(
             var media = await productRepository.GetMediaAsync(productId.Value, cancellationToken);
 
             // For now only upload one media per product. Later maybe have a way to determine if the picture is better
-            if (media?.Count is not null || media?.Count is 0)
+            if (media?.Count is 0 || media is null)
             {
                 var newMedia = model.Product.Media.ToMediaAggregate(productId.Value);
 

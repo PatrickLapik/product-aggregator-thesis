@@ -121,9 +121,8 @@ public static class DependencyInjection
             q.AddTrigger(opts =>
                 opts.ForJob(publishOutboxJobKey)
                     .WithIdentity("PublishOutboxMessagesJob-trigger")
-                    .WithSimpleSchedule(schedule =>
-                        schedule.WithIntervalInSeconds(1).RepeatForever()
-                    )
+                    .UsingJobData("CurrentPollDelay", 2)
+                    .StartNow()
             );
 
             var cleanOutboxJobKey = new JobKey("CleanOutboxMessagesJob");

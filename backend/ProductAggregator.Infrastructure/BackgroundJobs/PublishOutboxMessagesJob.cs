@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data;
+using ProductAggregator.Infrastructure.Data.Entities;
 using Quartz;
 using Vogen;
 
@@ -27,6 +27,9 @@ public class PublishOutboxMessagesJob(
     private readonly int MessagesBatchCount = 10;
     private readonly int MaxRetryCount = 5;
     private readonly int MaxRetryDelaySeconds = 3600;
+    private readonly double MinPollDelaySeconds = 0.5;
+    private readonly double MaxPollDelaySeconds = 60;
+    private readonly string CurrentPollDelayKey = "CurrentPollDelay";
     private static readonly Assembly ApplicationAssembly =
         typeof(Application.DependencyInjection).Assembly;
 
@@ -35,13 +38,36 @@ public class PublishOutboxMessagesJob(
         var messages = await _db
             .OutboxMessages.Where(m =>
                 m.SuccessfullyProcessedOn == null
-                && m.RetryCount < MaxRetryCount
+                && m.RetryCount <= MaxRetryCount
                 && (m.NextRetryAttemptOn == null || m.NextRetryAttemptOn <= DateTime.UtcNow)
             )
             .OrderBy(m => m.OccuredOn)
             .Take(MessagesBatchCount)
             .ToListAsync();
 
+        await ProcessMessagesAsync(messages);
+
+        await uow.SaveChangesAsync();
+
+        var currentPollDelay = context.MergedJobDataMap.GetDouble(CurrentPollDelayKey);
+
+        var nextPollDelay =
+            messages.Count > 0
+                ? MinPollDelaySeconds
+                : Math.Min(MaxPollDelaySeconds, currentPollDelay * 2);
+
+        var newTrigger = TriggerBuilder
+            .Create()
+            .WithIdentity(context.Trigger.Key)
+            .StartAt(DateTimeOffset.Now.AddSeconds(nextPollDelay))
+            .UsingJobData(CurrentPollDelayKey, nextPollDelay)
+            .Build();
+
+        await context.Scheduler.RescheduleJob(context.Trigger.Key, newTrigger);
+    }
+
+    private async Task ProcessMessagesAsync(List<OutboxMessagesEF> messages)
+    {
         foreach (var m in messages)
         {
             using var scope = _serviceScopeFactory.CreateScope();
@@ -115,7 +141,5 @@ public class PublishOutboxMessagesJob(
                 );
             }
         }
-
-        await uow.SaveChangesAsync();
     }
 }
