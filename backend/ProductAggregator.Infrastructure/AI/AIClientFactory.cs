@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OllamaSharp;
 using OpenAI;
-using ProductAggregator.Infrastructure.Options;
+using ProductAggregator.Application.Options;
 
 namespace ProductAggregator.Infrastructure.AI;
 

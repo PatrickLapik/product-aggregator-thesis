@@ -1,29 +1,41 @@
 using System.Data;
 using Dapper;
 using MediatR;
+using Microsoft.Extensions.Options;
+using ProductAggregator.Application.Common.Enums;
+using ProductAggregator.Application.Extensions;
 using ProductAggregator.Application.Features.Common;
+using ProductAggregator.Application.Options;
 
 namespace ProductAggregator.Application.Features.Products.Queries.GetAll;
 
-public record ProductsGetAllRequest(int? Page, int? Limit, string? Category)
-    : IRequest<PaginatedResult<ProductDto>>;
+public record ProductsGetAllRequest(
+    int? Page,
+    int? Limit,
+    string? Category,
+    ProductSortableFields? Sort = ProductSortableFields.Title,
+    SortOrder? Order = 0
+) : IRequest<PaginatedResult<ProductDto>>;
 
 public record ProductDto(
     string Url,
     string Name,
     string? ImageUrl,
-    decimal BestPrice,
-    decimal BestPriceBaseAmount,
-    string BestPriceVendor,
+    decimal PriceFinalAmount,
+    decimal PriceBaseAmount,
+    decimal UnitPriceFinalAmount,
+    decimal UnitPriceBaseAmount,
+    string UnitPriceUnit,
+    string Vendor,
     List<string> OtherVendors,
-    string Volume,
-    string UnitPrice
+    string Volume
 );
 
-public class ProductsGetAllHandler(IDbConnection db)
+public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
     : IRequestHandler<ProductsGetAllRequest, PaginatedResult<ProductDto>>
 {
     private readonly IDbConnection _db = db;
+    private readonly string ObjectBaseUrl = r2opts.Value.ObjectAccessBaseUrl;
 
     public async Task<PaginatedResult<ProductDto>> Handle(
         ProductsGetAllRequest request,
@@ -33,42 +45,67 @@ public class ProductsGetAllHandler(IDbConnection db)
         if (request.Limit > 100)
             request = request with { Limit = 100 };
 
-        var sql = """
+        var sortField = request.Sort switch
+        {
+            ProductSortableFields.Price => "pr.\"PriceFinalAmount\"",
+            ProductSortableFields.UnitPrice => "pr.\"UnitPriceFinalAmount\"",
+            ProductSortableFields.Title => "pr.\"Name\"",
+            _ => "pr.\"Name\"",
+        };
+
+        var order = request.Order!.GetDisplayName();
+
+        var sql = $"""
             SELECT COUNT(DISTINCT p."Id") AS "TotalItems",
                 CEIL(COUNT(DISTINCT p."Id")::decimal / @Limit) AS "TotalPages"
             FROM "Products" p;
 
-            WITH paginated_products AS (
-                SELECT DISTINCT p."Id"
+            WITH price_ranking AS (
+                SELECT vp."ProductId",
+                    vp."Url",
+                    vp."Title" AS "Name",
+                    pr."BaseAmount" AS "PriceBaseAmount",
+                    pr."DiscountMultiplier",
+                    ROUND(pr."DiscountMultiplier" * pr."BaseAmount", 2) AS "PriceFinalAmount",
+                    pr."UnitPrice" AS "UnitPriceBaseAmount",
+                    ROUND(pr."UnitPrice" * pr."DiscountMultiplier", 2) AS "UnitPriceFinalAmount",
+                    vp."VendorId",
+                    ROW_NUMBER() OVER(
+                        PARTITION BY p."Id"
+                        ORDER BY (pr."DiscountMultiplier" * pr."BaseAmount")
+                    ) AS "PriceRank"
                 FROM "Products" p
-                ORDER BY p."Id"
-                LIMIT @Limit
+                LEFT JOIN "VendorProducts" vp ON vp."ProductId" = p."Id"
+                LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId"
+            ),
+            winning_products AS (
+                SELECT *
+                FROM price_ranking pr
+                WHERE pr."PriceRank" = 1
+                ORDER BY {sortField} {order} 
+                LIMIT @Limit 
                 OFFSET (@Page - 1) * @Limit
             )
-            SELECT 
-                vp."ProductId",
-                vp."Url",
-                vp."Title" AS "Name",
+            SELECT DISTINCT ON (wp."ProductId")
+                wp.*,
+                v."Name" AS "VendorName",
                 m."Key" AS "ImageKey",
-                pr."BaseAmount" AS "PriceBaseAmount",
-                pr."DiscountMultiplier",
-                pr."UnitPrice",
-                ua."Amount" AS "VolumeAmount",
-                mu."Unit" AS "VolumeUnit",
-                mu."BaseUnit" AS "VolumeBaseUnit",
-                mu."ConversionFactor" AS "VolumeConversionFactor",
-                v."Name" AS "VendorName"
-            FROM paginated_products pp
-            INNER JOIN "VendorProducts" vp ON vp."ProductId" = pp."Id"
-            LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
-            LEFT JOIN "ProductMedia" pm ON p."Id" = pm."ProductId"
-            LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
-            LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId"
-                AND vp."VendorId" = pr."VendorId"
-            LEFT JOIN "UnitAmounts" ua ON p."Id" = ua."ProductId"
-            LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
-            LEFT JOIN "Vendors" v ON vp."VendorId" = v."Id"
-            ORDER BY vp."ProductId";
+                ROUND(ua."Amount" * mu."ConversionFactor", 2) AS "VolumeAmount",
+                mu."BaseUnit" AS "VolumeUnit",
+                v."Name" AS "VendorName",
+                (
+                    SELECT STRING_AGG(v2."Name", ', ')
+                    FROM "VendorProducts" vp2
+                    JOIN "Vendors" v2 ON vp2."VendorId" = v2."Id"
+                    WHERE vp2."ProductId" = wp."ProductId"
+                      AND vp2."VendorId" != wp."VendorId"
+                ) AS "OtherVendorsList"
+            FROM winning_products wp
+                INNER JOIN "Vendors" v ON wp."VendorId" = v."Id"
+                LEFT JOIN "ProductMedia" pm ON wp."ProductId" = pm."ProductId"
+                LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
+                LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
+                LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id";
             """;
 
         using var multi = await _db.QueryMultipleAsync(sql, new { request.Page, request.Limit });
@@ -79,51 +116,20 @@ public class ProductsGetAllHandler(IDbConnection db)
         return new PaginatedResult<ProductDto>
         {
             Items = productRows
-                .GroupBy(pr => pr.ProductId)
-                .Select(g =>
+                .Select(pr =>
                 {
-                    var bestPriceRow = g.OrderBy(pr =>
-                            (pr.PriceBaseAmount ?? decimal.MaxValue) * (pr.DiscountMultiplier ?? 1)
-                        )
-                        .First();
-
-                    var discount = bestPriceRow.DiscountMultiplier ?? 1;
-                    var discountedPrice = Math.Round(
-                        (bestPriceRow.PriceBaseAmount ?? 0) * discount,
-                        2
-                    );
-                    var discountedUnitPrice = Math.Round(
-                        (bestPriceRow.UnitPrice ?? 0) * discount,
-                        2
-                    );
-
-                    var volume =
-                        bestPriceRow.VolumeAmount.HasValue && bestPriceRow.VolumeUnit != null
-                            ? $"{bestPriceRow.VolumeAmount} {bestPriceRow.VolumeUnit}"
-                            : "";
-
-                    var unitPriceDisplay = bestPriceRow.UnitPrice.HasValue
-                        ? $"{discountedUnitPrice:0.00} €/{bestPriceRow.VolumeBaseUnit}"
-                        : "0.00";
-
                     return new ProductDto(
-                        Url: bestPriceRow.Url,
-                        Name: bestPriceRow.Name,
-                        ImageUrl: bestPriceRow.ImageKey != null
-                            ? $"https://pub-cdc5bc0d61034bfd85d90c70d6512353.r2.dev/{bestPriceRow.ImageKey}"
-                            : null,
-                        BestPrice: discountedPrice,
-                        BestPriceBaseAmount: Math.Round(bestPriceRow.PriceBaseAmount ?? 0, 2),
-                        BestPriceVendor: bestPriceRow.VendorName ?? "Unknown",
-                        OtherVendors:
-                        [
-                            .. g.Where(r => r.VendorName != bestPriceRow.VendorName)
-                                .Select(r => r.VendorName ?? "Unknown")
-                                .Where(n => n != "Unknown")
-                                .Distinct(),
-                        ],
-                        Volume: volume,
-                        UnitPrice: unitPriceDisplay
+                        Url: pr.Url,
+                        Name: pr.Name,
+                        ImageUrl: pr.ImageKey is not null ? $"{ObjectBaseUrl}{pr.ImageKey}" : null,
+                        PriceFinalAmount: pr.PriceFinalAmount,
+                        PriceBaseAmount: pr.PriceBaseAmount,
+                        UnitPriceFinalAmount: pr.UnitPriceFinalAmount,
+                        UnitPriceBaseAmount: pr.UnitPriceBaseAmount,
+                        UnitPriceUnit: pr.VolumeUnit,
+                        Vendor: pr.VendorName,
+                        OtherVendors: pr.OtherVendorsList?.Split(", ").ToList() ?? [],
+                        Volume: $"{pr.VolumeAmount} {pr.VolumeUnit}"
                     );
                 })
                 .ToList(),
@@ -141,12 +147,12 @@ public class ProductRow
     public string Url { get; set; } = "";
     public string Name { get; set; } = "";
     public string? ImageKey { get; set; }
-    public decimal? UnitPrice { get; set; }
-    public decimal? PriceBaseAmount { get; set; }
-    public decimal? DiscountMultiplier { get; set; }
+    public decimal PriceBaseAmount { get; set; }
+    public decimal PriceFinalAmount { get; set; }
+    public decimal UnitPriceBaseAmount { get; set; }
+    public decimal UnitPriceFinalAmount { get; set; }
     public decimal? VolumeAmount { get; set; }
-    public string? VolumeUnit { get; set; }
-    public string? VolumeBaseUnit { get; set; }
-    public decimal? VolumeConversionFactor { get; set; }
-    public string? VendorName { get; set; }
+    public string VolumeUnit { get; set; } = null!;
+    public string VendorName { get; set; } = null!;
+    public string? OtherVendorsList { get; set; }
 }

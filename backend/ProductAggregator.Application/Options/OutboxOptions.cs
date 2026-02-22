@@ -1,4 +1,4 @@
-namespace ProductAggregator.Infrastructure.Options;
+namespace ProductAggregator.Application.Options;
 
 public class OutboxOptions
 {

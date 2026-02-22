@@ -2,7 +2,7 @@ using System.Data;
 using Dapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProductAggregator.Infrastructure.Options;
+using ProductAggregator.Application.Options;
 using Quartz;
 
 namespace ProductAggregator.Infrastructure.BackgroundJobs;

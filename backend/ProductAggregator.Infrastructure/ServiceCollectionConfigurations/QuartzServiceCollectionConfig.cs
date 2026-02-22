@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using ProductAggregator.Application.Options;
 using ProductAggregator.Infrastructure.BackgroundJobs;
-using ProductAggregator.Infrastructure.Options;
 using Quartz;
 using Quartz.AspNetCore;
 

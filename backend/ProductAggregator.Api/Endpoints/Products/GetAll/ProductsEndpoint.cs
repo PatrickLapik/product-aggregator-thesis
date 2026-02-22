@@ -2,6 +2,8 @@ using System.ComponentModel;
 using FastEndpoints;
 using MediatR;
 using ProductAggregator.Api.Endpoints.Common.Dto;
+using ProductAggregator.Api.Endpoints.Common.Enums;
+using ProductAggregator.Application.Common.Enums;
 using ProductAggregator.Application.Features.Common;
 using ProductAggregator.Application.Features.Products.Queries.GetAll;
 
@@ -15,6 +17,8 @@ public class ProductsRequest
     [DefaultValue(20)]
     public int? Limit { get; init; } = 20;
     public string? Category { get; init; }
+    public SortOrder? Order { get; init; }
+    public ProductSortableFields? Field { get; init; }
 }
 
 [DisplayName("ProductListItem")]
@@ -23,12 +27,14 @@ public class ProductsResponse
     public string Name { get; init; } = null!;
     public string Url { get; init; } = null!;
     public string? ImageUrl { get; init; }
-    public decimal BestPrice { get; init; }
-    public decimal BestPriceBaseAmount { get; init; }
-    public string BestPriceVendor { get; init; } = null!;
+    public decimal PriceFinalAmount { get; init; }
+    public decimal PriceBaseAmount { get; init; }
+    public decimal UnitPriceBaseAmount { get; init; }
+    public decimal UnitPriceFinalAmount { get; init; }
+    public string UnitPriceUnit { get; init; } = null!;
+    public string Vendor { get; init; } = null!;
     public List<string> OtherVendors { get; init; } = [];
     public string Volume { get; init; } = null!;
-    public string UnitPrice { get; init; } = null!;
 }
 
 public class GetAllProductsEndpoint(IMediator mediator)
@@ -44,13 +50,12 @@ public class GetAllProductsEndpoint(IMediator mediator)
             s.WithName("GetAllProducts").WithSummary("Get all products");
         });
         AllowAnonymous();
-        ResponseCache(60);
     }
 
     public override async Task HandleAsync(ProductsRequest req, CancellationToken ct)
     {
         var products = await _mediator.Send(
-            new ProductsGetAllRequest(req.Page, req.Limit, req.Category),
+            new ProductsGetAllRequest(req.Page, req.Limit, req.Category, req.Field, req.Order),
             ct
         );
 
@@ -77,18 +82,14 @@ public static class ProductsResponseMapper
                             Url = p.Url,
                             Name = p.Name,
                             ImageUrl = p.ImageUrl,
-                            BestPrice = p.BestPrice,
-                            BestPriceBaseAmount = p.BestPriceBaseAmount,
-                            BestPriceVendor = p.BestPriceVendor,
-                            OtherVendors =
-                            [
-                                .. p
-                                    .OtherVendors.Where(n => n != p.BestPriceVendor)
-                                    .Where(n => n != "Unknown")
-                                    .Distinct(),
-                            ],
+                            PriceBaseAmount = p.PriceBaseAmount,
+                            PriceFinalAmount = p.PriceFinalAmount,
+                            UnitPriceBaseAmount = p.UnitPriceBaseAmount,
+                            UnitPriceFinalAmount = p.UnitPriceFinalAmount,
+                            UnitPriceUnit = p.UnitPriceUnit,
+                            Vendor = p.Vendor,
+                            OtherVendors = p.OtherVendors,
                             Volume = p.Volume,
-                            UnitPrice = p.UnitPrice,
                         };
                     })
                     .ToList()

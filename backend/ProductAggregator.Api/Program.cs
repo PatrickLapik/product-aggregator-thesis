@@ -48,7 +48,7 @@ builder.Services.AddCors(o =>
 {
     o.AddDefaultPolicy(p =>
     {
-        p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+        p.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -58,6 +58,8 @@ if (builder.Environment.IsDevelopment())
 }
 
 var app = builder.Build();
+
+app.UseCors();
 
 app.UseResponseCaching();
 
@@ -76,7 +78,5 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
-
-app.UseCors();
 
 app.Run();

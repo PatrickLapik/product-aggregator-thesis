@@ -7,10 +7,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using ProductAggregator.Application.Exceptions;
+using ProductAggregator.Application.Options;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Data.Entities;
-using ProductAggregator.Infrastructure.Options;
 using Quartz;
 using Vogen;
 

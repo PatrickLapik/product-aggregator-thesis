@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using FastEndpoints;
 using MediatR;
+using ProductAggregator.Api.Endpoints.Common.Enums;
 using ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 
 namespace ProductAggregator.Api.Endpoints.Vendors.GetAll;

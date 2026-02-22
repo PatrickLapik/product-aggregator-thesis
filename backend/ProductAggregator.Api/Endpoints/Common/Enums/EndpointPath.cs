@@ -1,6 +1,4 @@
-using Microsoft.EntityFrameworkCore.Metadata;
-
-namespace ProductAggregator.Api;
+namespace ProductAggregator.Api.Endpoints.Common.Enums;
 
 public static class EndpointPath
 {

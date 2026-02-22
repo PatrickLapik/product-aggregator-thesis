@@ -7,12 +7,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Application.Events.VendorProducts.VendorProductRecieved;
+using ProductAggregator.Application.Options;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Infrastructure.Data;
 using ProductAggregator.Infrastructure.Extensions;
-using ProductAggregator.Infrastructure.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
