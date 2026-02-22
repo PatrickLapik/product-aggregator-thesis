@@ -13,7 +13,8 @@ public class VendorProductRecievedHandler(
     IUnitOfWork uow,
     IVendorProductRepository vendorProductRepository,
     IVendorRepository vendorRepository,
-    IPriceRepository priceRepository
+    IPriceRepository priceRepository,
+    IProductRepository productRepository
 ) : INotificationHandler<VendorProductRecievedEvent>
 {
     public async Task Handle(
@@ -41,6 +42,27 @@ public class VendorProductRecievedHandler(
 
             return;
         }
+
+        var incomingVendorProduct = notification.VendorProduct.ToVendorProductAggregate(
+            existingVendorProduct.VendorId,
+            existingVendorProduct.ProductId,
+            existingVendorProduct.Embedding
+        );
+
+        existingVendorProduct.UpdateMissingData(incomingVendorProduct);
+
+        var product =
+            await productRepository.GetById(existingVendorProduct.ProductId, cancellationToken)
+            ?? throw new BusinessRuleException(
+                $"Product {existingVendorProduct.ProductId}, does not exists"
+            );
+
+        var incomingProduct = notification.VendorProduct.Product.ToProductAggregate(
+            product.Id,
+            product.UnitAmount!.MeasurementUnitId
+        );
+
+        product.UpdateMissingData(incomingProduct);
 
         var currentPrice = await priceRepository.GetCurrentPriceAsync(
             existingVendorProduct.VendorId,

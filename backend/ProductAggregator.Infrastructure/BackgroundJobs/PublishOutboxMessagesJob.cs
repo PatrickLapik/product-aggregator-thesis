@@ -42,7 +42,7 @@ public class PublishOutboxMessagesJob(
                 SELECT *
                 FROM "OutboxMessages" om
                 WHERE om."SuccessfullyProcessedOn" IS NULL
-                    AND om."RetryCount" <= @MaxRetryCount
+                    AND om."RetryCount" < @MaxRetryCount
                     AND (om."NextRetryAttemptOn" IS NULL OR om."NextRetryAttemptOn" <= NOW())
                 ORDER BY om."OccuredOn"
                 FOR UPDATE SKIP LOCKED
@@ -105,8 +105,22 @@ public class PublishOutboxMessagesJob(
             }
             catch (Exception ex)
             {
-                m.RetryCount++;
                 m.Error = ex.Message;
+
+                if (m.RetryCount >= _outboxOptions.MaxRetryCount)
+                {
+                    m.NextRetryAttemptOn = null;
+                    _logger.LogCritical(
+                        ex,
+                        "Outbox Message {MessageId} ({MessageType}) failed after {RetryCount} attempts. Moving to Dead Letter.",
+                        m.Id,
+                        m.Type,
+                        m.RetryCount
+                    );
+                    continue;
+                }
+
+                m.RetryCount++;
 
                 switch (ex)
                 {
@@ -125,19 +139,6 @@ public class PublishOutboxMessagesJob(
                         continue;
                     default:
                         break;
-                }
-
-                if (m.RetryCount >= _outboxOptions.MaxRetryCount)
-                {
-                    m.NextRetryAttemptOn = null;
-                    _logger.LogCritical(
-                        ex,
-                        "Outbox Message {MessageId} ({MessageType}) failed after {RetryCount} attempts. Moving to Dead Letter.",
-                        m.Id,
-                        m.Type,
-                        m.RetryCount
-                    );
-                    continue;
                 }
 
                 var delaySeconds = Math.Min(

@@ -14,7 +14,7 @@ public record ProductsGetAllRequest(
     int? Limit,
     string? Category,
     ProductSortableFields? Sort = ProductSortableFields.Title,
-    SortOrder? Order = 0
+    SortOrder? Order = SortOrder.Asc
 ) : IRequest<PaginatedResult<ProductDto>>;
 
 public record ProductDto(
@@ -47,13 +47,13 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
 
         var sortField = request.Sort switch
         {
-            ProductSortableFields.Price => "pr.\"PriceFinalAmount\"",
-            ProductSortableFields.UnitPrice => "pr.\"UnitPriceFinalAmount\"",
-            ProductSortableFields.Title => "pr.\"Name\"",
-            _ => "pr.\"Name\"",
+            ProductSortableFields.Price => "wp.\"PriceFinalAmount\"",
+            ProductSortableFields.UnitPrice => "wp.\"UnitPriceFinalAmount\"",
+            ProductSortableFields.Title => "wp.\"Name\"",
+            _ => "wp.\"Name\"",
         };
 
-        var order = request.Order!.GetDisplayName();
+        var order = request.Order?.GetDisplayName() ?? "Asc";
 
         var sql = $"""
             SELECT COUNT(DISTINCT p."Id") AS "TotalItems",
@@ -82,15 +82,12 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 SELECT *
                 FROM price_ranking pr
                 WHERE pr."PriceRank" = 1
-                ORDER BY {sortField} {order} 
-                LIMIT @Limit 
-                OFFSET (@Page - 1) * @Limit
             )
-            SELECT DISTINCT ON (wp."ProductId")
+            SELECT
                 wp.*,
                 v."Name" AS "VendorName",
                 m."Key" AS "ImageKey",
-                ROUND(ua."Amount" * mu."ConversionFactor", 2) AS "VolumeAmount",
+                ROUND(ua."Amount" * mu."ConversionFactor", 3) AS "VolumeAmount",
                 mu."BaseUnit" AS "VolumeUnit",
                 v."Name" AS "VendorName",
                 (
@@ -105,7 +102,10 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 LEFT JOIN "ProductMedia" pm ON wp."ProductId" = pm."ProductId"
                 LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
                 LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
-                LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id";
+                LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
+            ORDER BY {sortField} {order}
+            LIMIT @Limit 
+            OFFSET (@Page - 1) * @Limit;
             """;
 
         using var multi = await _db.QueryMultipleAsync(sql, new { request.Page, request.Limit });
@@ -121,7 +121,7 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                     return new ProductDto(
                         Url: pr.Url,
                         Name: pr.Name,
-                        ImageUrl: pr.ImageKey is not null ? $"{ObjectBaseUrl}{pr.ImageKey}" : null,
+                        ImageUrl: pr.ImageKey is not null ? $"{ObjectBaseUrl}/{pr.ImageKey}" : null,
                         PriceFinalAmount: pr.PriceFinalAmount,
                         PriceBaseAmount: pr.PriceBaseAmount,
                         UnitPriceFinalAmount: pr.UnitPriceFinalAmount,
@@ -129,7 +129,7 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                         UnitPriceUnit: pr.VolumeUnit,
                         Vendor: pr.VendorName,
                         OtherVendors: pr.OtherVendorsList?.Split(", ").ToList() ?? [],
-                        Volume: $"{pr.VolumeAmount} {pr.VolumeUnit}"
+                        Volume: $"{pr.VolumeAmount?.ToString("0.00")} {pr.VolumeUnit}"
                     );
                 })
                 .ToList(),
