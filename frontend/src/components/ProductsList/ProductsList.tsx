@@ -11,25 +11,24 @@ import { useProductsPageParams } from '../hooks/useProductsPageParams';
 const ProductsList: React.FunctionComponent = () => {
   const {
     page: [page, setPage],
-    limit: [limit, setLimit],
+    limit: [limit],
+    order: [order],
+    field: [field],
   } = useProductsPageParams();
 
   const handlePageChange = (page: number) => {
     setPage(page);
   };
 
-  const handleLimitChange = (limit: number) => {
-    setPage(1);
-    setLimit(limit);
-  };
-
   const { data } = useGetAllProductsSuspense({
-    page: page,
-    limit: limit,
+    page,
+    limit,
+    order,
+    field
   });
 
   const products = data?.data.items ?? [];
-
+  
   return (
     <React.Fragment>
       <ItemGrid minItemWidth="280px">
@@ -43,7 +42,7 @@ const ProductsList: React.FunctionComponent = () => {
               price={product.priceBaseAmount}
               basePrice={product.priceFinalAmount}
               otherVendorNames={product.otherVendors}
-              unitPrice={`${product.unitPriceFinalAmount}/${product.unitPriceUnit} `}
+              unitPrice={`${product.unitPriceFinalAmount.toFixed(2)}/${product.unitPriceUnit} `}
               label="Soodsaim valik"
               vendorName={product.vendor}
             />
@@ -54,9 +53,7 @@ const ProductsList: React.FunctionComponent = () => {
       <PaginationBar
         page={page}
         totalPages={data?.data.totalPages ?? 1}
-        limit={limit}
         onPageChange={handlePageChange}
-        onLimitChange={handleLimitChange}
       />
     </React.Fragment>
   );

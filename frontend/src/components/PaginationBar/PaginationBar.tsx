@@ -8,23 +8,13 @@ import './styles.css';
 interface PaginationBarProps {
   page: number;
   totalPages: number;
-  limit: number;
   onPageChange: (page: number) => void;
-  onLimitChange: (limit: number) => void;
 }
-
-const DEFAULT_LIMIT_OPTIONS = [
-  { label: '20', value: 20 },
-  { label: '50', value: 50 },
-  { label: '100', value: 100 },
-];
 
 const PaginationBar: React.FunctionComponent<PaginationBarProps> = ({
   page,
   totalPages,
-  limit,
   onPageChange,
-  onLimitChange,
 }) => {
   const sentinelRef = React.useRef<HTMLDivElement>(null);
   const barRef = React.useRef<HTMLDivElement>(null);
@@ -52,12 +42,6 @@ const PaginationBar: React.FunctionComponent<PaginationBarProps> = ({
           page={page}
           totalPages={totalPages}
           onPageChange={onPageChange}
-        />
-        <SelectDropdown
-          options={DEFAULT_LIMIT_OPTIONS}
-          placeholder="Toodet lehel"
-          value={limit}
-          onChange={(e) => onLimitChange(Number(e.target.value))}
         />
       </div>
       <div ref={sentinelRef} className="pagination-bar__sentinel" />

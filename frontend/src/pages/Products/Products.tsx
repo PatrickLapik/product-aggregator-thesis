@@ -16,7 +16,7 @@ const Products: React.FunctionComponent = () => {
 
   return (
     <React.Fragment>
-      <Block>
+      <Block style={{ width: 'fit-content' }}>
         <Well direction="column" gap="lg">
           <Separator text="Tooted" />
           <React.Suspense

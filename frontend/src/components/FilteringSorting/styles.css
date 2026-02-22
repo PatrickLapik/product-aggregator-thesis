@@ -1,0 +1,22 @@
+.filtering-sorting__container {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  border-radius: var(--radius);
+  width: 22rem;
+  margin-left: auto;
+  height: fit-content;
+  padding: var(--space-md);
+  position: sticky;
+  top: 12rem;
+  gap: var(--space-md);
+  transition: box-shadow 0.2s cubic-bezier(0.215, 0.610, 0.355, 1);
+}
+
+html.dark .filtering-sorting__container:hover {
+  box-shadow: 0px 4px 12px oklch(80.78% 0.00009 271.152 / 0.1);
+}
+
+.filtering-sorting__container:hover {
+  box-shadow: 0px 12px 18px oklch(0% 0 0 / 0.1);
+}

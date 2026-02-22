@@ -6,9 +6,10 @@
   box-shadow: var(--shadow);
   border-top: 1px solid var(--highlight);
   padding: var(--space-md);
+  grid-template-rows: 5fr 2fr 1fr;
   width: 100%;
   transition: box-shadow 0.2s ease;
-  height: 20rem;
+  height: 24rem;
 }
 
 html.dark .product-card:hover {
