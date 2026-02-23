@@ -13,6 +13,7 @@ public record ProductsGetAllRequest(
     int? Page,
     int? Limit,
     string? Category,
+    string? Search,
     ProductSortableFields? Sort = ProductSortableFields.Title,
     SortOrder? Order = SortOrder.Asc
 ) : IRequest<PaginatedResult<ProductDto>>;
@@ -56,10 +57,6 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
         var order = request.Order?.GetDisplayName() ?? "Asc";
 
         var sql = $"""
-            SELECT COUNT(DISTINCT p."Id") AS "TotalItems",
-                CEIL(COUNT(DISTINCT p."Id")::decimal / @Limit) AS "TotalPages"
-            FROM "Products" p;
-
             WITH price_ranking AS (
                 SELECT vp."ProductId",
                     vp."Url",
@@ -87,6 +84,8 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 wp.*,
                 v."Name" AS "VendorName",
                 m."Key" AS "ImageKey",
+                COUNT(*) OVER() AS "TotalItems",
+                CEIL(COUNT(*) OVER()::decimal / @Limit) AS "TotalPages",
                 ROUND(ua."Amount" * mu."ConversionFactor", 3) AS "VolumeAmount",
                 mu."BaseUnit" AS "VolumeUnit",
                 v."Name" AS "VendorName",
@@ -103,15 +102,25 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
                 LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
                 LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
-            ORDER BY {sortField} {order}
+            WHERE 
+                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.1)
+            ORDER BY 
+                CASE WHEN @Search IS NOT NULL THEN
+                    similarity(wp."Name", @Search) END DESC,
+                {sortField} {order}
             LIMIT @Limit 
             OFFSET (@Page - 1) * @Limit;
             """;
 
-        using var multi = await _db.QueryMultipleAsync(sql, new { request.Page, request.Limit });
-
-        var pagedMeta = await multi.ReadFirstAsync<PaginatedResult>();
-        var productRows = (await multi.ReadAsync<ProductRow>()).ToList();
+        var productRows = await _db.QueryAsync<ProductRow>(
+            sql,
+            new
+            {
+                request.Page,
+                request.Limit,
+                request.Search,
+            }
+        );
 
         return new PaginatedResult<ProductDto>
         {
@@ -133,15 +142,15 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                     );
                 })
                 .ToList(),
-            TotalPages = pagedMeta.TotalPages,
-            TotalItems = pagedMeta.TotalItems,
+            TotalPages = productRows.FirstOrDefault()?.TotalPages ?? 0,
+            TotalItems = productRows.FirstOrDefault()?.TotalItems ?? 0,
             Page = request.Page ?? 1,
             Limit = request.Limit ?? 20,
         };
     }
 }
 
-public class ProductRow
+public class ProductRow : PaginatedResult
 {
     public Guid ProductId { get; set; }
     public string Url { get; set; } = "";

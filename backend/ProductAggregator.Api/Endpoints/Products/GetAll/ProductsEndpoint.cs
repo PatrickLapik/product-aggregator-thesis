@@ -6,6 +6,7 @@ using ProductAggregator.Api.Endpoints.Common.Enums;
 using ProductAggregator.Application.Common.Enums;
 using ProductAggregator.Application.Features.Common;
 using ProductAggregator.Application.Features.Products.Queries.GetAll;
+using Quartz.Util;
 
 namespace ProductAggregator.Api.Endpoints.Products.GetAll;
 
@@ -19,6 +20,7 @@ public class ProductsRequest
     public string? Category { get; init; }
     public SortOrder? Order { get; init; }
     public ProductSortableFields? Field { get; init; }
+    public string? Search { get; init; }
 }
 
 [DisplayName("ProductListItem")]
@@ -55,7 +57,14 @@ public class GetAllProductsEndpoint(IMediator mediator)
     public override async Task HandleAsync(ProductsRequest req, CancellationToken ct)
     {
         var products = await _mediator.Send(
-            new ProductsGetAllRequest(req.Page, req.Limit, req.Category, req.Field, req.Order),
+            new ProductsGetAllRequest(
+                Page: req.Page,
+                Limit: req.Limit,
+                Category: req.Category,
+                Search: req.Search?.TrimEmptyToNull(),
+                Sort: req.Field,
+                Order: req.Order
+            ),
             ct
         );
 
