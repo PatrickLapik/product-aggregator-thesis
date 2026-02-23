@@ -12,4 +12,7 @@ public enum ProductSortableFields
 
     [Display(Name = "Title")]
     Title = 2,
+
+    [Display(Name = "Importance")]
+    Importance = 3,
 }

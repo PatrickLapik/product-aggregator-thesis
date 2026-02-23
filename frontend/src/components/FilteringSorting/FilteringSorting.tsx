@@ -19,6 +19,10 @@ const DEFAULT_LIMIT_OPTIONS = [
 
 const SORT_PRESETS = [
   {
+    label: 'Olulisus',
+    value: `${ProductSortableFields.Importance}|${SortOrder.Desc}`,
+  },
+  {
     label: 'Hind kasvav',
     value: `${ProductSortableFields.Price}|${SortOrder.Asc}`,
   },

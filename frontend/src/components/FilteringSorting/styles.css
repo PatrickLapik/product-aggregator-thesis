@@ -6,5 +6,5 @@
   height: fit-content;
   padding: var(--space-md);
   gap: var(--space-md);
-  
+  box-shadow: var(--shadow);
 }

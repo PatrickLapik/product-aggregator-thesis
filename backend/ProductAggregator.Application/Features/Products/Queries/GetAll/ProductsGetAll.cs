@@ -51,10 +51,16 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
             ProductSortableFields.Price => "wp.\"PriceFinalAmount\"",
             ProductSortableFields.UnitPrice => "wp.\"UnitPriceFinalAmount\"",
             ProductSortableFields.Title => "wp.\"Name\"",
+            ProductSortableFields.Importance => null,
             _ => "wp.\"Name\"",
         };
 
         var order = request.Order?.GetDisplayName() ?? "Asc";
+
+        if (request.Sort == ProductSortableFields.Importance)
+            order = null;
+
+        var orderByClause = $"{sortField} {(order is not null ? order + "," : "")}";
 
         var sql = $"""
             WITH price_ranking AS (
@@ -103,11 +109,11 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
                 LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
             WHERE 
-                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.1)
+                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.2)
             ORDER BY 
+                {orderByClause}
                 CASE WHEN @Search IS NOT NULL THEN
-                    similarity(wp."Name", @Search) END DESC,
-                {sortField} {order}
+                    similarity(wp."Name", @Search) END DESC
             LIMIT @Limit 
             OFFSET (@Page - 1) * @Limit;
             """;

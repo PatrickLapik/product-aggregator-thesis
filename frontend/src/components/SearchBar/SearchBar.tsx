@@ -11,6 +11,8 @@ import Button from '../ui/Button/Button';
 import { Search } from 'lucide-react';
 import Row from '../ui/Row/Row';
 import { useRouter } from 'next/navigation';
+import { keepPreviousData } from '@tanstack/react-query';
+import { ProductSortableFields } from '@/api/model';
 
 const SearchBar: React.FunctionComponent = () => {
   const {
@@ -18,8 +20,8 @@ const SearchBar: React.FunctionComponent = () => {
   } = useProductsParams();
 
   const getProducts = useGetAllProducts(
-    { search: searchBar, limit: 10 },
-    { query: { enabled: false } },
+    { search: searchBar, field: ProductSortableFields.Importance, limit: 10 },
+    { query: { enabled: false, placeholderData: keepPreviousData } },
   );
   const debouncedGetProducts = useDebouncer(getProducts.refetch, { wait: 500 });
 
@@ -30,9 +32,11 @@ const SearchBar: React.FunctionComponent = () => {
     if (e.target.value.length >= 3) debouncedGetProducts.maybeExecute();
   };
 
-  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSearchSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.replace(`/products?search=${encodeURIComponent(searchBar)}&searchBar=${encodeURIComponent(searchBar)}`);
+    router.replace(
+      `/products?search=${encodeURIComponent(searchBar)}&searchBar=${encodeURIComponent(searchBar)}`,
+    );
   };
 
   const searchResults = getProducts.data?.data.items || [];
@@ -42,6 +46,7 @@ const SearchBar: React.FunctionComponent = () => {
       <form onSubmit={handleSearchSubmit}>
         <Row>
           <Input
+            id="search-input"
             type="text"
             placeholder="Otsi tooteid..."
             className="expand mobile"

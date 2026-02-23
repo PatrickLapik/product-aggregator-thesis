@@ -8,15 +8,27 @@
 .search-bar__results__container {
   position: absolute;
   width: 100%;
-  padding: var(--space-md);
   background-color: var(--bg);
   top: 3.5rem;
   border-radius: var(--radius);
+  opacity: 0;
+  padding: var(--space-sm);
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+
+.search-bar__component:focus-within .search-bar__results__container {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .search-bar__results {
-  height: clamp(20rem, 30vh + .1rem, 40rem);
-  overflow: scroll;
+  max-height: clamp(10rem, 30vh, 20rem);
+  overflow-y: auto;
   display: grid;
   gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius);
 }
