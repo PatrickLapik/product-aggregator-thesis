@@ -6,7 +6,7 @@ import ItemGrid from '../ui/ItemGrid/ItemGrid';
 import ProductCard from '../ProductCard/ProductCard';
 import Separator from '../ui/Separator/Separator';
 import PaginationBar from '../PaginationBar/PaginationBar';
-import { useProductsPageParams } from '../hooks/useProductsPageParams';
+import { useProductsParams } from '../hooks/useProductsParams';
 
 const ProductsList: React.FunctionComponent = () => {
   const {
@@ -14,7 +14,8 @@ const ProductsList: React.FunctionComponent = () => {
     limit: [limit],
     order: [order],
     field: [field],
-  } = useProductsPageParams();
+    search: [search]
+  } = useProductsParams();
 
   const handlePageChange = (page: number) => {
     setPage(page);
@@ -24,7 +25,8 @@ const ProductsList: React.FunctionComponent = () => {
     page,
     limit,
     order,
-    field
+    field,
+    search
   });
 
   const products = data?.data.items ?? [];

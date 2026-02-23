@@ -2,14 +2,13 @@
 
 import * as React from 'react';
 import SelectDropdown from '../ui/SelectDropdown/SelectDropdown';
-import { useProductsPageParams } from '../hooks/useProductsPageParams';
+import { useProductsParams } from '../hooks/useProductsParams';
 import Label from '../ui/Label/Label';
 import './styles.css';
 import { ProductSortableFields, SortOrder } from '@/api/model';
 import FormField from '../FormField/FormField';
 import Collapsible from '../ui/Collapsible/Collabsible';
 import { Filter } from 'lucide-react';
-import { parseAsBoolean, useQueryState } from 'nuqs';
 import FormLayout from '../ui/FormLayout/FormLayout';
 
 const DEFAULT_LIMIT_OPTIONS = [
@@ -45,22 +44,30 @@ const SORT_PRESETS = [
   },
 ];
 
+const FILTERING_SORTING_OPEN_KEY = 'filteringSortingOpen';
+
 const FilteringSorting: React.FunctionComponent = () => {
   const {
     limit: [limit, setLimit],
     order: [order, setOrder],
     field: [field, setField],
-  } = useProductsPageParams();
+  } = useProductsParams();
 
-  const [openCollapsible, setOpenCollapsible] = useQueryState(
-    'filtersOpen',
-    parseAsBoolean.withDefault(true),
-  );
+  const [openCollapsible, setOpenCollapsible] = React.useState(false);
+
+  React.useEffect(() => {
+    const saved = localStorage.getItem(FILTERING_SORTING_OPEN_KEY) === 'true';
+    setOpenCollapsible(saved);
+  }, []);
 
   const handleToggleCollapsible = (
     e: React.ToggleEvent<HTMLDetailsElement>,
   ) => {
     setOpenCollapsible(e.currentTarget.open);
+    localStorage.setItem(
+      FILTERING_SORTING_OPEN_KEY,
+      e.currentTarget.open.toString(),
+    );
   };
 
   const handleSortPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

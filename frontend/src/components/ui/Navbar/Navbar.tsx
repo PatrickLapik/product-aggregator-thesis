@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import './styles.css';
 import Well from '../Well/Well';
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher';
+import SearchBar from '@/components/SearchBar/SearchBar';
 
 interface Navlink {
   id: string;
@@ -21,13 +22,14 @@ interface NavbarProps {
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
   return (
     <Well className={clsx('navigation', props.className)}>
-      <div className='navigation-links'>
+      <div className="navigation-links">
         {props.links.map((link) => (
           <Link key={link.id} href={link.href}>
             {link.label}
           </Link>
         ))}
       </div>
+      <SearchBar />
       <ThemeSwitcher />
     </Well>
   );

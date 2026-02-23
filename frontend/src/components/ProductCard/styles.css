@@ -160,3 +160,54 @@ html.dark .product-card__bottom--discount {
   font-weight: 500;
   margin-top: 2px;
 }
+
+
+.product__search-result {
+  display: flex;
+  background-color: var(--bg-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-sm);
+  align-items: start;
+  gap: var(--space-sm);
+}
+
+.product__search-result__price-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.product__search-result__price-area .product-card__price {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.product__search-result__price-area .product-card__unit-price {
+  font-size: 0.85rem;
+}
+
+.product__search-result__name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.product__search-result__image__wrapper {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+.product__search-result__vendors {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--space-sm, 0.5rem);
+  flex-wrap: wrap;
+  align-items: center;
+}

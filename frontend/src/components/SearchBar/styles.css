@@ -1,0 +1,22 @@
+.search-bar__component {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 1rem;
+}
+
+.search-bar__results__container {
+  position: absolute;
+  width: 100%;
+  padding: var(--space-md);
+  background-color: var(--bg);
+  top: 3.5rem;
+  border-radius: var(--radius);
+}
+
+.search-bar__results {
+  height: clamp(20rem, 30vh + .1rem, 40rem);
+  overflow: scroll;
+  display: grid;
+  gap: var(--space-sm);
+}

@@ -7,13 +7,13 @@ import Separator from '@/components/ui/Separator/Separator';
 import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
 import ProductsList from '@/components/ProductsList/ProductsList';
-import { useProductsPageParams } from '@/components/hooks/useProductsPageParams';
+import { useProductsParams } from '@/components/hooks/useProductsParams';
 import FilteringSorting from '@/components/FilteringSorting/FilteringSorting';
 
 const Products: React.FunctionComponent = () => {
   const {
     limit: [limit],
-  } = useProductsPageParams();
+  } = useProductsParams();
 
   return (
     <React.Fragment>

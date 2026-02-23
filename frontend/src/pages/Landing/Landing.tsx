@@ -9,22 +9,24 @@ import { Search } from 'lucide-react';
 import Row from '@/components/ui/Row/Row';
 import VendorMarquee from '@/components/VendorMarquee/VendorMarquee';
 import Separator from '@/components/ui/Separator/Separator';
+import SearchBar from '@/components/SearchBar/SearchBar';
 
 const Landing: React.FunctionComponent = () => {
   return (
     <React.Fragment>
       <Block style={{ textAlign: 'center' }}>
-        <Well gap='xl' direction='column'>
+        <Well gap="xl" direction="column">
           <h1>Odavamalt</h1>
           <p>Leia parim hind lemmikutele toidukaupadele</p>
           <Row>
             <Input className="expand" placeholder="Otsi ägedat toodet" />
-            <Button icon={Search} size="md" className="expand-mobile">
+            <Button icon={Search} size="md">
               Otsi
             </Button>
           </Row>
-          <Separator text='Poodides' />
+          <Separator text="Poodides" />
           <VendorMarquee />
+          <SearchBar />
         </Well>
       </Block>
     </React.Fragment>

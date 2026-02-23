@@ -6,9 +6,11 @@ import clsx from 'clsx';
 import Image from 'next/image';
 import VendorPill, { VendorName } from '../VendorPill/VendorPill';
 import Link from 'next/link';
+import { ProductListItem } from '@/api/model';
 
 type ProductCardComponent = React.FunctionComponent<ProductCardProps> & {
   Skeleton: React.FunctionComponent;
+  SearchResult: React.FunctionComponent<ProductSearchResultProps>;
 };
 
 interface ProductCardProps {
@@ -103,5 +105,58 @@ const Skeleton: React.FunctionComponent = () => {
 };
 
 ProductCard.Skeleton = Skeleton;
+
+interface ProductSearchResultProps {
+  product: ProductListItem;
+}
+
+const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
+  product,
+}) => {
+  const allVendors = [
+    product.vendor,
+    ...(product.otherVendors || []),
+  ] as VendorName[];
+
+  return (
+    <Link href={`/products/${product.name}`}>
+      <article className="product__search-result">
+        <div className="product__search-result__image__wrapper">
+          {product.imageUrl && (
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              className="product-card__image"
+              width={100}
+              height={100}
+              placeholder="empty"
+            />
+          )}
+        </div>
+
+        <div className="product__search-result__price-area">
+          <div className="product-card__prices">
+            <span className="product-card__price">
+              €{product.priceFinalAmount.toFixed(2)}
+            </span>
+          </div>
+          <span className="product-card__unit-price">
+            {product.unitPriceFinalAmount}/{product.unitPriceUnit}
+          </span>
+        </div>
+
+        <h6 className="product__search-result__name">{product.name}</h6>
+
+        <div className="product__search-result__vendors">
+          {allVendors.map((vendor) => (
+            <VendorPill key={vendor} vendor={vendor} />
+          ))}
+        </div>
+      </article>
+    </Link>
+  );
+};
+
+ProductCard.SearchResult = SearchResult;
 
 export default ProductCard;
