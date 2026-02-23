@@ -7,6 +7,10 @@ import Label from '../ui/Label/Label';
 import './styles.css';
 import { ProductSortableFields, SortOrder } from '@/api/model';
 import FormField from '../FormField/FormField';
+import Collapsible from '../ui/Collapsible/Collabsible';
+import { Filter } from 'lucide-react';
+import { parseAsBoolean, useQueryState } from 'nuqs';
+import FormLayout from '../ui/FormLayout/FormLayout';
 
 const DEFAULT_LIMIT_OPTIONS = [
   { label: '20', value: 20 },
@@ -14,15 +18,31 @@ const DEFAULT_LIMIT_OPTIONS = [
   { label: '100', value: 100 },
 ];
 
-const DEFAULT_ORDER_OPTIONS = [
-  { label: 'Tõusev', value: SortOrder.Asc },
-  { label: 'Langev', value: SortOrder.Desc },
-];
-
-const DEFAULT_FIELD_OPTIONS = [
-  { label: 'Hind', value: ProductSortableFields.Price },
-  { label: 'Nimi', value: ProductSortableFields.Title },
-  { label: 'Ühiku hind', value: ProductSortableFields.UnitPrice },
+const SORT_PRESETS = [
+  {
+    label: 'Hind kasvav',
+    value: `${ProductSortableFields.Price}|${SortOrder.Asc}`,
+  },
+  {
+    label: 'Hind kahanev',
+    value: `${ProductSortableFields.Price}|${SortOrder.Desc}`,
+  },
+  {
+    label: 'Ühiku hind kasvav',
+    value: `${ProductSortableFields.UnitPrice}|${SortOrder.Asc}`,
+  },
+  {
+    label: 'Ühiku hind kahanev',
+    value: `${ProductSortableFields.UnitPrice}|${SortOrder.Desc}`,
+  },
+  {
+    label: 'Nimi kasvav',
+    value: `${ProductSortableFields.Title}|${SortOrder.Asc}`,
+  },
+  {
+    label: 'Nimi kahanev',
+    value: `${ProductSortableFields.Title}|${SortOrder.Desc}`,
+  },
 ];
 
 const FilteringSorting: React.FunctionComponent = () => {
@@ -32,43 +52,59 @@ const FilteringSorting: React.FunctionComponent = () => {
     field: [field, setField],
   } = useProductsPageParams();
 
+  const [openCollapsible, setOpenCollapsible] = useQueryState(
+    'filtersOpen',
+    parseAsBoolean.withDefault(true),
+  );
+
+  const handleToggleCollapsible = (
+    e: React.ToggleEvent<HTMLDetailsElement>,
+  ) => {
+    setOpenCollapsible(e.currentTarget.open);
+  };
+
+  const handleSortPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const [fieldValue, orderValue] = e.target.value.split('|');
+    setField(fieldValue as ProductSortableFields);
+    setOrder(orderValue as SortOrder);
+  };
+
+  const currentSortValue = `${field}|${order}`;
+
   return (
-    <div className="filtering-sorting__container">
-      <h5>Filtrid, sortimine</h5>
-      <FormField>
-        <Label htmlFor="limit-dropdown" text="Toodete kogus lehel" />
-        <SelectDropdown
-          id="limit-dropdown"
-          name="limitDropdown"
-          options={DEFAULT_LIMIT_OPTIONS}
-          placeholder="Toodet lehel"
-          value={limit}
-          onChange={(e) => setLimit(Number(e.target.value))}
-        />
-      </FormField>
-      <FormField>
-        <Label htmlFor="sortorder-dropdown" text="Järjestus" />
-        <SelectDropdown
-          id="sortorder-dropdown"
-          name="sortOrderDropdown"
-          options={DEFAULT_ORDER_OPTIONS}
-          placeholder="Sortimise järjestus"
-          value={order}
-          onChange={(e) => setOrder(e.target.value as SortOrder)}
-        />
-      </FormField>
-      <FormField>
-        <Label htmlFor="sortfield-dropdown" text="Sortimise väli" />
-        <SelectDropdown
-          id="sortfield-dropdown"
-          name="sortFieldDropdown"
-          options={DEFAULT_FIELD_OPTIONS}
-          placeholder="Sortimise väli"
-          value={field}
-          onChange={(e) => setField(e.target.value as ProductSortableFields)}
-        />
-      </FormField>
-    </div>
+    <Collapsible
+      open={openCollapsible}
+      title="Filtrid ja sortimine"
+      onToggle={handleToggleCollapsible}
+      icon={Filter}
+    >
+      <div className="filtering-sorting__container">
+        <FormLayout>
+          <FormField>
+            <Label htmlFor="limit-dropdown" text="Toodete kogus lehel" />
+            <SelectDropdown
+              id="limit-dropdown"
+              name="limitDropdown"
+              options={DEFAULT_LIMIT_OPTIONS}
+              placeholder="Toodet lehel"
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField>
+            <Label htmlFor="sortpreset-dropdown" text="Järjestus" />
+            <SelectDropdown
+              id="sortpreset-dropdown"
+              name="sortPresetDropdown"
+              options={SORT_PRESETS}
+              placeholder="Järjesta"
+              value={currentSortValue}
+              onChange={handleSortPresetChange}
+            />
+          </FormField>
+        </FormLayout>
+      </div>
+    </Collapsible>
   );
 };
 
