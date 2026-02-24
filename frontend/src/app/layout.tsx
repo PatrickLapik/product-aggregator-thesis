@@ -24,16 +24,6 @@ export default function RootLayout({
                 label: 'Avaleht',
                 href: '/',
               },
-              {
-                id: '2',
-                label: 'Tooted',
-                href: '/products',
-              },
-              {
-                id: '3',
-                label: 'Kategooriad',
-                href: '/categories',
-              }
             ]}
           />
         }

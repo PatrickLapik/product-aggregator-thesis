@@ -2,6 +2,11 @@
   display: grid;
   gap: var(--space-md);
   color: var(--text);
+  background-color: var(--bg);
+  padding: var(--space-md);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  align-items: center;
 }
 
 .collapsible__summary {
@@ -11,6 +16,7 @@
   align-items: center;
   font-weight: 500;
   gap: var(--space-sm);
+  height: 100%;
 }
 
 .collapsible__component::-webkit-details-marker {

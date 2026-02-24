@@ -109,7 +109,7 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
                 LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
             WHERE 
-                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.2)
+                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.15)
             ORDER BY 
                 {orderByClause}
                 CASE WHEN @Search IS NOT NULL THEN

@@ -21,7 +21,7 @@ interface NavbarProps {
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
   return (
-    <Well className={clsx('navigation', props.className)}>
+    <Well gap='2xl' className={clsx('navigation', props.className)}>
       <div className="navigation-links">
         {props.links.map((link) => (
           <Link key={link.id} href={link.href}>

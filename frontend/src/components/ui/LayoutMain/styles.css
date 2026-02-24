@@ -16,10 +16,10 @@
     margin: auto;
     min-height: 5rem;
     grid-area: nav;
-    background-color: var(--bg-light);
+    background-color: var(--bg);
     border-radius: var(--radius);
     width: 100%;
-    border-bottom: 1px solid var(--border-muted);
+    box-shadow: var(--shadow);
 }
 
 .main-content {

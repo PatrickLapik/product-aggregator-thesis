@@ -1,18 +1,20 @@
 services:
-  # frontend:
-  #   build:
-  #     context: .
-  #     dockerfile: docker/frontend.dockerfile
-  #   container_name: aggregator-frontend
-  #   working_dir: "/frontend"
-  #   env_file:
-  #     - ./frontend/.env
-  #   ports:
-  #     - "${FRONTEND_PORT:-3000}:${FRONTEND_PORT:-3000}"
-  #   restart: unless-stopped
-  #   command: npm run dev
-  #   volumes:
-  #     - ./frontend:/frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.dockerfile
+    container_name: aggregator-frontend
+    working_dir: "/frontend"
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "${FRONTEND_PORT:-3000}:${FRONTEND_PORT:-3000}"
+    restart: unless-stopped
+    command: npm run dev
+    volumes:
+      - ./frontend:/frontend
+    profiles:
+      - full
 
   backend:
     build:
@@ -26,7 +28,7 @@ services:
     ports:
       - "${BACKEND_PORT:-5000}:${BACKEND_PORT:-5000}"
     restart: unless-stopped
-    command: dotnet watch run --project ProductAggregator.Api
+    command: bash -c "dotnet run --project ProductAggregator.Api"
     volumes:
       - ./backend:/backend
       - /backend/ProductAggregator.Api/bin
@@ -41,6 +43,7 @@ services:
       - /backend/ProductAggregator.Test/obj
     profiles:
       - backend
+      - full
 
   db:
     image: pgvector/pgvector:pg18-trixie
@@ -63,6 +66,9 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
       - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    profiles:
+      - full
+      - infra
 
   ollama:
     image: ollama/ollama:rocm
@@ -86,7 +92,9 @@ services:
       - ollama:/root/.ollama
     profiles:
       - ollama
-  
+      - full
+      - infra
+
   rabbitmq:
     image: rabbitmq:4.2.2-management
     container_name: aggregator-message-brocker
@@ -101,29 +109,35 @@ services:
       - "15672:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
-  
+    profiles:
+      - full
+      - infra
+
   n8n:
     image: docker.n8n.io/n8nio/n8n
     container_name: aggregator-n8n
     restart: unless-stopped
     hostname: aggregator-n8n
     environment:
-     GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Europe/Tallinn}
-     TZ: ${TZ:-Europe/Tallinn}
-     N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: ${N8N_ENFORCE_SETTINGS_FILE_PERMISSION:-true} 
-     N8N_RUNNERS_ENABLED: ${N8N_RUNNERS_ENABLED:-true}
-     DB_TYPE: postgresdb
-     DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME:-n8n}
-     DB_POSTGRESDB_HOST: db
-     DB_POSTGRESDB_PORT: ${POSTGRES_PORT:-5432}
-     DB_POSTGRESDB_USER: ${N8N_DB_USER:-n8n}
-     DB_POSTGRESDB_SCHEMA: public
-     DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n_password}
-     NODE_FUNCTION_ALLOW_EXTERNAL: ${N8N_NODE_FUNCTION_ALLOW_BUILTIN:-cheerio}
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Europe/Tallinn}
+      TZ: ${TZ:-Europe/Tallinn}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: ${N8N_ENFORCE_SETTINGS_FILE_PERMISSION:-true}
+      N8N_RUNNERS_ENABLED: ${N8N_RUNNERS_ENABLED:-true}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME:-n8n}
+      DB_POSTGRESDB_HOST: db
+      DB_POSTGRESDB_PORT: ${POSTGRES_PORT:-5432}
+      DB_POSTGRESDB_USER: ${N8N_DB_USER:-n8n}
+      DB_POSTGRESDB_SCHEMA: public
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n_password}
+      NODE_FUNCTION_ALLOW_EXTERNAL: ${N8N_NODE_FUNCTION_ALLOW_BUILTIN:-cheerio}
     ports:
       - "${N8N_PORT:-5678}:${N8N_PORT:-5678}"
     volumes:
       - n8n-data:/home/node/.n8n
+    profiles:
+      - full
+      - infra
 
 volumes:
   ollama:
