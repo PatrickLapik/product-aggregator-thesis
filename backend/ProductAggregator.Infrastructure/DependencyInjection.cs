@@ -54,13 +54,13 @@ public static class DependencyInjection
         services.AddChatClient(sp =>
         {
             var factory = sp.GetRequiredService<IAIClientFactory>();
-            return factory.CreateChatClient();
+            return factory.CreateChatClient().GetAwaiter().GetResult();
         });
 
         services.AddEmbeddingGenerator(sp =>
         {
             var factory = sp.GetRequiredService<IAIClientFactory>();
-            return factory.CreateEmbeddingGenerator();
+            return factory.CreateEmbeddingGenerator().GetAwaiter().GetResult();
         });
 
         services.AddSingleton<IAmazonS3>(sp =>

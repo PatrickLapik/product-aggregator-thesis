@@ -373,6 +373,29 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vendors");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111100"),
+                            LogoUrl = "/vendors/rimi-logo.svg",
+                            Name = "rimi",
+                            WebsiteUrl = "https://www.rimi.ee"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222100"),
+                            LogoUrl = "/vendors/selver-logo.svg",
+                            Name = "selver",
+                            WebsiteUrl = "https://www.selver.ee"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333332100"),
+                            LogoUrl = "/vendors/prisma-logo.svg",
+                            Name = "prisma",
+                            WebsiteUrl = "https://www.prismamarket.ee"
+                        });
                 });
 
             modelBuilder.Entity("ProductAggregator.Domain.Entities.VendorProductAggregate.VendorProduct", b =>

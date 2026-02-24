@@ -9,19 +9,19 @@ namespace ProductAggregator.Infrastructure.AI;
 
 public interface IAIClientFactory
 {
-    IChatClient CreateChatClient();
-    IEmbeddingGenerator<string, Embedding<float>> CreateEmbeddingGenerator();
+    Task<IChatClient> CreateChatClient();
+    Task<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGenerator();
 }
 
 public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFactory
 {
     private readonly AIClientOptions _options = options.Value;
 
-    public IChatClient CreateChatClient()
+    public async Task<IChatClient> CreateChatClient()
     {
         return _options.Chat.Provider switch
         {
-            AIProviderType.Ollama => CreateOllamaChatClient(_options.Chat),
+            AIProviderType.Ollama => await CreateOllamaChatClientAsync(_options.Chat),
             AIProviderType.OpenAI => CreateOpenAIChatClient(_options.Chat),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(_options.Chat.Provider),
@@ -30,11 +30,11 @@ public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFacto
         };
     }
 
-    public IEmbeddingGenerator<string, Embedding<float>> CreateEmbeddingGenerator()
+    public async Task<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGenerator()
     {
         return _options.Embedding.Provider switch
         {
-            AIProviderType.Ollama => CreateOllamaEmbeddingGenerator(_options.Embedding),
+            AIProviderType.Ollama => await CreateOllamaEmbeddingGenerator(_options.Embedding),
             AIProviderType.OpenAI => CreateOpenAIEmbeddingGenerator(_options.Embedding),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(_options.Embedding.Provider),
@@ -43,12 +43,23 @@ public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFacto
         };
     }
 
-    private static OllamaApiClient CreateOllamaChatClient(ChatClientOptions options)
+    private static async Task<OllamaApiClient> CreateOllamaChatClientAsync(
+        ChatClientOptions options
+    )
     {
         if (string.IsNullOrEmpty(options.BaseUrl))
             throw new InvalidOperationException("BaseUrl is required for Ollama provider");
 
-        return new OllamaApiClient(new Uri(options.BaseUrl), options.Model);
+        var client = new OllamaApiClient(new Uri(options.BaseUrl), options.Model);
+
+        await foreach (var response in client.PullModelAsync(options.Model))
+        {
+            Console.WriteLine(
+                $"{response?.Status}. Progress: {response?.Completed}/{response?.Total}"
+            );
+        }
+
+        return client;
     }
 
     private static IChatClient CreateOpenAIChatClient(ChatClientOptions options)
@@ -70,12 +81,23 @@ public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFacto
         return client;
     }
 
-    private static OllamaApiClient CreateOllamaEmbeddingGenerator(EmbeddingClientOptions options)
+    private static async Task<OllamaApiClient> CreateOllamaEmbeddingGenerator(
+        EmbeddingClientOptions options
+    )
     {
         if (string.IsNullOrEmpty(options.BaseUrl))
             throw new InvalidOperationException("BaseUrl is required for Ollama provider");
 
-        return new OllamaApiClient(new Uri(options.BaseUrl), options.Model);
+        var client = new OllamaApiClient(new Uri(options.BaseUrl), options.Model);
+
+        await foreach (var response in client.PullModelAsync(options.Model))
+        {
+            Console.WriteLine(
+                $"{response?.Status}. Progress: {response?.Completed}/{response?.Total}"
+            );
+        }
+
+        return client;
     }
 
     private static IEmbeddingGenerator<string, Embedding<float>> CreateOpenAIEmbeddingGenerator(

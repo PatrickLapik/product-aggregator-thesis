@@ -4,6 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>7c6c6cce-c3ad-442e-b2fb-f9cc633713ea</UserSecretsId>
+    <ContainerRepository>backend-aggregator</ContainerRepository>
   </PropertyGroup>
 
   <ItemGroup>

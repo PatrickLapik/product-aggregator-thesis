@@ -2,10 +2,12 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FastEndpoints;
 using FastEndpoints.Swagger;
+using Microsoft.EntityFrameworkCore;
 using ProductAggregator.Api.Middleware;
 using ProductAggregator.Api.Swagger;
 using ProductAggregator.Application;
 using ProductAggregator.Infrastructure;
+using ProductAggregator.Infrastructure.Data;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -69,6 +71,12 @@ var app = builder.Build();
 app.UseCors();
 
 app.UseResponseCaching();
+
+await using var scope = app.Services.CreateAsyncScope();
+
+var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+await db.Database.MigrateAsync();
 
 app.UseFastEndpoints(c =>
 {

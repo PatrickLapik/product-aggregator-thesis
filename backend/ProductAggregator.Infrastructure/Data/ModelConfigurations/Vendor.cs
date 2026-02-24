@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Infrastructure.Data.Extensions;
 
@@ -14,5 +15,29 @@ public class VendorTypeConfiguration : IEntityTypeConfiguration<Vendor>
         builder.Property(e => e.WebsiteUrl).IsRequired();
 
         builder.HasShadowTimestamps();
+
+        builder.HasData(
+            new
+            {
+                Id = VendorId.From(Guid.Parse("11111111-1111-1111-1111-111111111100")),
+                Name = VendorName.From("rimi"),
+                WebsiteUrl = Url.From("https://www.rimi.ee"),
+                LogoUrl = "/vendors/rimi-logo.svg",
+            },
+            new
+            {
+                Id = VendorId.From(Guid.Parse("22222222-2222-2222-2222-222222222100")),
+                Name = VendorName.From("selver"),
+                WebsiteUrl = Url.From("https://www.selver.ee"),
+                LogoUrl = "/vendors/selver-logo.svg",
+            },
+            new
+            {
+                Id = VendorId.From(Guid.Parse("33333333-3333-3333-3333-333333332100")),
+                Name = VendorName.From("prisma"),
+                WebsiteUrl = Url.From("https://www.prismamarket.ee"),
+                LogoUrl = "/vendors/prisma-logo.svg",
+            }
+        );
     }
 }

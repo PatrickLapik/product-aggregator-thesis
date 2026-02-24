@@ -1,0 +1,112 @@
+services:
+  backend:
+    image: backend-aggregator:latest
+    container_name: aggregator-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=${BACKEND_DB_NAME};Username=${BACKEND_DB_USER};Password=${BACKEND_DB_PASSWORD}
+      - Cors__AllowedOrigins__0=${FRONTEND_URL}
+      - R2__AccountId=${R2_ACCOUNT_ID}
+      - R2__AccessKeyId=${R2_ACCESS_KEY_ID}
+      - R2__SecretAccessKey=${R2_SECRET_ACCESS_KEY}
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Port=${RABBITMQ_NODE_PORT}
+      - RabbitMQ__User=${RABBITMQ_DEFAULT_USER}
+      - RabbitMQ__Password=${RABBITMQ_DEFAULT_PASS}
+      - AI__Chat__ApiKey=${AI_CHAT_API_KEY}
+      - AI__Embedding__ApiKey=${AI_EMBEDDING_API_KEY}
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: pgvector/pgvector:pg18-trixie
+    container_name: aggregator-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+      # Backend database config
+      BACKEND_DB_USER: ${BACKEND_DB_USER}
+      BACKEND_DB_PASSWORD: ${BACKEND_DB_PASSWORD}
+      BACKEND_DB_NAME: ${BACKEND_DB_NAME}
+      # N8N database config
+      N8N_DB_USER: ${N8N_DB_USER}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_DB_NAME: ${N8N_DB_NAME}
+    volumes:
+      - db-data-prod:/var/lib/postgresql
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.17.0
+    container_name: ollama
+    volumes:
+      - ollama-prod:/root/.ollama
+
+  rabbitmq:
+    image: rabbitmq:4.2.4-alpine
+    container_name: aggregator-message-brocker
+    restart: unless-stopped
+    hostname: aggregator-message-brocker
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_NODE_PORT: ${RABBITMQ_NODE_PORT}
+    volumes:
+      - rabbitmq-data-prod:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: aggregator-n8n
+    restart: unless-stopped
+    hostname: aggregator-n8n
+    environment:
+      GENERIC_TIMEZONE: ${N8N_GENERIC_TIMEZONE}
+      TZ: ${N8N_TZ}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: ${N8N_ENFORCE_SETTINGS_FILE_PERMISSION}
+      N8N_RUNNERS_ENABLED: ${N8N_RUNNERS_ENABLED}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME}
+      DB_POSTGRESDB_HOST: ${POSTGRES_HOST}
+      DB_POSTGRESDB_PORT: ${POSTGRES_PORT}
+      DB_POSTGRESDB_USER: ${N8N_DB_USER}
+      DB_POSTGRESDB_SCHEMA: public
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      NODE_FUNCTION_ALLOW_EXTERNAL: ${N8N_NODE_FUNCTION_ALLOW_BUILTIN}
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "${N8N_PORT:-5678}:${N8N_PORT:-5678}"
+    volumes:
+      - n8n-data-prod:/home/node/.n8n
+
+volumes:
+  ollama-prod:
+  db-data-prod:
+  rabbitmq-data-prod:
+  n8n-data-prod:
