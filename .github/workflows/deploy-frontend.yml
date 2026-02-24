@@ -1,0 +1,52 @@
+name: Deploy to cloudflare pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        default: "development"
+        type: choice
+        options:
+          - development
+          - production
+
+env:
+  NODE_VERSION: "24"
+  FRONTEND_PATH: "frontend"
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: ${{ env.FRONTEND_PATH }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ env.FRONTEND_PATH }}
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: ${{ env.FRONTEND_PATH }}
+        run: npm run build
+        env:
+          BACKEND_OPENAPI_SPEC_URL: ${{ vars.OPEN_API_SPEC_PATH }}
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
+          
+      - name: Upload to Cloudflare pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ env.FRONTEND_PATH }}/out --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }}
