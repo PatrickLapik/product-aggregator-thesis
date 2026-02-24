@@ -24,10 +24,6 @@ jobs:
         with:
           dotnet-version: ${{ env. DOTNET_VERSION }}
 
-      - name: Restore packages
-        working-directory: ${{env.BACKEND_PATH}}
-        run: dotnet restore
-
       - name: Build image
         working-directory: ${{env.BACKEND_PATH}}
         run: dotnet publish --os linux --arch x64 /t:PublishContainer

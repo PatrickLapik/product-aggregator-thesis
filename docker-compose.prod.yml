@@ -1,6 +1,6 @@
 services:
   backend:
-    image: backend-aggregator:latest
+    image: ghcr.io/patricklapik/backend-aggregator:latest
     container_name: aggregator-backend
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
