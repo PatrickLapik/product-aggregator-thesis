@@ -1,7 +1,10 @@
+import { existsSync } from 'fs';
 import { defineConfig } from 'orval';
 import { loadEnvFile } from 'process';
 
-loadEnvFile('.env');
+if (existsSync('.env')) {
+  loadEnvFile('.env');
+}
 
 const openApiSpec = process.env.BACKEND_OPENAPI_SPEC ?? '';
 const backendBaseUrl = process.env.BACKEND_BASE_URL ?? '';
@@ -18,8 +21,8 @@ export default defineConfig({
         query: {
           useQuery: true,
           useSuspenseQuery: true,
-        }
-      }
+        },
+      },
     },
     input: {
       target: openApiSpec,

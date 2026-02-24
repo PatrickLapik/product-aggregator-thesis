@@ -41,7 +41,7 @@ jobs:
         working-directory: ${{ env.FRONTEND_PATH }}
         run: npm run build
         env:
-          BACKEND_OPENAPI_SPEC_URL: ${{ vars.OPEN_API_SPEC_PATH }}
+          BACKEND_OPENAPI_SPEC: ${{ vars.OPEN_API_SPEC_PATH }}
           BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
           
       - name: Upload to Cloudflare pages
