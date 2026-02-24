@@ -1,0 +1,52 @@
+name: Publish backend image to GHCR
+
+on:
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  BACKEND_PATH: "backend"
+  IMAGE_NAME: backend-aggregator
+
+jobs:
+  build_image:
+    name: Build and publish image
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        name: Setup dotnet
+        with:
+          dotnet-version: ${{ env. DOTNET_VERSION }}
+
+      - name: Restore packages
+        working-directory: ${{env.BACKEND_PATH}}
+        run: dotnet restore
+
+      - name: Build image
+        working-directory: ${{env.BACKEND_PATH}}
+        run: dotnet publish --os linux --arch x64 /t:PublishContainer
+
+      - name: Login to registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Push image
+        run: |
+          IMAGE_ID=ghcr.io/${{ github.repository_owner }}/$IMAGE_NAME
+
+          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
+
+          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
+
+          [[ "${{ github.ref }}" == "refs/tags/"* ]] && VERSION=$(echo $VERSION | sed -e 's/^v//')
+
+          [ "$VERSION" == "main" ] && VERSION=latest
+          echo IMAGE_ID=$IMAGE_ID
+          echo VERSION=$VERSION
+          docker tag $IMAGE_NAME $IMAGE_ID:$VERSION
+          docker push $IMAGE_ID:$VERSION
