@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { NuqsAdapter } from 'nuqs/adapters/next';
-import { LocalstorageProvider } from './LocalstorageProvider';
+import { LocalstorageProvider } from '@/components/Providers/LocalstorageProvider';
 
 const Providers: React.FunctionComponent<React.PropsWithChildren> = (props) => {
   const [queryClient] = React.useState(() => new QueryClient());

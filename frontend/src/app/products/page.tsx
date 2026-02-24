@@ -1,5 +1,4 @@
-import Products from '@/pages/Products/Products';
-import * as React from 'react';
+import Products from '@/pageComponents/Products/Products';
 
 export default function ProductsPage() {
   return <Products />;

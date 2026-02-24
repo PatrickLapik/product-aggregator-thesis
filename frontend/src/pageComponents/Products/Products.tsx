@@ -1,40 +1,25 @@
 'use client';
 
-import ProductCard from '@/components/ProductCard/ProductCard';
 import Block from '@/components/ui/Block/Block';
-import ItemGrid from '@/components/ui/ItemGrid/ItemGrid';
 import Separator from '@/components/ui/Separator/Separator';
 import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
 import ProductsList from '@/components/ProductsList/ProductsList';
-import { useProductsParams } from '@/components/hooks/useProductsParams';
 import FilteringSorting from '@/components/FilteringSorting/FilteringSorting';
 
 const Products: React.FunctionComponent = () => {
-  const {
-    limit: [limit],
-  } = useProductsParams();
-
   return (
-    <React.Fragment>
+    <React.Suspense>
       <Block>
         <Well direction="column" gap="lg">
           <FilteringSorting />
           <Separator text="Tooted" />
-          <React.Suspense
-            fallback={
-              <ItemGrid minItemWidth="280px">
-                {Array.from({ length: limit }).map((_, i) => (
-                  <ProductCard.Skeleton key={i} />
-                ))}
-              </ItemGrid>
-            }
-          >
+          <React.Suspense fallback={<ProductsList.Skeleton />}>
             <ProductsList />
           </React.Suspense>
         </Well>
       </Block>
-    </React.Fragment>
+    </React.Suspense>
   );
 };
 

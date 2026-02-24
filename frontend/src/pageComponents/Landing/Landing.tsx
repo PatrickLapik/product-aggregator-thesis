@@ -8,16 +8,14 @@ import Separator from '@/components/ui/Separator/Separator';
 
 const Landing: React.FunctionComponent = () => {
   return (
-    <React.Fragment>
-      <Block style={{ textAlign: 'center' }}>
-        <Well gap="xl" direction="column">
-          <h1>Odavamalt</h1>
-          <p>Leia parim pood kust ostukorv osta</p>
-          <Separator text="Praegu toetatud poed" />
-          <VendorMarquee />
-        </Well>
-      </Block>
-    </React.Fragment>
+    <Block style={{ textAlign: 'center' }}>
+      <Well gap="xl" direction="column">
+        <h1>Odavamalt</h1>
+        <p>Leia parim pood kust ostukorv osta</p>
+        <Separator text="Praegu toetatud poed" />
+        <VendorMarquee />
+      </Well>
+    </Block>
   );
 };
 

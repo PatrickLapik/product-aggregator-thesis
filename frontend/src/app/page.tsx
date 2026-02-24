@@ -1,7 +1,5 @@
-import Landing from '@/pages/Landing/Landing';
+import Landing from '@/pageComponents/Landing/Landing';
 
 export default function Page() {
-  return (
-    <Landing/>
-  );
+  return <Landing />;
 }

@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 import LayoutMain from '@/components/ui/LayoutMain/LayoutMain';
 import Navbar from '@/components/ui/Navbar/Navbar';
+import * as React from 'react';
+import Providers from './providers';
 
 export const metadata: Metadata = {
   title: 'Odavamalt',
-  description: 'Mugav hinnavõrdlus erinevate e-poodide toodete vahel',
+  description:
+    'Veebi rakendus, mis leiab odavaima poe, kust sinu ostukorv osta',
 };
 
 export default function RootLayout({
@@ -15,22 +18,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <LayoutMain
-        navBarSlot={
-          <Navbar
-            links={[
-              {
-                id: '1',
-                label: 'Avaleht',
-                href: '/',
-              },
-            ]}
-          />
-        }
-        footerSlot={'lmao'}
-      >
-        {children}
-      </LayoutMain>
+      <body id="body">
+        <Providers>
+          <LayoutMain
+            navBarSlot={
+              <Navbar
+                links={[
+                  {
+                    id: '1',
+                    label: 'Avaleht',
+                    href: '/',
+                  },
+                ]}
+              />
+            }
+            footerSlot={'lmao'}
+          >
+            {children}
+          </LayoutMain>
+        </Providers>
+      </body>
     </html>
   );
 }

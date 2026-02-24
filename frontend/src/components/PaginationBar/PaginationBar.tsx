@@ -1,7 +1,6 @@
 'use client';
 
 import Pagination from '@/components/ui/Pagination/Pagination';
-import SelectDropdown from '@/components/ui/SelectDropdown/SelectDropdown';
 import * as React from 'react';
 import './styles.css';
 

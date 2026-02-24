@@ -1,3 +1,5 @@
+'use client';
+
 import { ProductSortableFields, SortOrder } from '@/api/model';
 import {
   parseAsInteger,

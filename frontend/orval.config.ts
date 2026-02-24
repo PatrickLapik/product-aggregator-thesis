@@ -3,7 +3,7 @@ import { loadEnvFile } from 'process';
 
 loadEnvFile('.env');
 
-const openApiSpecUrl = process.env.BACKEND_OPENAPI_SPEC_URL ?? '';
+const openApiSpec = process.env.BACKEND_OPENAPI_SPEC ?? '';
 const backendBaseUrl = process.env.BACKEND_BASE_URL ?? '';
 
 export default defineConfig({
@@ -22,7 +22,7 @@ export default defineConfig({
       }
     },
     input: {
-      target: openApiSpecUrl,
+      target: openApiSpec,
     },
   },
 });

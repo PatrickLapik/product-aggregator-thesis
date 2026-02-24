@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run generate:sdk && next build",
     "start": "next start",
     "lint": "eslint",
-    "generate:sdk": "rm -rf src/api && orval"
+    "generate:sdk": "rm -rf src/api && orval",
+    "download:sdk": "curl http://localhost:5000/openapi/v1.json > openapi-spec.json"
   },
   "dependencies": {
     "@tanstack/react-pacer": "^0.20.0",
