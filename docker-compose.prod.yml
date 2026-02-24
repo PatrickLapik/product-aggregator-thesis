@@ -16,7 +16,7 @@ services:
       - AI__Chat__ApiKey=${AI_CHAT_API_KEY}
       - AI__Embedding__ApiKey=${AI_EMBEDDING_API_KEY}
     ports:
-      - "${BACKEND_PORT}:${BACKEND_PORT}"
+      - "127.0.0.1:${BACKEND_PORT}:${BACKEND_PORT}"
     depends_on:
       db:
         condition: service_healthy
@@ -45,9 +45,9 @@ services:
       N8N_DB_NAME: ${N8N_DB_NAME}
     volumes:
       - db-data-prod:/var/lib/postgresql
-      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+      - /home/patrick/repos/product-aggregator/docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
     ports:
-      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+      - "${VPN_HOST}:${POSTGRES_PORT}:${POSTGRES_PORT}"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
       interval: 5s
@@ -101,7 +101,7 @@ services:
       rabbitmq:
         condition: service_healthy
     ports:
-      - "${N8N_PORT:-5678}:${N8N_PORT:-5678}"
+      - "${VPN_HOST}:${N8N_PORT:-5678}:${N8N_PORT:-5678}"
     volumes:
       - n8n-data-prod:/home/node/.n8n
 
