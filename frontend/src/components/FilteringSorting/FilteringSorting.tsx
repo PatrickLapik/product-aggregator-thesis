@@ -55,6 +55,7 @@ const FilteringSorting: React.FunctionComponent = () => {
     limit: [limit, setLimit],
     order: [order, setOrder],
     field: [field, setField],
+    page: [, setPage],
   } = useProductsParams();
 
   const [openCollapsible, setOpenCollapsible] = React.useState(false);
@@ -80,6 +81,11 @@ const FilteringSorting: React.FunctionComponent = () => {
     setOrder(orderValue as SortOrder);
   };
 
+  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setLimit(Number(e.target.value));
+    setPage(1);
+  };
+
   const currentSortValue = `${field}|${order}`;
 
   return (
@@ -99,7 +105,7 @@ const FilteringSorting: React.FunctionComponent = () => {
               options={DEFAULT_LIMIT_OPTIONS}
               placeholder="Toodet lehel"
               value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
+              onChange={handleLimitChange}
             />
           </FormField>
           <FormField>

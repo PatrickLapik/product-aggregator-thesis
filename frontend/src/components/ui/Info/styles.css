@@ -1,0 +1,29 @@
+.info__component {
+  display: flex;
+  width: fit-content;
+  height: 100%;
+  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+  color: var(--text)
+}
+
+.info__intent__info {
+  border: .25rem solid var(--info);
+  background-color: var(--info-light);
+}
+
+.info__intent__warning {
+  border: .25rem solid var(--warning);
+  background-color: var(--warning-light);
+}
+
+.info__intent__error {
+  border: .25rem solid var(--danger);
+  background-color: var(--danger-light);
+}

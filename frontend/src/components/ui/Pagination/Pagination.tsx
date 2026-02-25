@@ -45,6 +45,8 @@ function getPageRange(
   total: number,
   maxVisible: number,
 ): (number | '…')[] {
+  if (total <= 1) return [1];
+
   if (total <= maxVisible) {
     return Array.from({ length: total }, (_, i) => i + 1);
   }
@@ -89,8 +91,6 @@ const PageButtons: React.FunctionComponent<PageButtonsProps> = ({
 }) => {
   const { page, totalPages, onPageChange } = usePaginationContext();
 
-  if (totalPages <= 1) return null;
-
   const range = getPageRange(page, totalPages, maxVisible);
 
   return (
@@ -127,6 +127,7 @@ const PageButtons: React.FunctionComponent<PageButtonsProps> = ({
 
 const NextPage: React.FunctionComponent = () => {
   const { page, totalPages, onPageChange } = usePaginationContext();
+  
   return (
     <Button
       icon={ArrowRight}

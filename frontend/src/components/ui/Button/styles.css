@@ -51,3 +51,8 @@
     color: var(--text);
     border: solid 1px var(--border);
 }
+
+.button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

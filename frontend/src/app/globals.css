@@ -11,7 +11,7 @@
 
   --radius: 0.5rem;
 
-  --container-width: clamp(16rem, 87vw + 1rem, 82rem);
+  --container-width: clamp(16rem, 95vw + 1rem, 96rem);
   
   --cubic-bezier: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -57,6 +57,10 @@
   --selver-bg: oklch(0.7878 0.149 105.92);
   --prisma-bg: oklch(0.431 0.0851 159.43);
   --maxima-bg: oklch(0.3774 0.0824 252.86);
+
+  --info-light: color-mix(in oklch, var(--info), white 30%);
+  --warning-light: color-mix(in oklch, var(--warning), white 30%);
+  --danger-light: color-mix(in oklch, var(--danger), white 30%);
 }
 
 html.dark {
