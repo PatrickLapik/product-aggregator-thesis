@@ -16,7 +16,7 @@ services:
       - AI__Chat__ApiKey=${AI_CHAT_API_KEY}
       - AI__Embedding__ApiKey=${AI_EMBEDDING_API_KEY}
     ports:
-      - "127.0.0.1:${BACKEND_PORT}:${BACKEND_PORT}"
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
     depends_on:
       db:
         condition: service_healthy
