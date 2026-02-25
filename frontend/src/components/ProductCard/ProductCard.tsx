@@ -8,47 +8,29 @@ import VendorPill, { VendorName } from '../VendorPill/VendorPill';
 import Link from 'next/link';
 import { ProductListItem } from '@/api/model';
 
-type ProductCardComponent = React.FunctionComponent<ProductCardProps> & {
-  Skeleton: React.FunctionComponent;
-  SearchResult: React.FunctionComponent<ProductSearchResultProps>;
-};
 
 interface ProductCardProps {
-  imageUrl?: string | null;
-  name: string;
-  weight: string;
-  price: number;
-  basePrice?: number;
-  unitPrice: string;
+  product: ProductListItem;
   label: string;
-  vendorName: string;
-  otherVendorNames?: string[];
   className?: string;
 }
 
-const ProductCard: ProductCardComponent = ({
-  imageUrl,
-  name,
-  weight,
-  price,
-  basePrice,
-  unitPrice,
-  label,
-  vendorName,
-  className,
-  ...props
-}) => {
-  const hasDiscount = basePrice !== undefined && basePrice > price;
+const ProductCard: React.FunctionComponent<ProductCardProps> & {
+  Skeleton: React.FunctionComponent;
+  SearchResult: React.FunctionComponent<ProductSearchResultProps>;
+} = ({ product, label, className }) => {
+  
+  const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
   return (
-    <Link href={`/products/${name}`}>
+    <Link href={`/products/${product.name}`}>
       <article className={clsx('product-card', className)}>
         <div className="product-card__top">
           <div className="product-card__image-wrapper">
-            {imageUrl && (
+            {product.imageUrl && (
               <Image
-                src={imageUrl}
-                alt={name}
+                src={product.imageUrl}
+                alt={product.name}
                 className="product-card__image"
                 width={100}
                 height={100}
@@ -56,8 +38,8 @@ const ProductCard: ProductCardComponent = ({
             )}
           </div>
           <div className="product-card__info">
-            <h6 className="product-card__name">{name}</h6>
-            <span className="product-card__weight">{weight}</span>
+            <h6 className="product-card__name">{product.name}</h6>
+            <span className="product-card__weight">{product.volume}</span>
           </div>
         </div>
 
@@ -69,24 +51,24 @@ const ProductCard: ProductCardComponent = ({
         >
           <div className="product-card__label-area">
             <span className="product-card__label">{label}</span>
-            <VendorPill vendor={vendorName as VendorName} />
+            <VendorPill vendor={product.vendor as VendorName} />
           </div>
 
           <div className="product-card__price-area">
             <div className="product-card__prices">
-              <span className="product-card__price">€{price.toFixed(2)}</span>
-              {hasDiscount && basePrice && (
+              <span className="product-card__price">€{product.priceFinalAmount.toFixed(2)}</span>
+              {hasDiscount && (
                 <span className="product-card__old-price">
-                  €{basePrice.toFixed(2)}
+                  €{product.priceBaseAmount.toFixed(2)}
                 </span>
               )}
             </div>
-            <span className="product-card__unit-price">{unitPrice}</span>
+            <span className="product-card__unit-price">{`${product.unitPriceFinalAmount.toFixed(2)}/${product.unitPriceUnit}`}</span>
           </div>
         </div>
 
-        {props.otherVendorNames && props.otherVendorNames.length > 0 && (
-          <VendorPill.Group vendors={props.otherVendorNames as VendorName[]} />
+        {product.otherVendors && product.otherVendors.length > 0 && (
+          <VendorPill.Group vendors={product.otherVendors as VendorName[]} />
         )}
       </article>
     </Link>
@@ -103,6 +85,7 @@ const Skeleton: React.FunctionComponent = () => {
     </article>
   );
 };
+
 
 ProductCard.Skeleton = Skeleton;
 

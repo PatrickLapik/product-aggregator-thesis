@@ -62,11 +62,10 @@ const SearchBar: React.FunctionComponent = () => {
   return (
     <div className="search-bar__component">
       <form onSubmit={handleSearchSubmit}>
-        <div className='search-bar__input'>
+        <div className="search-bar__input">
           <Input
             ref={searchRef}
             id="search-input"
-            onClick={() => searchRef.current?.select()}
             type="text"
             placeholder="Ctrl+K Otsi tooteid..."
             className="expand mobile"

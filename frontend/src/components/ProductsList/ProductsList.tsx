@@ -35,15 +35,8 @@ const ProductsList: ProductList = ({ products, isFetching, isLoading }) => {
         return (
           <ProductCard
             key={i}
-            imageUrl={product.imageUrl}
-            name={product.name}
-            weight={product.volume}
-            price={product.priceBaseAmount}
-            basePrice={product.priceFinalAmount}
-            otherVendorNames={product.otherVendors}
-            unitPrice={`${product.unitPriceFinalAmount.toFixed(2)}/${product.unitPriceUnit} `}
+            product={product}
             label="Soodsaim valik"
-            vendorName={product.vendor}
           />
         );
       })}
