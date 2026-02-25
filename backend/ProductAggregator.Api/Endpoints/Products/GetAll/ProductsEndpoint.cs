@@ -81,7 +81,7 @@ public static class ProductsResponseMapper
         return new PaginationResponse<ProductsResponse>
         {
             Page = dto?.Page ?? 1,
-            TotalPages = dto?.TotalPages ?? 1,
+            TotalPages = dto?.TotalPages <= 1 ? 1 : dto?.TotalPages ?? 1,
             TotalItems = dto?.TotalItems ?? 0,
             Items =
                 dto?.Items?.Select(p =>
