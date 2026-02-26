@@ -4,6 +4,7 @@ import LayoutMain from '@/components/ui/LayoutMain/LayoutMain';
 import Navbar from '@/components/ui/Navbar/Navbar';
 import * as React from 'react';
 import Providers from './providers';
+import Footer from '@/components/Footer/Footer';
 
 export const metadata: Metadata = {
   title: 'Odavamalt',
@@ -32,7 +33,7 @@ export default function RootLayout({
                 ]}
               />
             }
-            footerSlot={'lmao'}
+            footerSlot={<Footer />}
           >
             {children}
           </LayoutMain>
