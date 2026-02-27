@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 interface AnchorPanelProps {
-  panelRef: React.RefObject<null>;
+  panelRef: React.RefObject<HTMLDivElement | null>;
   isOpen: boolean;
   position: { top: number; left: number; width: number };
   minWidth?: number;

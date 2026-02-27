@@ -2,12 +2,12 @@
 
 import * as React from 'react';
 
-export function useAnchoredPanel({
+export function useAnchoredPanel<T extends HTMLElement = HTMLElement>({
   offset = 8,
   closeOnOutsideClick = true,
 } = {}) {
-  const triggerRef = React.useRef(null);
-  const panelRef = React.useRef(null);
+  const triggerRef = React.useRef<T>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = React.useState(false);
   const [position, setPosition] = React.useState({ top: 0, left: 0, width: 0 });
 
@@ -46,12 +46,12 @@ export function useAnchoredPanel({
   // Close on outside click
   React.useEffect(() => {
     if (!isOpen || !closeOnOutsideClick) return;
-    const handler = (e) => {
+    const handler = (e: MouseEvent) => {
       if (
         panelRef.current &&
-        !panelRef.current.contains(e.target) &&
+        !panelRef.current.contains(e.target as Node) &&
         triggerRef.current &&
-        !triggerRef.current.contains(e.target)
+        !triggerRef.current.contains(e.target as Node)
       ) {
         close();
       }

@@ -15,7 +15,7 @@ interface NavbarProps {
 }
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
-  const { triggerRef, panelRef, ...rest } = useAnchoredPanel({
+  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>({
     offset: 12,
     closeOnOutsideClick: false,
   });

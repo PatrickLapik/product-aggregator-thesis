@@ -19,6 +19,7 @@ public record ProductsGetAllRequest(
 ) : IRequest<PaginatedResult<ProductDto>>;
 
 public record ProductDto(
+    Guid ProductId,
     string Url,
     string Name,
     string? ImageUrl,
@@ -113,7 +114,11 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
             ORDER BY 
                 {orderByClause}
                 CASE WHEN @Search IS NOT NULL THEN
-                    similarity(wp."Name", @Search) END DESC
+                    GREATEST(
+                        similarity(wp."Name", @Search),
+                        word_similarity(@Search, wp."Name")
+                    )
+                    END DESC
             LIMIT @Limit 
             OFFSET (@Page - 1) * @Limit;
             """;
@@ -134,6 +139,7 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 .Select(pr =>
                 {
                     return new ProductDto(
+                        ProductId: pr.ProductId,
                         Url: pr.Url,
                         Name: pr.Name,
                         ImageUrl: pr.ImageKey is not null ? $"{ObjectBaseUrl}/{pr.ImageKey}" : null,

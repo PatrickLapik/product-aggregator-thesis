@@ -26,6 +26,7 @@ public class ProductsRequest
 [DisplayName("ProductListItem")]
 public class ProductsResponse
 {
+    public Guid ProductId { get; init; }
     public string Name { get; init; } = null!;
     public string Url { get; init; } = null!;
     public string? ImageUrl { get; init; }
@@ -88,6 +89,7 @@ public static class ProductsResponseMapper
                     {
                         return new ProductsResponse
                         {
+                            ProductId = p.ProductId,
                             Url = p.Url,
                             Name = p.Name,
                             ImageUrl = p.ImageUrl,

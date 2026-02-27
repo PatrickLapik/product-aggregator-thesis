@@ -19,10 +19,12 @@ interface BurgerMenuProps {
 }
 
 const BurgerMenu: React.FunctionComponent<BurgerMenuProps> = (props) => {
-  const { triggerRef, panelRef, ...rest } = useAnchoredPanel({
-    offset: 12,
-    closeOnOutsideClick: false,
-  });
+  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>(
+    {
+      offset: 12,
+      closeOnOutsideClick: false,
+    },
+  );
 
   return (
     <React.Fragment>
