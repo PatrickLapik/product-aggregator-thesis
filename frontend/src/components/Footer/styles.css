@@ -1,3 +1,5 @@
 .footer__component {
     font-size: 0.85rem;
+    width: fit-content;
+    margin: auto;
 }

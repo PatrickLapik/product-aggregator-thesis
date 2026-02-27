@@ -21,20 +21,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body id="body">
         <Providers>
-          <LayoutMain
-            navBarSlot={
-              <Navbar
-                links={[
-                  {
-                    id: '1',
-                    label: 'Avaleht',
-                    href: '/',
-                  },
-                ]}
-              />
-            }
-            footerSlot={<Footer />}
-          >
+          <LayoutMain navBarSlot={<Navbar />} footerSlot={<Footer />}>
             {children}
           </LayoutMain>
         </Providers>

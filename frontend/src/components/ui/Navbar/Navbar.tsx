@@ -1,37 +1,59 @@
 'use client';
 
-import Link from 'next/link';
 import * as React from 'react';
 import clsx from 'clsx';
 import './styles.css';
 import Well from '../Well/Well';
-import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher';
 import SearchBar from '@/components/SearchBar/SearchBar';
-
-interface Navlink {
-  id: string;
-  label: string;
-  href: string;
-}
+import BurgerMenu from '@/components/BurgerMenu/BurgerMenu';
+import { useAnchoredPanel } from '@/components/hooks/useAnchoredPanel';
+import { SearchIcon } from 'lucide-react';
+import AnchoredPanel from '../AnchoredPanel/AnchoredPanel';
 
 interface NavbarProps {
-  links: Navlink[];
   className?: string;
 }
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
+  const { triggerRef, panelRef, ...rest } = useAnchoredPanel({
+    offset: 12,
+    closeOnOutsideClick: false,
+  });
+
   return (
     <React.Suspense>
       <Well gap="2xl" className={clsx('navigation', props.className)}>
-        <div className="navigation-links">
-          {props.links.map((link) => (
-            <Link key={link.id} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-        <SearchBar />
-        <ThemeSwitcher />
+        <BurgerMenu
+          links={[
+            {
+              id: '1',
+              label: 'Avaleht',
+              href: '/',
+            },
+            {
+              id: '2',
+              label: 'Tooted',
+              href: '/products',
+            },
+          ]}
+        />
+        <button
+          ref={triggerRef}
+          onClick={rest.toggle}
+          className="navigation__search-button"
+        >
+          <SearchIcon />
+        </button>
+        <AnchoredPanel
+          panelRef={panelRef}
+          position={rest.position}
+          isOpen={rest.isOpen}
+          className="navigation__search-panel"
+        >
+          <Well>
+            <SearchBar />
+          </Well>
+        </AnchoredPanel>
       </Well>
     </React.Suspense>
   );

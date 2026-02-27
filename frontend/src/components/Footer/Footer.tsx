@@ -8,7 +8,7 @@ import Link from 'next/link';
 const Footer: React.FunctionComponent = () => {
   return (
     <Well className="footer__component">
-      <Link href="https://odavamalt.ee/">&copy;2026 Odavamalt</Link>
+      <Link href="/">&copy;2026 Odavamalt</Link>
     </Well>
   );
 };

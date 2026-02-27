@@ -35,19 +35,6 @@
         }
       }
     },
-    "/api/test": {
-      "get": {
-        "tags": [
-          "Test"
-        ],
-        "operationId": "ProductAggregatorApiEndpointsProductsTestTestEndpoint",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
     "/api/products": {
       "get": {
         "tags": [
@@ -202,6 +189,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "productId",
           "name",
           "url",
           "priceFinalAmount",
@@ -214,6 +202,10 @@
           "volume"
         ],
         "properties": {
+          "productId": {
+            "type": "string",
+            "format": "guid"
+          },
           "name": {
             "type": "string"
           },

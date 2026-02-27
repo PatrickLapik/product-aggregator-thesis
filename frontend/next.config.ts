@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   output: 'export',
   images: {
     unoptimized: true,
-    remotePatterns: [{ hostname: '**' }],
+    remotePatterns: [{ hostname: 'https://r2.odavamalt.ee' }],
   },
 };
 

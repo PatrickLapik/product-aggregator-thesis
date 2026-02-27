@@ -31,10 +31,10 @@ const ProductsList: ProductList = ({ products, isFetching, isLoading }) => {
 
   return (
     <ItemGrid isFetching={isFetching} minItemWidth="280px">
-      {products.map((product, i) => {
+      {products.map((product) => {
         return (
           <ProductCard
-            key={i}
+            key={product.productId}
             product={product}
             label="Soodsaim valik"
           />

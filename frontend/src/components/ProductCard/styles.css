@@ -4,6 +4,7 @@ a:has(.product-card) {
 }
 
 a:has(.product__search-result)::after {
+  text-decoration: none;
   display: none;
 }
 
@@ -38,7 +39,7 @@ html.dark .product-card:hover {
 
 .product-card__top {
   display: grid;
-  grid-template-columns: clamp(6rem, 40%, 12rem) 1fr;
+  grid-template-columns: clamp(6rem, 50%, 12rem) 1fr;
   align-items: start;
   background: var(--bg-dark);
   min-height: 10rem;

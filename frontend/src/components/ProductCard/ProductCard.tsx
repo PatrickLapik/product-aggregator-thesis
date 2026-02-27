@@ -39,7 +39,6 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
           </div>
           <div className="product-card__info">
             <h6 className="product-card__name">{product.name}</h6>
-            <span className="product-card__weight">{product.volume}</span>
           </div>
         </div>
 
