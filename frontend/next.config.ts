@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   reactStrictMode: true,
   images: {
-    unoptimized: true,
+    loader: 'custom',
+    loaderFile: './src/app/loaders/cloudflareImageLoader.ts',
     remotePatterns: [{ hostname: 'https://r2.odavamalt.ee' }],
   },
 };
