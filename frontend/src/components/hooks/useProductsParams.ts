@@ -10,7 +10,10 @@ import {
 
 export function useProductsParams() {
   const limit = useQueryState('limit', parseAsInteger.withDefault(20));
-  const page = useQueryState('page', parseAsInteger.withDefault(1));
+  const page = useQueryState(
+    'page',
+    parseAsInteger.withDefault(1).withOptions({ history: 'push' }),
+  );
   const order = useQueryState(
     'order',
     parseAsStringEnum(Object.values(SortOrder)).withDefault(SortOrder.Asc),
@@ -30,6 +33,6 @@ export function useProductsParams() {
     order,
     field,
     search,
-    searchBar
+    searchBar,
   };
 }

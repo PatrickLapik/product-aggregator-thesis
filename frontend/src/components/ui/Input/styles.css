@@ -1,8 +1,7 @@
 .input {
   padding: var(--space-sm);
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  border-top: 1px solid var(--highlight);
+  border: 1px solid var(--border-muted);
   background-color: var(--bg-light);
   height: 3rem;
   width: 100%;

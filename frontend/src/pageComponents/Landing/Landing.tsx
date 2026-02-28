@@ -11,7 +11,7 @@ const Landing: React.FunctionComponent = () => {
     <Block style={{ textAlign: 'center' }}>
       <Well gap="xl" direction="column">
         <h1>Odavamalt</h1>
-        <p>Leia odavaim pood, kust oma ostukorv osta</p>
+        <p>Leia odavaim pood, kust oma ostukorvi eest tasuda</p>
         <Separator text="Toetatud poed" />
         <VendorMarquee />
       </Well>
