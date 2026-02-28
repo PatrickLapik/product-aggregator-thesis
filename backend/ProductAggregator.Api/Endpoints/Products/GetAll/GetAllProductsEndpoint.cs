@@ -10,7 +10,7 @@ using Quartz.Util;
 
 namespace ProductAggregator.Api.Endpoints.Products.GetAll;
 
-public class ProductsRequest
+public class GetAllProductsRequest
 {
     [DefaultValue(1)]
     public int? Page { get; init; } = 1;
@@ -24,7 +24,7 @@ public class ProductsRequest
 }
 
 [DisplayName("ProductListItem")]
-public class ProductsResponse
+public class GetAllProductsResponse
 {
     public Guid ProductId { get; init; }
     public string Name { get; init; } = null!;
@@ -41,7 +41,7 @@ public class ProductsResponse
 }
 
 public class GetAllProductsEndpoint(IMediator mediator)
-    : Endpoint<ProductsRequest, PaginationResponse<ProductsResponse>>
+    : Endpoint<GetAllProductsRequest, PaginationResponse<GetAllProductsResponse>>
 {
     private readonly IMediator _mediator = mediator;
 
@@ -55,10 +55,10 @@ public class GetAllProductsEndpoint(IMediator mediator)
         AllowAnonymous();
     }
 
-    public override async Task HandleAsync(ProductsRequest req, CancellationToken ct)
+    public override async Task HandleAsync(GetAllProductsRequest req, CancellationToken ct)
     {
         var products = await _mediator.Send(
-            new ProductsGetAllRequest(
+            new Application.Features.Products.Queries.GetAll.GetAllProductsRequest(
                 Page: req.Page,
                 Limit: req.Limit,
                 Category: req.Category,
@@ -73,13 +73,13 @@ public class GetAllProductsEndpoint(IMediator mediator)
     }
 }
 
-public static class ProductsResponseMapper
+public static class GetAllProductsResponseMapper
 {
-    public static PaginationResponse<ProductsResponse> ToResponse(
+    public static PaginationResponse<GetAllProductsResponse> ToResponse(
         this PaginatedResult<ProductDto>? dto
     )
     {
-        return new PaginationResponse<ProductsResponse>
+        return new PaginationResponse<GetAllProductsResponse>
         {
             Page = dto?.Page ?? 1,
             TotalPages = dto?.TotalPages <= 1 ? 1 : dto?.TotalPages ?? 1,
@@ -87,7 +87,7 @@ public static class ProductsResponseMapper
             Items =
                 dto?.Items?.Select(p =>
                     {
-                        return new ProductsResponse
+                        return new GetAllProductsResponse
                         {
                             ProductId = p.ProductId,
                             Url = p.Url,

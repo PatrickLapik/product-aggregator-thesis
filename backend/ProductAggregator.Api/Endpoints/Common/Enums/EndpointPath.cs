@@ -4,4 +4,5 @@ public static class EndpointPath
 {
     public const string Vendors = "vendors";
     public const string Products = "products";
+    public const string Product = "products/{Id}";
 }

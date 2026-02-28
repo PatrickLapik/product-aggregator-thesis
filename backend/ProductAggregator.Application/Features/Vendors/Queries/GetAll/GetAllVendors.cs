@@ -4,17 +4,17 @@ using MediatR;
 
 namespace ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 
-public record VendorsGetAllRequest() : IRequest<List<VendorDto>>;
+public record GetAllVendorsRequest() : IRequest<List<VendorDto>>;
 
 public record VendorDto(Guid Id, string Name, string WebsiteUrl, string LogoUrl);
 
-public class VendorsGetAllHandler(IDbConnection db)
-    : IRequestHandler<VendorsGetAllRequest, List<VendorDto>>
+public class GetAllVendorsHandler(IDbConnection db)
+    : IRequestHandler<GetAllVendorsRequest, List<VendorDto>>
 {
     private readonly IDbConnection _db = db;
 
     public async Task<List<VendorDto>> Handle(
-        VendorsGetAllRequest request,
+        GetAllVendorsRequest request,
         CancellationToken cancellationToken
     )
     {

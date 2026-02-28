@@ -9,7 +9,7 @@ using ProductAggregator.Application.Options;
 
 namespace ProductAggregator.Application.Features.Products.Queries.GetAll;
 
-public record ProductsGetAllRequest(
+public record GetAllProductsRequest(
     int? Page,
     int? Limit,
     string? Category,
@@ -33,14 +33,14 @@ public record ProductDto(
     string Volume
 );
 
-public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
-    : IRequestHandler<ProductsGetAllRequest, PaginatedResult<ProductDto>>
+public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
+    : IRequestHandler<GetAllProductsRequest, PaginatedResult<ProductDto>>
 {
     private readonly IDbConnection _db = db;
     private readonly string ObjectBaseUrl = r2opts.Value.ObjectAccessBaseUrl;
 
     public async Task<PaginatedResult<ProductDto>> Handle(
-        ProductsGetAllRequest request,
+        GetAllProductsRequest request,
         CancellationToken cancellationToken
     )
     {
@@ -109,8 +109,11 @@ public class ProductsGetAllHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
                 LEFT JOIN "UnitAmounts" ua ON wp."ProductId" = ua."ProductId"
                 LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
-            WHERE 
-                (@Search IS NULL OR similarity(wp."Name", @Search) > 0.25)
+            WHERE (
+                    @Search IS NULL 
+                    OR similarity(wp."Name", @Search) > 0.5
+                    OR word_similarity(@Search, wp."Name") > 0.5
+                )
             ORDER BY 
                 {orderByClause}
                 CASE WHEN @Search IS NOT NULL THEN

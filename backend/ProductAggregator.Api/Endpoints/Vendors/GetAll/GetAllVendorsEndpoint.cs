@@ -7,7 +7,7 @@ using ProductAggregator.Application.Features.Vendors.Queries.GetAll;
 namespace ProductAggregator.Api.Endpoints.Vendors.GetAll;
 
 [DisplayName("Vendor")]
-public class VendorsResponse
+public class GetAllVendorsResponse
 {
     public Guid Id { get; init; }
     public string Name { get; init; } = null!;
@@ -15,7 +15,7 @@ public class VendorsResponse
     public string LogoUrl { get; init; } = null!;
 }
 
-public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<VendorsResponse>>
+public class GetAllVendors(IMediator mediator) : EndpointWithoutRequest<List<GetAllVendorsResponse>>
 {
     private readonly IMediator _mediator = mediator;
 
@@ -35,19 +35,19 @@ public class GetVendors(IMediator mediator) : EndpointWithoutRequest<List<Vendor
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var vendors = await _mediator.Send(new VendorsGetAllRequest(), ct);
+        var vendors = await _mediator.Send(new GetAllVendorsRequest(), ct);
 
-        var response = VendorsResponseMapper.ToResponse(vendors);
+        var response = GetAllVendorsResponseMapper.ToResponse(vendors);
 
         await Send.OkAsync(response, cancellation: ct);
     }
 }
 
-public static class VendorsResponseMapper
+public static class GetAllVendorsResponseMapper
 {
-    public static List<VendorsResponse> ToResponse(List<VendorDto>? dto)
+    public static List<GetAllVendorsResponse> ToResponse(List<VendorDto>? dto)
     {
-        return dto?.Select(v => new VendorsResponse
+        return dto?.Select(v => new GetAllVendorsResponse
                 {
                     Id = v.Id,
                     Name = v.Name,
