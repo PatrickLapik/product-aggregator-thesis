@@ -116,6 +116,37 @@
           }
         }
       }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "GetProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -249,7 +280,7 @@
           }
         }
       },
-      "ProductsRequest": {
+      "GetAllProductsRequest": {
         "type": "object",
         "additionalProperties": false
       },
@@ -280,6 +311,82 @@
           "Title",
           "Importance"
         ]
+      },
+      "Product": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productId",
+          "name",
+          "vendorData"
+        ],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "ean": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendorData": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorProduct"
+            }
+          }
+        }
+      },
+      "VendorProduct": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vendor",
+          "url",
+          "priceBaseAmount",
+          "priceFinalAmount",
+          "unitPriceBaseAmount",
+          "unitPriceFinalAmount"
+        ],
+        "properties": {
+          "vendor": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "priceBaseAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "priceFinalAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unitPriceBaseAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unitPriceFinalAmount": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "GetProductEndpointRequest": {
+        "type": "object",
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

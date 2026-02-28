@@ -23,7 +23,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
   return (
-    <Link href={`/products/${product.name}`}>
+    <Link href={`/products/${product.productId}`}>
       <article className={clsx('product-card', className)}>
         <div className="product-card__top">
           <div className="product-card__image-wrapper">
@@ -101,7 +101,7 @@ const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
   ] as VendorName[];
 
   return (
-    <Link href={`/products/${product.name}`}>
+    <Link href={`/products/${product.productId}`}>
       <article className="product__search-result">
         <div className="product__search-result__image__wrapper">
           {product.imageUrl && (
