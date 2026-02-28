@@ -7,6 +7,7 @@ import VendorPill, { VendorName } from '@/components/VendorPill/VendorPill';
 import { ExternalLink } from 'lucide-react';
 import './styles.css';
 import { VendorProduct } from '@/api/model';
+import clsx from 'clsx';
 
 interface VendorLinkListProps {
   vendorData?: VendorProduct[];
@@ -22,20 +23,30 @@ const VendorLinkList: React.FunctionComponent<VendorLinkListProps> & {
   }
   return (
     <div className="vendor-link-list">
-      {vendorData?.map((vp) => (
-        <Link href={vp.url} key={vp.vendor} className="vendor-link-list__item">
-          <VendorPill vendor={vp.vendor as VendorName} />
-          <div>
-            <Price
-              direction="row"
-              baseAmount={vp.priceBaseAmount}
-              finalAmount={vp.priceFinalAmount}
-            />
-            <Price.Unit amount={vp.unitPriceFinalAmount} unit={unit!} />
-          </div>
-          <ExternalLink />
-        </Link>
-      ))}
+      {vendorData?.map((vp) => {
+        const hasDiscount = vp.priceBaseAmount > vp.priceFinalAmount;
+        return (
+          <Link
+            href={vp.url}
+            key={vp.vendor}
+            className={clsx(
+              'vendor-link-list__item',
+              hasDiscount && 'discount',
+            )}
+          >
+            <VendorPill vendor={vp.vendor as VendorName} />
+            <div>
+              <Price
+                direction="row"
+                baseAmount={vp.priceBaseAmount}
+                finalAmount={vp.priceFinalAmount}
+              />
+              <Price.Unit amount={vp.unitPriceFinalAmount} unit={unit!} />
+            </div>
+            <ExternalLink />
+          </Link>
+        );
+      })}
     </div>
   );
 };

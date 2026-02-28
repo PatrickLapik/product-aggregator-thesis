@@ -6,8 +6,7 @@
 
 .vendor-link-list__item {
   width: 100%;
-  border: 1px solid var(--border);
-  border-top: 1px solid var(--highlight);
+  border: 1px solid var(--border-muted);
   border-radius: var(--radius);
   height: 5rem;
   box-shadow: var(--shadow);
@@ -17,4 +16,14 @@
   gap: var(--space-md);
   align-items: center;
   background-color: var(--bg-light);
+
+  &.discount {
+    background-color: var(--discount);
+    border: none;
+    .price__final,
+    .price__base,
+    .price__unit {
+      color: #fff !important;
+    }
+  }
 }

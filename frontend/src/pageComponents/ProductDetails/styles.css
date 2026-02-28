@@ -30,24 +30,3 @@
   padding: var(--space-md);
   box-shadow: var(--shadow);
 }
-
-.product-details__vendor-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.product-details__vendor-item {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-top: 1px solid var(--highlight);
-  border-radius: var(--radius);
-  height: 5rem;
-  box-shadow: var(--shadow);
-  padding: var(--space-md);
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-md);
-  align-items: center;
-  background-color: var(--bg-light);
-}

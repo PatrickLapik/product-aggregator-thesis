@@ -20,30 +20,32 @@ const ProductDetails: React.FunctionComponent<ProductDetailsProps> = (
   const product = productQuery.data?.data;
 
   return (
-    <Block>
-      <Well className="product-details">
-        <div className="product-details__image-wrapper">
-          <Image
-            src={product?.imageUrl || '/placeholder.png'}
-            alt={product?.name || 'Toote pilt'}
-            className="product-details__image"
-            fill
-          />
-        </div>
-        <div className="product-details__content">
-          {productQuery.isLoading ? (
-            <h4 className="skeleton" style={{ width: '100%', height: 36 }} />
-          ) : (
-            <h4>{product?.name}</h4>
-          )}
-          <VendorLinkList
-            vendorData={product?.vendorData}
-            unit={product?.volumeUnit}
-            isLoading={productQuery.isLoading}
-          />
-        </div>
-      </Well>
-    </Block>
+    <React.Fragment>
+      <Block>
+        <Well className="product-details">
+          <div className="product-details__image-wrapper">
+            <Image
+              src={product?.imageUrl || '/placeholder.png'}
+              alt={product?.name || 'Toote pilt'}
+              className="product-details__image"
+              fill
+            />
+          </div>
+          <div className="product-details__content">
+            {productQuery.isLoading ? (
+              <h4 className="skeleton" style={{ width: '100%', height: 36 }} />
+            ) : (
+              <h4>{product?.name}</h4>
+            )}
+            <VendorLinkList
+              vendorData={product?.vendorData}
+              unit={product?.volumeUnit}
+              isLoading={productQuery.isLoading}
+            />
+          </div>
+        </Well>
+      </Block>
+    </React.Fragment>
   );
 };
 

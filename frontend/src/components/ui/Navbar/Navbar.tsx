@@ -15,10 +15,12 @@ interface NavbarProps {
 }
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
-  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>({
-    offset: 12,
-    closeOnOutsideClick: false,
-  });
+  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>(
+    {
+      offset: 12,
+      closeOnOutsideClick: false,
+    },
+  );
 
   return (
     <React.Suspense>
@@ -37,10 +39,11 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
             },
           ]}
         />
+        <SearchBar style={{ width: '100%' }} className="not-show-mobile" />
         <button
           ref={triggerRef}
           onClick={rest.toggle}
-          className="navigation__search-button"
+          className="navigation__search-button not-show-desktop"
         >
           <SearchIcon />
         </button>
@@ -48,7 +51,7 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
           panelRef={panelRef}
           position={rest.position}
           isOpen={rest.isOpen}
-          className="navigation__search-panel"
+          className="navigation__search-panel not-show-desktop"
         >
           <Well>
             <SearchBar />

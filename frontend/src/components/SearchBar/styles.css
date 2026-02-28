@@ -18,7 +18,8 @@
   transition:
     opacity 0.2s ease,
     visibility 0.2s ease;
-  pointer-events: none;
+  pointer-events: none; 
+  box-shadow: var(--shadow);
 }
 
 .search-bar__component:focus-within {
@@ -36,6 +37,7 @@
 
 .search-bar__results {
   max-height: clamp(10rem, 30vh, 20rem);
+  height: fit-content;
   overflow-y: scroll;
   overflow-x: hidden;
   display: grid;
@@ -71,4 +73,17 @@
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 200;
+}
+
+.search-bar__results--fetching {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.search-bar__empty {
+  padding: var(--space-md);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }

@@ -88,10 +88,12 @@ ProductCard.Skeleton = Skeleton;
 
 interface ProductSearchResultProps {
   product: ProductListItem;
+  onClick?: () => void;
 }
 
 const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
   product,
+  onClick,
 }) => {
   const allVendors = [
     product.vendor,
@@ -101,6 +103,7 @@ const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
   return (
     <Link
       className="product__search-result"
+      onClick={onClick}
       href={`/products/${product.productId}`}
     >
       <div className="product__search-result__image__wrapper">

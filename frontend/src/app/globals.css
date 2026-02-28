@@ -57,6 +57,8 @@
   --selver-bg: oklch(0.7878 0.149 105.92);
   --prisma-bg: oklch(0.431 0.0851 159.43);
   --maxima-bg: oklch(0.3774 0.0824 252.86);
+  
+  --discount: oklch(0.60 0.16 155);
 
   --info-light: color-mix(in oklch, var(--info), white 30%);
   --warning-light: color-mix(in oklch, var(--warning), white 30%);
@@ -168,6 +170,12 @@ body {
 
 @media (max-width: 768px) {
   .not-show-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .not-show-desktop {
     display: none !important;
   }
 }
