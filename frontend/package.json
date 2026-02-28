@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
     "build": "npm run generate:sdk && next build",
+    "dev": "next dev",
     "start": "next start",
     "lint": "eslint",
     "generate:sdk": "rm -rf src/api && orval",
-    "download:sdk": "curl http://localhost:5000/openapi/v1.json > openapi-spec.json"
+    "download:sdk": "curl http://localhost:5000/openapi/v1.json > openapi-spec.json",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.17.1",
     "@tanstack/react-pacer": "^0.20.0",
     "@tanstack/react-query": "^5.90.20",
     "@tanstack/react-query-devtools": "^5.91.3",
@@ -31,6 +36,6 @@
     "eslint-config-next": "16.1.6",
     "orval": "^8.2.0",
     "typescript": "^5",
-    "wrangler": "^4.68.1"
+    "wrangler": "^4.69.0"
   }
 }

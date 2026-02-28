@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   reactStrictMode: true,
-  output: 'export',
   images: {
     unoptimized: true,
     remotePatterns: [{ hostname: 'https://r2.odavamalt.ee' }],
@@ -12,3 +11,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());
