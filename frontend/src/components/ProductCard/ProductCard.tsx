@@ -54,6 +54,8 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
           <div className="product-card__price-area">
             <div className="product-card__prices">
               <Price
+                direction="column"
+                style={{ alignItems: 'flex-end' }}
                 baseAmount={product.priceBaseAmount}
                 finalAmount={product.priceFinalAmount}
               />

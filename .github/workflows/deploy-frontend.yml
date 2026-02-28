@@ -2,6 +2,9 @@ name: Deploy to cloudflare workers
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "main"
 
 env:
   NODE_VERSION: "24"
@@ -34,6 +37,7 @@ jobs:
         env:
           BACKEND_OPENAPI_SPEC: ${{ vars.OPEN_API_SPEC_PATH }}
           BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
+          NEXT_PUBLIC_CLOUDFLARE_TRANSFORMER_BASE_URL: ${{ vars.CLOUDFLARE_TRANSFROMER_BASE_URL }}
 
       - name: Upload to Cloudflare workers
         working-directory: ${{ env.FRONTEND_PATH }}

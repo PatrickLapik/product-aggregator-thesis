@@ -20,7 +20,7 @@ export default function cloudflareLoader({
 
   if (!transformerURL) return src;
 
-  const params = [`width=${width}`, `quality=${quality || 80}`, `format=auto`];
+  const params = [`width=${width}`, `quality=${quality || 100}`, `format=auto`];
 
   const paramsString = params.join(',');
   return `${transformerURL}/cdn-cgi/image/${paramsString}/${normalizeSrc(src)}`;

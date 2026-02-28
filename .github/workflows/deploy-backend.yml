@@ -2,6 +2,9 @@ name: Publish backend image to GHCR
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'main'
 
 env:
   DOTNET_VERSION: "10.0.x"
