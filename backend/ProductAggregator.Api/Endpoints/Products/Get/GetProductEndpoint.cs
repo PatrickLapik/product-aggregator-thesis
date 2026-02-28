@@ -19,6 +19,7 @@ public class GetProductResponse
     public string? Description { get; init; }
     public string? ImageUrl { get; init; }
     public string? Ean { get; init; }
+    public string VolumeUnit { get; init; } = null!;
     public List<GetProductVendor> VendorData { get; init; } = null!;
 }
 
@@ -73,6 +74,7 @@ public static class ProductsResponseMapper
             Description = dto.Description,
             ImageUrl = dto.ImageUrl,
             Ean = dto.Ean,
+            VolumeUnit = dto.VolumeUnit,
             VendorData = dto
                 .VendorProducts.Select(vp => new GetProductVendor
                 {

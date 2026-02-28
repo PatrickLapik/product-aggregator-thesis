@@ -318,6 +318,7 @@
         "required": [
           "productId",
           "name",
+          "volumeUnit",
           "vendorData"
         ],
         "properties": {
@@ -339,6 +340,9 @@
           "ean": {
             "type": "string",
             "nullable": true
+          },
+          "volumeUnit": {
+            "type": "string"
           },
           "vendorData": {
             "type": "array",

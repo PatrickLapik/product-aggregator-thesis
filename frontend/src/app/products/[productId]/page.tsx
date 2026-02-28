@@ -1,9 +1,11 @@
 import ProductDetails from '@/pageComponents/ProductDetails/ProductDetails';
 
-export async function generateStaticParams() {
-  return [{ productId: 'tuss' }];
-}
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ productId: string }>;
+}) {
+  const { productId } = await params;
 
-export default function ProductPage() {
-  return <ProductDetails />;
+  return <ProductDetails productId={productId} />;
 }

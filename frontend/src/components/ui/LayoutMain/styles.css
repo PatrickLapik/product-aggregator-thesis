@@ -1,40 +1,38 @@
 #page {
-    display: grid;
-    min-height: 100dvh;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-        "nav"
-        "main"
-        "footer";
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'nav'
+    'main'
+    'footer';
 }
 
 .navbar {
-    display: grid;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    margin: auto;
-    min-height: 5rem;
-    grid-area: nav;
-    background-color: var(--bg);
-    border-radius: var(--radius);
-    width: 100%;
-    box-shadow: var(--shadow);
+  display: grid;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin: auto;
+  min-height: 5rem;
+  grid-area: nav;
+  background-color: var(--bg);
+  width: 100%;
+  box-shadow: var(--shadow);
 }
 
 .main-content {
-    grid-area: main;
-    margin: 0;
-    width: 100%;
-    min-width: 0; 
+  grid-area: main;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
 }
 
 .footer {
-    display: grid;
-    align-items: center;
-    grid-area: footer;
-    background-color: var(--bg);
-    min-height: 5rem;
-    box-shadow: var(--shadow);
-    border-radius: var(--radius) var(--radius) 0 0;
+  display: grid;
+  align-items: center;
+  grid-area: footer;
+  background-color: var(--bg);
+  min-height: 5rem;
+  box-shadow: var(--shadow);
 }

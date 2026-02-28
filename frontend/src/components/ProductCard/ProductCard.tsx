@@ -3,11 +3,11 @@
 import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
-import Image from 'next/image';
 import VendorPill, { VendorName } from '../VendorPill/VendorPill';
 import Link from 'next/link';
 import { ProductListItem } from '@/api/model';
-
+import Price from '../Price/Price';
+import Image from '../ui/Image/Image';
 
 interface ProductCardProps {
   product: ProductListItem;
@@ -19,7 +19,6 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
   Skeleton: React.FunctionComponent;
   SearchResult: React.FunctionComponent<ProductSearchResultProps>;
 } = ({ product, label, className }) => {
-  
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
   return (
@@ -32,8 +31,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
                 src={product.imageUrl}
                 alt={product.name}
                 className="product-card__image"
-                width={100}
-                height={100}
+                fill
               />
             )}
           </div>
@@ -55,14 +53,15 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
 
           <div className="product-card__price-area">
             <div className="product-card__prices">
-              <span className="product-card__price">€{product.priceFinalAmount.toFixed(2)}</span>
-              {hasDiscount && (
-                <span className="product-card__old-price">
-                  €{product.priceBaseAmount.toFixed(2)}
-                </span>
-              )}
+              <Price
+                baseAmount={product.priceBaseAmount}
+                finalAmount={product.priceFinalAmount}
+              />
             </div>
-            <span className="product-card__unit-price">{`${product.unitPriceFinalAmount.toFixed(2)}/${product.unitPriceUnit}`}</span>
+            <Price.Unit
+              amount={product.unitPriceFinalAmount}
+              unit={product.unitPriceUnit}
+            />
           </div>
         </div>
 
@@ -85,7 +84,6 @@ const Skeleton: React.FunctionComponent = () => {
   );
 };
 
-
 ProductCard.Skeleton = Skeleton;
 
 interface ProductSearchResultProps {
@@ -101,40 +99,40 @@ const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
   ] as VendorName[];
 
   return (
-    <Link href={`/products/${product.productId}`}>
-      <article className="product__search-result">
-        <div className="product__search-result__image__wrapper">
-          {product.imageUrl && (
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              className="product-card__image"
-              width={100}
-              height={100}
-              placeholder="empty"
-            />
-          )}
+    <Link
+      className="product__search-result"
+      href={`/products/${product.productId}`}
+    >
+      <div className="product__search-result__image__wrapper">
+        {product.imageUrl && (
+          <Image
+            src={product.imageUrl}
+            alt={product.name}
+            className="product-card__image"
+            fill
+          />
+        )}
+      </div>
+
+      <div className="product__search-result__price-area">
+        <div className="product__search-result__prices">
+          <Price
+            direction="row"
+            baseAmount={product.priceBaseAmount}
+            finalAmount={product.priceFinalAmount}
+          />
+          <h6 className="product__search-result__name">{product.name}</h6>
         </div>
-
-        <div className="product__search-result__price-area">
-          <div className="product-card__prices">
-            <span className="product-card__price">
-              €{product.priceFinalAmount.toFixed(2)}
-            </span>
-          </div>
-          <span className="product-card__unit-price">
-            {product.unitPriceFinalAmount}/{product.unitPriceUnit}
-          </span>
-        </div>
-
-        <h6 className="product__search-result__name">{product.name}</h6>
-
+        <Price.Unit
+          amount={product.unitPriceFinalAmount}
+          unit={product.unitPriceUnit}
+        />
         <div className="product__search-result__vendors">
           {allVendors.map((vendor) => (
             <VendorPill key={vendor} vendor={vendor} />
           ))}
         </div>
-      </article>
+      </div>
     </Link>
   );
 };

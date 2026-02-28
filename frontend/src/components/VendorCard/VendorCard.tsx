@@ -3,8 +3,8 @@
 import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
-import Image from 'next/image';
 import { Vendor } from '@/api/model';
+import Image from '../ui/Image/Image';
 
 interface VendorCardProps {
   vendor: Vendor;
@@ -22,8 +22,7 @@ const VendorCard: VendorCardComponent = (props) => {
         src={props.vendor.logoUrl}
         alt={props.vendor.name}
         className="vendor-logo"
-        width={100}
-        height={100}
+        fill
       />
     </div>
   );

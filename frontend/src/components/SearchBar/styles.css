@@ -36,7 +36,8 @@
 
 .search-bar__results {
   max-height: clamp(10rem, 30vh, 20rem);
-  overflow-y: auto;
+  overflow-y: scroll;
+  overflow-x: hidden;
   display: grid;
   gap: var(--space-sm);
   padding: var(--space-sm);

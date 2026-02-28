@@ -23,6 +23,7 @@ public record ProductDto(
     string? ImageUrl,
     string Name,
     string? Description,
+    string VolumeUnit,
     List<VendorProductDto> VendorProducts
 );
 
@@ -42,6 +43,7 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 p."Id" AS "ProductId",
                 p."Ean",
                 m."Key" AS "ImageKey",
+                mu."BaseUnit" AS "VolumeUnit",
 
                 v."Name" AS "Vendor",
                 vp."Title" AS "Name",
@@ -57,6 +59,8 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
             LEFT JOIN "ProductMedia" pm ON p."Id" = pm."ProductId"
             LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
             LEFT JOIN "Prices" pr ON pr."ProductId" = vp."ProductId" AND pr."VendorId" = vp."VendorId"
+            LEFT JOIN "UnitAmounts" ua ON ua."ProductId" = vp."ProductId"
+            LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
                 WHERE p."Id" = @Id
             ORDER BY p."Id";
             """;
@@ -95,6 +99,7 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 ?.FirstOrDefault()
                 ?.Description
                 ?? null,
+            VolumeUnit: productRow.VolumeUnit,
             VendorProducts: productRow
                 .VendorData.Select(vp => new VendorProductDto(
                     Vendor: vp.Vendor,
@@ -114,6 +119,7 @@ public class ProductRow
     public Guid ProductId { get; set; }
     public string Ean { get; set; } = null!;
     public string ImageKey { get; set; } = null!;
+    public string VolumeUnit { get; set; } = null!;
     public ICollection<VendorProductRow> VendorData { get; set; } = [];
 }
 

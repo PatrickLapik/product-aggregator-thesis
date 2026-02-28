@@ -72,3 +72,9 @@ h5 + p,
 h6 + p {
   margin-top: 0.125rem;
 }
+
+a,
+a * {
+  text-decoration: inherit;
+  color: inherit;
+}

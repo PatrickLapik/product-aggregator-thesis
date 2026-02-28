@@ -1,15 +1,49 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useGetProduct } from '@/api/products/products';
+import Block from '@/components/ui/Block/Block';
+import Well from '@/components/ui/Well/Well';
 import * as React from 'react';
+import './styles.css';
+import Image from '@/components/ui/Image/Image';
+import VendorLinkList from '@/components/VendorLinkList/VendorLinkList';
 
-const ProductDetails: React.FunctionComponent = () => {
-  const params = useParams<{ productId: string }>();
+interface ProductDetailsProps {
+  productId: string;
+}
+
+const ProductDetails: React.FunctionComponent<ProductDetailsProps> = (
+  props,
+) => {
+  const productQuery = useGetProduct(props.productId);
+
+  const product = productQuery.data?.data;
 
   return (
-    <div>
-      <h1>Toote detailid, toode {params.productId}</h1>
-    </div>
+    <Block>
+      <Well className="product-details">
+        <div className="product-details__image-wrapper">
+          <Image
+            src={product?.imageUrl || '/placeholder.png'}
+            alt={product?.name || 'Toote pilt'}
+            className="product-details__image"
+            fill
+          />
+        </div>
+        <div className="product-details__content">
+          {productQuery.isLoading ? (
+            <h4 className="skeleton" style={{ width: '100%', height: 36 }} />
+          ) : (
+            <h4>{product?.name}</h4>
+          )}
+          <VendorLinkList
+            vendorData={product?.vendorData}
+            unit={product?.volumeUnit}
+            isLoading={productQuery.isLoading}
+          />
+        </div>
+      </Well>
+    </Block>
   );
 };
 
