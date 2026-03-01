@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using FastEndpoints;
 using FastEndpoints.Swagger;
 using Microsoft.EntityFrameworkCore;
+using ProductAggregator.Api.Accessors;
 using ProductAggregator.Api.Middleware;
 using ProductAggregator.Api.Swagger;
 using ProductAggregator.Application;
@@ -45,6 +46,8 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.Services.AddScoped<ICartCookieAccessor, CartCookieAccessor>();
 
 builder.Services.AddCors(o =>
 {

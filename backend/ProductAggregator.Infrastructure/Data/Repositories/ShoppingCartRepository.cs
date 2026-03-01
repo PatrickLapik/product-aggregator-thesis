@@ -8,6 +8,14 @@ public class ShoppingCartRepository(AppDbContext context) : IShoppingCartReposit
 {
     private readonly AppDbContext _context = context;
 
+    public async Task CreateAsync(
+        ShoppingCart shoppingCart,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await _context.ShoppingCarts.AddAsync(shoppingCart, cancellationToken);
+    }
+
     public async Task<ShoppingCart?> GetByIdAsync(
         ShoppingCartId shoppingCartId,
         CancellationToken cancellationToken = default

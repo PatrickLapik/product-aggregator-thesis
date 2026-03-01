@@ -46,16 +46,19 @@ public class GetShoppingCartHandler(IDbConnection db)
                 cart.Items.Add(item);
                 return cart;
             },
-            new { Id = request.ShoppingCartId }
+            new { Id = request.ShoppingCartId },
+            splitOn: "ItemId"
         );
 
         var shoppingCart =
             shoppingCartRows.FirstOrDefault()
             ?? throw new NotFoundException("Shopping cart not found");
+
         return new ShoppingCartDto(
             Id: shoppingCart.ShoppingCartId,
             Items: shoppingCart
-                .Items.Select(i => new ShoppingCartItemDto(i.ItemId, i.ProductId, i.Quantity))
+                .Items.Where(i => i != null)
+                .Select(i => new ShoppingCartItemDto(i!.ItemId, i.ProductId, i.Quantity))
                 .ToList()
         );
     }
@@ -64,7 +67,7 @@ public class GetShoppingCartHandler(IDbConnection db)
 public class ShoppingCartRow
 {
     public Guid ShoppingCartId { get; set; }
-    public List<ShoppingCartItemRow> Items { get; set; } = [];
+    public List<ShoppingCartItemRow?> Items { get; set; } = [];
 }
 
 public class ShoppingCartItemRow

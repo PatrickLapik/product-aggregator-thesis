@@ -8,4 +8,9 @@ public interface IShoppingCartRepository
         ShoppingCartId shoppingCartId,
         CancellationToken cancellationToken = default
     );
+
+    public Task CreateAsync(
+        ShoppingCart shoppingCart,
+        CancellationToken cancellationToken = default
+    );
 }
