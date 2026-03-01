@@ -5,6 +5,7 @@ using ProductAggregator.Domain.Entities.MeasurementUnitAggregate;
 using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.ShoppingCartItemAggregate;
 using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using Vogen;
@@ -33,4 +34,7 @@ namespace ProductAggregator.Infrastructure.Data.ModelConfigurations;
 [EfCoreConverter<ConversionFactor>]
 [EfCoreConverter<UnitAmountId>]
 [EfCoreConverter<UnitAmountValue>]
+[EfCoreConverter<ShoppingCartId>]
+[EfCoreConverter<Quantity>]
+[EfCoreConverter<ShoppingCartItemId>]
 internal partial class VogenEfCoreConverters;

@@ -5,6 +5,8 @@ using ProductAggregator.Domain.Entities.MediaAggregate;
 using ProductAggregator.Domain.Entities.NutritionAggregate;
 using ProductAggregator.Domain.Entities.PriceAggregate;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using ProductAggregator.Domain.Entities.ShoppingCartAggregate;
+using ProductAggregator.Domain.Entities.ShoppingCartItemAggregate;
 using ProductAggregator.Domain.Entities.UnitAmountAggregate;
 using ProductAggregator.Domain.Entities.VendorAggregate;
 using ProductAggregator.Domain.Entities.VendorProductAggregate;
@@ -26,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UnitAmount> UnitAmounts => Set<UnitAmount>();
     public DbSet<ProductCategoryEF> ProductCategories => Set<ProductCategoryEF>();
     public DbSet<OutboxMessagesEF> OutboxMessages => Set<OutboxMessagesEF>();
+    public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
+    public DbSet<ShoppingCartItem> ShoppingCartItems => Set<ShoppingCartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
