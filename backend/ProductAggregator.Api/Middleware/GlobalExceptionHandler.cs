@@ -31,15 +31,15 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 );
                 break;
 
-            case Vogen.ValueObjectValidationException voException:
-                problemDetails.Title = "One or more validation errors occured";
-                problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
-                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-                problemDetails.Extensions.Add(
-                    "errors",
-                    new Dictionary<string, string[]> { ["value"] = [voException.Message] }
-                );
-                break;
+            // case Vogen.ValueObjectValidationException voException:
+            //     problemDetails.Title = "One or more validation errors occured";
+            //     problemDetails.Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
+            //     httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+            //     problemDetails.Extensions.Add(
+            //         "errors",
+            //         new Dictionary<string, string[]> { ["value"] = [voException.Message] }
+            //     );
+            //     break;
 
             case BusinessRuleException businessRuleException:
                 problemDetails.Title = "Business rule violation";

@@ -10,11 +10,14 @@ public record RemoveItemCommand(Guid ShoppingCartId, Guid ItemId) : IRequest;
 
 public class RemoveItemCommandHandler(
     IUnitOfWork uow,
-    IShoppingCartRepository shoppingCartRepository
+    IShoppingCartRepository shoppingCartRepository,
+    IShoppingCartItemRepository shoppingCartItemRepository
 ) : IRequestHandler<RemoveItemCommand>
 {
     private readonly IUnitOfWork uow = uow;
     private readonly IShoppingCartRepository shoppingCartRepository = shoppingCartRepository;
+    private readonly IShoppingCartItemRepository shoppingCartItemRepository =
+        shoppingCartItemRepository;
 
     public async Task Handle(RemoveItemCommand request, CancellationToken cancellationToken)
     {
@@ -24,9 +27,13 @@ public class RemoveItemCommandHandler(
             await shoppingCartRepository.GetByIdAsync(shoppingCartId, cancellationToken)
             ?? throw new NotFoundException("Shopping cart not found");
 
-        var itemId = ShoppingCartItemId.From(request.ItemId);
+        var shoppingCartItem =
+            await shoppingCartItemRepository.GetByIdAsync(
+                ShoppingCartItemId.From(request.ItemId),
+                cancellationToken
+            ) ?? throw new NotFoundException("Shopping cart item not found");
 
-        shoppingCart.RemoveItem(itemId);
+        shoppingCart.RemoveItem(shoppingCartItem.Id);
 
         await uow.SaveChangesAsync(cancellationToken);
     }

@@ -24,15 +24,15 @@ public class GetShoppingCartHandler(IDbConnection db)
         var cartId = ShoppingCartId.From(request.ShoppingCartId);
 
         var sql = """
-                SELECT
-                    sc."Id" AS "ShoppingCartId",
+            SELECT
+                sc."Id" AS "ShoppingCartId",
 
-                    sci."Id" AS "ItemId",
-                    sci."ProductId",
-                    sci."Quantity"
-                FROM "ShoppingCarts" sc
-                LEFT JOIN "ShoppingCartItems" sci ON sc."Id" = sci."ShoppingCartId"
-                WHERE sc."Id" = @Id
+                sci."Id" AS "ItemId",
+                sci."ProductId",
+                sci."Quantity"
+            FROM "ShoppingCarts" sc
+            LEFT JOIN "ShoppingCartItems" sci ON sc."Id" = sci."ShoppingCartId"
+            WHERE sc."Id" = @Id
             """;
 
         var shoppingCartRows = await db.QueryAsync<
