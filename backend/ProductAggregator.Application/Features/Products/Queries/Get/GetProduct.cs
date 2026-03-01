@@ -61,7 +61,7 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
             LEFT JOIN "Prices" pr ON pr."ProductId" = vp."ProductId" AND pr."VendorId" = vp."VendorId"
             LEFT JOIN "UnitAmounts" ua ON ua."ProductId" = vp."ProductId"
             LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
-                WHERE p."Id" = @Id
+                WHERE p."Id" = @Id AND pr."ValidTo" IS NULL
             ORDER BY p."Id";
             """;
 

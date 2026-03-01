@@ -121,7 +121,8 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                         similarity(wp."Name", @Search),
                         word_similarity(@Search, wp."Name")
                     )
-                    END DESC
+                    END DESC,
+                wp."ProductId" ASC
             LIMIT @Limit 
             OFFSET (@Page - 1) * @Limit;
             """;
