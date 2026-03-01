@@ -108,6 +108,8 @@ public static class DependencyInjection
         services.AddScoped<IMeasurementUnitRepository, MeasurementUnitRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
+        services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
+        services.AddScoped<IShoppingCartItemRepository, ShoppingCartItemRepository>();
 
         services.AddQuartzConfig();
 

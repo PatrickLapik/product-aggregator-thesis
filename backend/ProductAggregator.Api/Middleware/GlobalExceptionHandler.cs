@@ -45,7 +45,12 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 problemDetails.Title = "Business rule violation";
                 httpContext.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
                 problemDetails.Detail = businessRuleException.Message;
+                break;
 
+            case NotFoundException notFoundException:
+                problemDetails.Title = "Resource not found";
+                httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                problemDetails.Detail = notFoundException.Message;
                 break;
 
             default:

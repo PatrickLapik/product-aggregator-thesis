@@ -3,6 +3,7 @@ using Dapper;
 using MediatR;
 using Microsoft.Extensions.Options;
 using ProductAggregator.Application.Options;
+using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Application.Features.Products.Queries.Get;
 
@@ -38,6 +39,8 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
         CancellationToken cancellationToken
     )
     {
+        var id = ProductId.From(request.Id);
+
         var sql = """
             SELECT
                 p."Id" AS "ProductId",
@@ -80,7 +83,7 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 return productRow;
             },
             splitOn: "Vendor",
-            param: new { request.Id }
+            param: new { Id = id }
         );
 
         return new ProductDto(
