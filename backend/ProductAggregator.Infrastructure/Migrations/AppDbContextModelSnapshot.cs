@@ -318,6 +318,60 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ShoppingCartAggregate.ShoppingCart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ShoppingCarts");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ShoppingCartItemAggregate.ShoppingCartItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(9,3)");
+
+                    b.Property<Guid>("ShoppingCartId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("ShoppingCartId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("ShoppingCartItems");
+                });
+
             modelBuilder.Entity("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -532,6 +586,21 @@ namespace ProductAggregator.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ShoppingCartItemAggregate.ShoppingCartItem", b =>
+                {
+                    b.HasOne("ProductAggregator.Domain.Entities.ProductAggregate.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProductAggregator.Domain.Entities.ShoppingCartAggregate.ShoppingCart", null)
+                        .WithMany("Items")
+                        .HasForeignKey("ShoppingCartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ProductAggregator.Domain.Entities.UnitAmountAggregate.UnitAmount", b =>
                 {
                     b.HasOne("ProductAggregator.Domain.Entities.MeasurementUnitAggregate.MeasurementUnit", null)
@@ -597,6 +666,11 @@ namespace ProductAggregator.Infrastructure.Migrations
                     b.Navigation("Nutrition");
 
                     b.Navigation("UnitAmount");
+                });
+
+            modelBuilder.Entity("ProductAggregator.Domain.Entities.ShoppingCartAggregate.ShoppingCart", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
