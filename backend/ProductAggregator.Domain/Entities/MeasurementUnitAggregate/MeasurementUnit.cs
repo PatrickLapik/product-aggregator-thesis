@@ -29,4 +29,9 @@ public class MeasurementUnit : AggregateRoot
         ConversionFactor = newFactor;
         return this;
     }
+
+    public bool DoesSupportFractionalQuantities()
+    {
+        return BaseUnit.Value == "kg";
+    }
 }

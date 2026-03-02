@@ -4,6 +4,7 @@ using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 using ProductAggregator.Domain.Entities.ShoppingCartItemAggregate;
+using ShoppingCartAggregate = ProductAggregator.Domain.Entities.ShoppingCartAggregate.ShoppingCart;
 
 namespace ProductAggregator.Application.Features.ShoppingCart.Commands.AddItem;
 
@@ -12,24 +13,50 @@ public record AddItemCommand(Guid ProductId, Guid ShoppingCartId, decimal Quanti
 public class AddItemCommandHandler(
     IUnitOfWork uow,
     IShoppingCartRepository shoppingCartRepository,
-    IProductRepository productRepository
+    IProductRepository productRepository,
+    IMeasurementUnitRepository measurementUnitRepository
 ) : IRequestHandler<AddItemCommand>
 {
     private readonly IUnitOfWork uow = uow;
     private readonly IShoppingCartRepository shoppingCartRepository = shoppingCartRepository;
     private readonly IProductRepository productRepository = productRepository;
+    private readonly IMeasurementUnitRepository measurementUnitRepository =
+        measurementUnitRepository;
 
     public async Task Handle(AddItemCommand request, CancellationToken cancellationToken)
     {
         var shoppingCartId = ShoppingCartId.From(request.ShoppingCartId);
 
-        var shoppingCart =
-            await shoppingCartRepository.GetByIdAsync(shoppingCartId, cancellationToken)
-            ?? throw new NotFoundException("Shopping cart not found");
+        var shoppingCart = await shoppingCartRepository.GetByIdAsync(
+            shoppingCartId,
+            cancellationToken
+        );
+
+        if (shoppingCart is null)
+        {
+            shoppingCart = new ShoppingCartAggregate(id: shoppingCartId);
+
+            await shoppingCartRepository.CreateAsync(shoppingCart, cancellationToken);
+        }
 
         var product =
             await productRepository.GetById(ProductId.From(request.ProductId), cancellationToken)
             ?? throw new NotFoundException("Product not found");
+
+        if (request.Quantity % 1 != 0 && product.UnitAmount?.Amount?.Value is not null)
+            throw new BusinessRuleException("Product does not support fractional quantities");
+
+        if (request.Quantity % 1 == 0 && product.UnitAmount?.Amount?.Value is null)
+        {
+            var measurementUnit =
+                await measurementUnitRepository.GetByIdAsync(
+                    product.UnitAmount?.MeasurementUnitId ?? throw new InvalidOperationException(),
+                    cancellationToken
+                ) ?? throw new NotFoundException("Measurement unit not found");
+
+            if (!measurementUnit.DoesSupportFractionalQuantities())
+                throw new BusinessRuleException("Product does not support whole quantities");
+        }
 
         var shoppingCartItem = new ShoppingCartItem(
             id: ShoppingCartItemId.From(Guid.NewGuid()),
