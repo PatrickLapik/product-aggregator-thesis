@@ -7,8 +7,9 @@ import Well from '../Well/Well';
 import SearchBar from '@/components/SearchBar/SearchBar';
 import BurgerMenu from '@/components/BurgerMenu/BurgerMenu';
 import { useAnchoredPanel } from '@/components/hooks/useAnchoredPanel';
-import { SearchIcon } from 'lucide-react';
+import { SearchIcon, ShoppingCartIcon } from 'lucide-react';
 import AnchoredPanel from '../AnchoredPanel/AnchoredPanel';
+import ShoppingCart from '@/components/ShoppingCart/ShoppingCart';
 
 interface NavbarProps {
   className?: string;
@@ -21,6 +22,8 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
       closeOnOutsideClick: false,
     },
   );
+
+  const [cartOpen, setCartOpen] = React.useState(false);
 
   return (
     <React.Suspense>
@@ -40,13 +43,22 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
           ]}
         />
         <SearchBar style={{ width: '100%' }} className="not-show-mobile" />
-        <button
-          ref={triggerRef}
-          onClick={rest.toggle}
-          className="navigation__search-button not-show-desktop"
-        >
-          <SearchIcon />
-        </button>
+        <div className="navigation__actions">
+          <button
+            ref={triggerRef}
+            onClick={rest.toggle}
+            className="navigation__search-button not-show-desktop"
+          >
+            <SearchIcon />
+          </button>
+          <button
+            onClick={() => setCartOpen(true)}
+            className="navigation__cart-button"
+            aria-label="Open shopping cart"
+          >
+            <ShoppingCartIcon size={22} />
+          </button>
+        </div>
         <AnchoredPanel
           panelRef={panelRef}
           position={rest.position}
@@ -58,6 +70,7 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
           </Well>
         </AnchoredPanel>
       </Well>
+      <ShoppingCart isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </React.Suspense>
   );
 };

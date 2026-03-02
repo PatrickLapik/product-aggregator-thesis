@@ -1,7 +1,7 @@
 .navigation {
   display: grid !important;
   align-items: center;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   justify-content: space-between;
   width: var(--container-width);
   height: 100%;
@@ -13,10 +13,33 @@
   }
 }
 
+.navigation__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .navigation__search-button {
   background-color: transparent;
   border: none;
   cursor: pointer;
+}
+
+.navigation__cart-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+  padding: var(--space-xs);
+  border-radius: var(--radius);
+  transition: opacity 0.2s ease;
+}
+
+.navigation__cart-button:hover {
+  opacity: 0.7;
 }
 
 .navigation__search-panel {
