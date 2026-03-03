@@ -3,14 +3,7 @@
   inset: 0;
   z-index: 200;
   background-color: oklch(0 0 0 / 0.4);
-  opacity: 0;
-  transition: opacity 0.3s var(--cubic-bezier);
-  pointer-events: none;
-}
-
-.sidebar-backdrop--open {
-  opacity: 1;
-  pointer-events: auto;
+  animation: sidebar-overlay-show 0.3s var(--cubic-bezier);
 }
 
 .sidebar {
@@ -24,12 +17,25 @@
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  transform: translateX(100%);
-  transition: transform 0.3s var(--cubic-bezier);
+  animation: sidebar-slide-in 0.3s var(--cubic-bezier);
 }
 
-.sidebar--open {
-  transform: translateX(0);
+@keyframes sidebar-overlay-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sidebar-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .sidebar__header {

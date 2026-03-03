@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Dialog } from 'radix-ui';
 import './styles.css';
 import clsx from 'clsx';
 import { XIcon } from 'lucide-react';
@@ -22,52 +23,32 @@ const Sidebar: React.FunctionComponent<SidebarProps> = ({
   footer,
   className,
 }) => {
-  // Close on Escape key
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
-
-  // Prevent body scroll when open
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
-
   return (
-    <React.Fragment>
-      <div
-        className={clsx('sidebar-backdrop', isOpen && 'sidebar-backdrop--open')}
-        onClick={onClose}
-      />
-      <aside
-        className={clsx('sidebar', isOpen && 'sidebar--open', className)}
-        aria-hidden={!isOpen}
-      >
-        <div className="sidebar__header">
-          {title && <h2 className="sidebar__title">{title}</h2>}
-          <button
-            className="sidebar__close-button"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <XIcon size={20} />
-          </button>
-        </div>
-        <div className="sidebar__body">{children}</div>
-        {footer && <div className="sidebar__footer">{footer}</div>}
-      </aside>
-    </React.Fragment>
+    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sidebar-backdrop" />
+        <Dialog.Content
+          className={clsx('sidebar', className)}
+          aria-describedby={undefined}
+        >
+          <div className="sidebar__header">
+            {title && (
+              <Dialog.Title className="sidebar__title">{title}</Dialog.Title>
+            )}
+            <Dialog.Close asChild>
+              <button
+                className="sidebar__close-button"
+                aria-label="Close"
+              >
+                <XIcon size={20} />
+              </button>
+            </Dialog.Close>
+          </div>
+          <div className="sidebar__body">{children}</div>
+          {footer && <div className="sidebar__footer">{footer}</div>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 };
 

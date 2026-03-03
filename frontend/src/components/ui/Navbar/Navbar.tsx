@@ -6,7 +6,6 @@ import './styles.css';
 import Well from '../Well/Well';
 import SearchBar from '@/components/SearchBar/SearchBar';
 import BurgerMenu from '@/components/BurgerMenu/BurgerMenu';
-import { useAnchoredPanel } from '@/components/hooks/useAnchoredPanel';
 import { SearchIcon, ShoppingCartIcon } from 'lucide-react';
 import AnchoredPanel from '../AnchoredPanel/AnchoredPanel';
 import ShoppingCart from '@/components/ShoppingCart/ShoppingCart';
@@ -16,13 +15,6 @@ interface NavbarProps {
 }
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
-  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>(
-    {
-      offset: 12,
-      closeOnOutsideClick: false,
-    },
-  );
-
   const [cartOpen, setCartOpen] = React.useState(false);
 
   return (
@@ -44,13 +36,20 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
         />
         <SearchBar style={{ width: '100%' }} className="not-show-mobile" />
         <div className="navigation__actions">
-          <button
-            ref={triggerRef}
-            onClick={rest.toggle}
-            className="navigation__search-button not-show-desktop"
+          <AnchoredPanel
+            sideOffset={12}
+            modal={false}
+            className="navigation__search-panel not-show-desktop"
+            trigger={
+              <button className="navigation__search-button not-show-desktop">
+                <SearchIcon />
+              </button>
+            }
           >
-            <SearchIcon />
-          </button>
+            <Well>
+              <SearchBar />
+            </Well>
+          </AnchoredPanel>
           <button
             onClick={() => setCartOpen(true)}
             className="navigation__cart-button"
@@ -59,16 +58,6 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
             <ShoppingCartIcon size={22} />
           </button>
         </div>
-        <AnchoredPanel
-          panelRef={panelRef}
-          position={rest.position}
-          isOpen={rest.isOpen}
-          className="navigation__search-panel not-show-desktop"
-        >
-          <Well>
-            <SearchBar />
-          </Well>
-        </AnchoredPanel>
       </Well>
       <ShoppingCart isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </React.Suspense>

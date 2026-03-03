@@ -65,24 +65,19 @@ const FilteringSorting: React.FunctionComponent = () => {
     setOpenCollapsible(saved);
   }, []);
 
-  const handleToggleCollapsible = (
-    e: React.ToggleEvent<HTMLDetailsElement>,
-  ) => {
-    setOpenCollapsible(e.currentTarget.open);
-    localStorage.setItem(
-      FILTERING_SORTING_OPEN_KEY,
-      e.currentTarget.open.toString(),
-    );
+  const handleOpenChange = (open: boolean) => {
+    setOpenCollapsible(open);
+    localStorage.setItem(FILTERING_SORTING_OPEN_KEY, open.toString());
   };
 
-  const handleSortPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const [fieldValue, orderValue] = e.target.value.split('|');
+  const handleSortPresetChange = (value: string) => {
+    const [fieldValue, orderValue] = value.split('|');
     setField(fieldValue as ProductSortableFields);
     setOrder(orderValue as SortOrder);
   };
 
-  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setLimit(Number(e.target.value));
+  const handleLimitChange = (value: string) => {
+    setLimit(Number(value));
     setPage(1);
   };
 
@@ -92,7 +87,7 @@ const FilteringSorting: React.FunctionComponent = () => {
     <Collapsible
       open={openCollapsible}
       title="Filtrid ja sortimine"
-      onToggle={handleToggleCollapsible}
+      onOpenChange={handleOpenChange}
       icon={Filter}
     >
       <div className="filtering-sorting__container">
@@ -105,7 +100,7 @@ const FilteringSorting: React.FunctionComponent = () => {
               options={DEFAULT_LIMIT_OPTIONS}
               placeholder="Toodet lehel"
               value={limit}
-              onChange={handleLimitChange}
+              onValueChange={handleLimitChange}
             />
           </FormField>
           <FormField>
@@ -116,7 +111,7 @@ const FilteringSorting: React.FunctionComponent = () => {
               options={SORT_PRESETS}
               placeholder="Järjesta"
               value={currentSortValue}
-              onChange={handleSortPresetChange}
+              onValueChange={handleSortPresetChange}
             />
           </FormField>
         </FormLayout>
