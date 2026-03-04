@@ -51,6 +51,11 @@ export const SearchBar: React.FunctionComponent<SearchBarProps> = (props) => {
     );
     props.onSubmit?.();
   };
+  
+  const handleProductClick = () => {
+    searchRef.current?.blur();
+    props.onSubmit?.();
+  };
 
   const searchResults =
     getProducts.error == null &&
@@ -91,7 +96,7 @@ export const SearchBar: React.FunctionComponent<SearchBarProps> = (props) => {
           results={searchResults}
           isFetching={isFetching}
           noResults={noResults}
-          onResultClick={() => searchRef.current?.blur()}
+          onResultClick={handleProductClick}
         />
       )}
     </div>
