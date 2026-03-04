@@ -3,6 +3,8 @@ name: Publish backend image to GHCR
 on:
   workflow_dispatch:
   push:
+    paths:
+      - backend/**
     branches:
       - 'main'
 

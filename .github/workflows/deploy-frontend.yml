@@ -3,6 +3,8 @@ name: Deploy to cloudflare workers
 on:
   workflow_dispatch:
   push:
+    paths:
+      - frontend/**
     branches:
       - "main"
 
