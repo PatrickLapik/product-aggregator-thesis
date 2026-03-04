@@ -67,23 +67,12 @@ export const SearchBar: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'k' && e.ctrlKey) {
-        e.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      }
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        searchRef.current?.blur();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const searchResults = getProducts.data?.data.items || [];
+  const searchResults =
+    getProducts.error == null &&
+    getProducts.data?.data &&
+    'items' in getProducts.data.data
+      ? getProducts.data.data.items
+      : [];
   const isFetching = getProducts.isFetching;
   const hasSearched = searchBar.length >= MIN_SEARCH_LENGTH;
   const showResults = isOpen && hasSearched;

@@ -38,33 +38,33 @@
   transform: rotate(-135deg);
 }
 
+.collapsible__content {
+  overflow: hidden;
+}
+
 .collapsible__content[data-state='open'] {
-  animation: collapsible-slideDown 0.2s ease-out;
+  animation: collapsible-slideDown 0.2s var(--cubic-bezier);
 }
 
 .collapsible__content[data-state='closed'] {
-  animation: collapsible-slideUp 0.2s ease-out;
+  animation: collapsible-slideUp 0.2s var(--cubic-bezier);
 }
 
 @keyframes collapsible-slideDown {
   from {
     height: 0;
-    opacity: 0;
   }
   to {
     height: var(--radix-collapsible-content-height);
-    opacity: 1;
   }
 }
 
 @keyframes collapsible-slideUp {
   from {
     height: var(--radix-collapsible-content-height);
-    opacity: 1;
   }
   to {
     height: 0;
-    opacity: 0;
   }
 }
 

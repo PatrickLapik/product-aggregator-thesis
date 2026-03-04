@@ -13,6 +13,8 @@ interface SidebarProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  position?: 'left' | 'right';
+  style?: React.CSSProperties;
 }
 
 const Sidebar: React.FunctionComponent<SidebarProps> = ({
@@ -22,14 +24,31 @@ const Sidebar: React.FunctionComponent<SidebarProps> = ({
   children,
   footer,
   className,
+  position = 'right',
+  style,
 }) => {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isOpen) setMounted(true);
+  }, [isOpen]);
+
+  if (!mounted) return null;
+
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="sidebar-backdrop" />
+      <Dialog.Portal forceMount>
+        <Dialog.Overlay
+          className={clsx('sidebar-backdrop', !isOpen && 'sidebar-backdrop--closing')}
+          onAnimationEnd={() => {
+            if (!isOpen) setMounted(false);
+          }}
+        />
         <Dialog.Content
-          className={clsx('sidebar', className)}
+          className={clsx('sidebar', `sidebar__${position}`, !isOpen && 'sidebar--closing', className)}
+          style={style}
           aria-describedby={undefined}
+          onAnimationEnd={(e) => e.stopPropagation()}
         >
           <div className="sidebar__header">
             {title && (

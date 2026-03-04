@@ -4,11 +4,19 @@ import * as React from 'react';
 import clsx from 'clsx';
 import './styles.css';
 import Well from '../Well/Well';
-import SearchBar from '@/components/SearchBar/SearchBar';
 import BurgerMenu from '@/components/BurgerMenu/BurgerMenu';
-import { SearchIcon, ShoppingCartIcon } from 'lucide-react';
-import AnchoredPanel from '../AnchoredPanel/AnchoredPanel';
+import { ShoppingCartIcon } from 'lucide-react';
 import ShoppingCart from '@/components/ShoppingCart/ShoppingCart';
+import Link from 'next/link';
+import {
+  SearchOverlay,
+  SearchTrigger,
+} from '@/components/SearchOverlay/SearchOverlay';
+
+const NAV_LINKS = [
+  { id: '1', label: 'Avaleht', href: '/' },
+  { id: '2', label: 'Tooted', href: '/products' },
+];
 
 interface NavbarProps {
   className?: string;
@@ -16,40 +24,35 @@ interface NavbarProps {
 
 const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
   const [cartOpen, setCartOpen] = React.useState(false);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'k' && e.ctrlKey) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+      if (e.key === 'Escape' && searchOpen) {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchOpen]);
 
   return (
     <React.Suspense>
       <Well gap="2xl" className={clsx('navigation', props.className)}>
-        <BurgerMenu
-          links={[
-            {
-              id: '1',
-              label: 'Avaleht',
-              href: '/',
-            },
-            {
-              id: '2',
-              label: 'Tooted',
-              href: '/products',
-            },
-          ]}
-        />
-        <SearchBar style={{ width: '100%' }} className="not-show-mobile" />
+        <BurgerMenu links={NAV_LINKS} />
+        <nav className="navigation__links not-show-mobile">
+          {NAV_LINKS.map((link) => (
+            <Link key={link.id} href={link.href} className="navigation__link">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <SearchTrigger onClick={() => setSearchOpen(true)} />
         <div className="navigation__actions">
-          <AnchoredPanel
-            sideOffset={12}
-            modal={false}
-            className="navigation__search-panel not-show-desktop"
-            trigger={
-              <button className="navigation__search-button not-show-desktop">
-                <SearchIcon />
-              </button>
-            }
-          >
-            <Well>
-              <SearchBar />
-            </Well>
-          </AnchoredPanel>
           <button
             onClick={() => setCartOpen(true)}
             className="navigation__cart-button"
@@ -59,6 +62,10 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
           </button>
         </div>
       </Well>
+      <SearchOverlay
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+      />
       <ShoppingCart isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </React.Suspense>
   );
