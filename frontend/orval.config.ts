@@ -19,10 +19,14 @@ export default defineConfig({
       baseUrl: backendBaseUrl,
       override: {
         query: {
+          options : {
+               
+          },
           useQuery: true,
           useSuspenseQuery: true,
         },
       },
+
     },
     input: {
       target: openApiSpec,

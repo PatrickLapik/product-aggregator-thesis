@@ -12,7 +12,7 @@ interface VendorPillProps {
   className?: string;
 }
 
-interface VendorPillGroupProps {
+interface VendorPillGroupProps extends React.HtmlHTMLAttributes<HTMLDivElement> {
   vendors: VendorName[];
 }
 
@@ -32,7 +32,7 @@ const VendorPillGroup: React.FunctionComponent<VendorPillGroupProps> = (
   props,
 ) => {
   return (
-    <div className="vendor-pill__group">
+    <div className="vendor-pill__group" {...props}>
       {props.vendors.map((vendor) => (
         <VendorPill key={vendor} vendor={vendor} />
       ))}

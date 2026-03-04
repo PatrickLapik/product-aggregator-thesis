@@ -4,10 +4,11 @@
     gap: var(--space-sm);
 }
 
-.separator > hr {
+.separator__line {
     flex: 1;
     border: none;
-    border-top: 1px solid var(--border-muted);
+    height: 1px;
+    background-color: var(--border-muted);
 }
 
 .separator-text {

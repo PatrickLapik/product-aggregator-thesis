@@ -1,42 +1,50 @@
 'use client';
 
 import * as React from 'react';
+import { Popover } from 'radix-ui';
+import './styles.css';
+import clsx from 'clsx';
 
 interface AnchorPanelProps {
-  panelRef: React.RefObject<HTMLDivElement | null>;
-  isOpen: boolean;
-  position: { top: number; left: number; width: number };
-  minWidth?: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger: React.ReactNode;
   children: React.ReactNode;
-  style?: React.CSSProperties;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  sideOffset?: number;
+  align?: 'start' | 'center' | 'end';
   className?: string;
+  contentStyle?: React.CSSProperties;
+  modal?: boolean;
 }
 
 const AnchoredPanel: React.FunctionComponent<AnchorPanelProps> = ({
-  panelRef,
-  isOpen,
-  position,
-  minWidth,
+  open,
+  onOpenChange,
+  trigger,
   children,
-  style,
+  side = 'bottom',
+  sideOffset = 8,
+  align = 'start',
   className,
+  contentStyle,
+  modal = false,
 }) => {
-  if (!isOpen) return null;
   return (
-    <div
-      ref={panelRef}
-      className={className}
-      style={{
-        position: 'absolute',
-        top: position.top,
-        left: position.left,
-        zIndex: 999,
-        ...style,
-        minWidth: minWidth ?? position.width,
-      }}
-    >
-      {children}
-    </div>
+    <Popover.Root open={open} onOpenChange={onOpenChange} modal={modal}>
+      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className={clsx('anchored-panel', className)}
+          side={side}
+          sideOffset={sideOffset}
+          align={align}
+          style={contentStyle}
+        >
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 };
 

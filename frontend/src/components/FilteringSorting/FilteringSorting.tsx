@@ -20,7 +20,7 @@ const DEFAULT_LIMIT_OPTIONS = [
 const SORT_PRESETS = [
   {
     label: 'Olulisus',
-    value: `${ProductSortableFields.Importance}|${SortOrder.Desc}`,
+    value: `${ProductSortableFields.Importance}`,
   },
   {
     label: 'Hind kasvav',
@@ -65,34 +65,34 @@ const FilteringSorting: React.FunctionComponent = () => {
     setOpenCollapsible(saved);
   }, []);
 
-  const handleToggleCollapsible = (
-    e: React.ToggleEvent<HTMLDetailsElement>,
-  ) => {
-    setOpenCollapsible(e.currentTarget.open);
-    localStorage.setItem(
-      FILTERING_SORTING_OPEN_KEY,
-      e.currentTarget.open.toString(),
-    );
+  const handleOpenChange = (open: boolean) => {
+    setOpenCollapsible(open);
+    localStorage.setItem(FILTERING_SORTING_OPEN_KEY, open.toString());
   };
 
-  const handleSortPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const [fieldValue, orderValue] = e.target.value.split('|');
-    setField(fieldValue as ProductSortableFields);
-    setOrder(orderValue as SortOrder);
+  const handleSortPresetChange = (value: string) => {
+    const [fieldValue, orderValue] = value.split('|');
+    if (fieldValue) setField(fieldValue as ProductSortableFields);
+    if (orderValue) setOrder(orderValue as SortOrder);
   };
 
-  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setLimit(Number(e.target.value));
+  const handleLimitChange = (value: string) => {
+    setLimit(Number(value));
     setPage(1);
   };
 
-  const currentSortValue = `${field}|${order}`;
+  const currentSortValue = () => {
+    if (field === ProductSortableFields.Importance) {
+      return `${field}`;
+    }
+    return `${field}|${order}`;
+  };
 
   return (
     <Collapsible
       open={openCollapsible}
       title="Filtrid ja sortimine"
-      onToggle={handleToggleCollapsible}
+      onOpenChange={handleOpenChange}
       icon={Filter}
     >
       <div className="filtering-sorting__container">
@@ -105,7 +105,7 @@ const FilteringSorting: React.FunctionComponent = () => {
               options={DEFAULT_LIMIT_OPTIONS}
               placeholder="Toodet lehel"
               value={limit}
-              onChange={handleLimitChange}
+              onValueChange={handleLimitChange}
             />
           </FormField>
           <FormField>
@@ -115,8 +115,8 @@ const FilteringSorting: React.FunctionComponent = () => {
               name="sortPresetDropdown"
               options={SORT_PRESETS}
               placeholder="Järjesta"
-              value={currentSortValue}
-              onChange={handleSortPresetChange}
+              value={currentSortValue()}
+              onValueChange={handleSortPresetChange}
             />
           </FormField>
         </FormLayout>

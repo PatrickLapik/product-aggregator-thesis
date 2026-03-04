@@ -1,49 +1,48 @@
 .vendor-pill {
-    padding: var(--space-xs) var(--space-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--bg);
-    border-radius: 100px;
-    width: fit-content;
-    max-height: 2rem;
-    max-width: 4rem;
-    font-size: .75rem;
-    text-align: center;
-    text-transform: capitalize;
-    box-shadow: var(--shadow);
+  padding: var(--space-xs) var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bg);
+  border-radius: 100px;
+  width: fit-content;
+  max-height: 2rem;
+  max-width: 4rem;
+  font-size: 0.75rem;
+  text-align: center;
+  text-transform: capitalize;
+  box-shadow: var(--shadow);
 }
 
 .vendor-pill__group {
-    display: flex;
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius);
-    gap: var(--space-xs);
-    margin-top: var(--space-xs);
-    background-color: var(--bg-dark);
-    box-shadow: var(--shadow-inset);
-    width: 100%;
-    align-items: center;
-    min-height: 1.25rem;
+  display: flex;
+  border-radius: 0 0 var(--radius) var(--radius);
+  gap: var(--space-xs);
+  background-color: var(--bg-dark);
+  box-shadow: var(--shadow-inset);
+  width: 100%;
+  align-items: center;
+  min-height: 1.25rem;
+  padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-md);
 }
 
 .vendor-pill__group .vendor-pill {
-    height: 1rem;
-    font-size: 0.75rem;
+  height: 1rem;
+  font-size: 0.75rem;
 }
 
 .vendor-pill.rimi {
-    background-color: var(--rimi-bg);
+  background-color: var(--rimi-bg);
 }
 
 .vendor-pill.selver {
-    background-color: var(--selver-bg);
+  background-color: var(--selver-bg);
 }
 
 .vendor-pill.prisma {
-    background-color: var(--prisma-bg);
+  background-color: var(--prisma-bg);
 }
 
 .vendor-pill.maxima {
-    background-color: var(--maxima-bg);
+  background-color: var(--maxima-bg);
 }

@@ -60,7 +60,7 @@ builder.Services.AddCors(o =>
 
         allowedOrigins ??= [];
 
-        p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+        p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowCredentials().AllowAnyMethod();
     });
 });
 

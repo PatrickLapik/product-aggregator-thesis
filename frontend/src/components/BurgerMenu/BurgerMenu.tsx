@@ -3,10 +3,9 @@
 import * as React from 'react';
 import './styles.css';
 import { Menu } from 'lucide-react';
-import { useAnchoredPanel } from '../hooks/useAnchoredPanel';
-import AnchoredPanel from '../ui/AnchoredPanel/AnchoredPanel';
-import Well from '../ui/Well/Well';
+import Sidebar from '../ui/Sidebar/Sidebar';
 import ThemeSwitcher from '../ui/ThemeSwitcher/ThemeSwitcher';
+import Link from 'next/link';
 
 export interface Navlink {
   id: string;
@@ -19,37 +18,32 @@ interface BurgerMenuProps {
 }
 
 const BurgerMenu: React.FunctionComponent<BurgerMenuProps> = (props) => {
-  const { triggerRef, panelRef, ...rest } = useAnchoredPanel<HTMLButtonElement>(
-    {
-      offset: 12,
-      closeOnOutsideClick: false,
-    },
-  );
+  const [isOpen, setIsOpen] = React.useState(false);
 
   return (
     <React.Fragment>
       <button
-        className="burger-menu__button"
-        ref={triggerRef}
-        onClick={rest.toggle}
+        className="burger-menu__button not-show-desktop"
+        onClick={() => setIsOpen(true)}
+        aria-label="Open menu"
       >
         <Menu />
       </button>
-      <AnchoredPanel
-        panelRef={panelRef}
-        className="burger-menu__panel"
-        isOpen={rest.isOpen}
-        position={rest.position}
-      >
-        <Well className="burger-menu__content">
+      <Sidebar isOpen={isOpen} onClose={() => setIsOpen(false)} title="Menüü" position='left' style={{ maxWidth: '16rem'}} >
+        <nav className="burger-menu__content">
           {props.links?.map((link) => (
-            <a key={link.id} href={link.href} className="burger-menu__link">
+            <Link
+              key={link.id}
+              href={link.href}
+              className="burger-menu__link"
+              onClick={() => setIsOpen(false)}
+            >
               {link.label}
-            </a>
+            </Link>
           ))}
           <ThemeSwitcher />
-        </Well>
-      </AnchoredPanel>
+        </nav>
+      </Sidebar>
     </React.Fragment>
   );
 };

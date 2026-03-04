@@ -2,34 +2,24 @@
   background-color: transparent;
   border: none;
   cursor: pointer;
-}
-
-.burger-menu__panel {
-  position: sticky;
-  width: 100%;
-  left: 0 !important;
-  top: 4.25rem !important;
-  background-color: var(--bg);
-  box-shadow: var(--shadow);
+  color: var(--text);
 }
 
 .burger-menu__content {
-  width: var(--container-width);
   display: flex;
   flex-direction: column;
-  padding: var(--space-md);
-  margin: auto;
   gap: var(--space-lg);
 }
 
-.burger-menu__content > a {
-  position: relative;
+.burger-menu__link {
   font-weight: 600;
+  font-size: 1.05rem;
   color: var(--text);
   text-decoration: none;
+  padding: var(--space-sm) 0;
   transition: color 0.2s var(--cubic-bezier);
 }
 
-.burger-menu__content > a:hover {
+.burger-menu__link:hover {
   color: var(--primary);
 }

@@ -40,36 +40,38 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
           </div>
         </div>
 
-        <div
-          className={clsx(
-            'product-card__bottom',
-            hasDiscount && 'product-card__bottom--discount',
-          )}
-        >
-          <div className="product-card__label-area">
-            <span className="product-card__label">{label}</span>
-            <VendorPill vendor={product.vendor as VendorName} />
-          </div>
+        <div className="product-card__bottom">
+          <div
+            className={clsx(
+              'product-card__price-area__wrapper',
+              hasDiscount && 'product-card__price-area__wrapper--discount',
+            )}
+          >
+            <div className="product-card__label-area">
+              <span className="product-card__label">{label}</span>
+              <VendorPill vendor={product.vendor as VendorName} />
+            </div>
 
-          <div className="product-card__price-area">
-            <div className="product-card__prices">
-              <Price
-                direction="column"
-                style={{ alignItems: 'flex-end' }}
-                baseAmount={product.priceBaseAmount}
-                finalAmount={product.priceFinalAmount}
+            <div className="product-card__price-area">
+              <div className="product-card__prices">
+                <Price
+                  direction="column"
+                  style={{ alignItems: 'flex-end' }}
+                  baseAmount={product.priceBaseAmount}
+                  finalAmount={product.priceFinalAmount}
+                />
+              </div>
+              <Price.Unit
+                amount={product.unitPriceFinalAmount}
+                unit={product.unitPriceUnit}
               />
             </div>
-            <Price.Unit
-              amount={product.unitPriceFinalAmount}
-              unit={product.unitPriceUnit}
-            />
           </div>
+          <VendorPill.Group
+            style={{ minHeight: '3rem', transform: 'translateY(-5px)', zIndex: 0 }}
+            vendors={product.otherVendors as VendorName[]}
+          />
         </div>
-
-        {product.otherVendors && product.otherVendors.length > 0 && (
-          <VendorPill.Group vendors={product.otherVendors as VendorName[]} />
-        )}
       </article>
     </Link>
   );
@@ -114,6 +116,7 @@ const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
             src={product.imageUrl}
             alt={product.name}
             className="product-card__image"
+            quality={60}
             fill
           />
         )}

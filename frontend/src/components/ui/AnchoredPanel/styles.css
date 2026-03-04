@@ -1,0 +1,31 @@
+.anchored-panel {
+  animation: anchored-panel-in 0.2s var(--cubic-bezier);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  z-index: 999;
+}
+
+.anchored-panel[data-state='closed'] {
+  animation: anchored-panel-out 0.2s var(--cubic-bezier);
+}
+
+@keyframes anchored-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes anchored-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

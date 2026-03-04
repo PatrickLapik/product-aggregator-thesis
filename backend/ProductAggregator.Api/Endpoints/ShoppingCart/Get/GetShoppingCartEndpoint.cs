@@ -12,7 +12,17 @@ namespace ProductAggregator.Api.Endpoints.ShoppingCart.Get;
 public class GetShoppingCartEndpointResponse
 {
     public Guid Id { get; init; }
-    public List<ShoppingCartItemDto> Items { get; init; } = [];
+    public List<ShoppingCartItem> Items { get; init; } = [];
+}
+
+[DisplayName("ShoppingCartItem")]
+public class ShoppingCartItem
+{
+    public Guid Id { get; init; }
+    public Guid ProductId { get; init; }
+    public decimal Quantity { get; init; }
+    public string? ImageUrl { get; init; }
+    public string Name { get; init; } = null!;
 }
 
 public class GetShoppingCartEndpoint(IMediator mediator, ICartCookieAccessor cartCookieAccessor)
@@ -47,6 +57,19 @@ public static class GetShoppingCartEndpointExtensions
     {
         if (cartDto == null)
             return null;
-        return new GetShoppingCartEndpointResponse { Id = cartDto.Id, Items = cartDto.Items };
+        return new GetShoppingCartEndpointResponse
+        {
+            Id = cartDto.Id,
+            Items = cartDto
+                .Items.Select(i => new ShoppingCartItem
+                {
+                    Id = i.Id,
+                    ProductId = i.ProductId,
+                    Quantity = i.Quantity,
+                    ImageUrl = i.ImageUrl,
+                    Name = i.Name,
+                })
+                .ToList(),
+        };
     }
 }

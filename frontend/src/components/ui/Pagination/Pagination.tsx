@@ -130,7 +130,7 @@ const NextPage: React.FunctionComponent = () => {
   
   return (
     <Button
-      icon={ArrowRight}
+      leftIcon={ArrowRight}
       onClick={() => onPageChange(page + 1)}
       disabled={page >= totalPages}
       aria-label="Järgmine leht"
@@ -146,7 +146,7 @@ const PreviousPage: React.FunctionComponent = () => {
   void totalPages;
   return (
     <Button
-      icon={ArrowLeft}
+      leftIcon={ArrowLeft}
       onClick={() => onPageChange(page - 1)}
       disabled={page <= 1}
       className="pagination__next-prev"

@@ -83,7 +83,7 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 return productRow;
             },
             splitOn: "Vendor",
-            param: new { Id = id }
+            param: new { Id = id.Value }
         );
 
         return new ProductDto(
@@ -104,7 +104,8 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 ?? null,
             VolumeUnit: productRow.VolumeUnit,
             VendorProducts: productRow
-                .VendorData.Select(vp => new VendorProductDto(
+                .VendorData.OrderBy(vp => vp.PriceFinalAmount)
+                .Select(vp => new VendorProductDto(
                     Vendor: vp.Vendor,
                     Url: vp.Url,
                     PriceBaseAmount: vp.PriceBaseAmount,

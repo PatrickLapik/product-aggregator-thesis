@@ -23,7 +23,7 @@ const Image: React.FunctionComponent<NextImage.ImageProps> = (props) => {
       )}
       <NextImage.default
         {...props}
-        onLoadingComplete={() => setLoaded(true)}
+        onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
         style={{
           ...props.style,
