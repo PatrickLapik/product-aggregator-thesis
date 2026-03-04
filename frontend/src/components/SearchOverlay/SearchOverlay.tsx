@@ -5,6 +5,7 @@ import './styles.css';
 import SearchBar from '../SearchBar/SearchBar';
 import Overlay from '../ui/Overlay/Overlay';
 import { SearchIcon } from 'lucide-react';
+import Button from '../ui/Button/Button';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -16,8 +17,8 @@ const SearchOverlay: React.FunctionComponent<SearchOverlayProps> = ({
   onClose,
 }) => {
   return (
-    <Overlay isOpen={isOpen} onClose={onClose}>
-      <SearchBar />
+    <Overlay title="Otsing" titleHidden bare isOpen={isOpen} onClose={onClose}>
+      <SearchBar onSubmit={onClose} />
     </Overlay>
   );
 };
@@ -32,15 +33,23 @@ const SearchTrigger: React.FunctionComponent<SearchTriggerProps> = ({
   className,
 }) => {
   return (
-    <button
-      className={`search-trigger ${className ?? ''}`}
-      onClick={onClick}
-      aria-label="Open search"
-    >
-      <SearchIcon size={16} className="search-trigger__icon" />
-      <span className="search-trigger__text">Otsi tooteid...</span>
-      <kbd className="search-trigger__kbd">Ctrl+K</kbd>
-    </button>
+    <React.Fragment>
+      <button
+        className={`search-trigger not-show-mobile ${className ?? ''}`}
+        onClick={onClick}
+        aria-label="Open search"
+      >
+        <SearchIcon size={16} className="search-trigger__icon" />
+        <span className="search-trigger__text">Otsi tooteid...</span>
+        <kbd className="search-trigger__kbd">Ctrl+K</kbd>
+      </button>
+      <Button
+        className="not-show-desktop"
+        theme="icon"
+        onClick={onClick}
+        leftIcon={SearchIcon}
+      />
+    </React.Fragment>
   );
 };
 

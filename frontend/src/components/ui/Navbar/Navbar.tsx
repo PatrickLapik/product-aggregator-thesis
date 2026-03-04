@@ -12,6 +12,7 @@ import {
   SearchOverlay,
   SearchTrigger,
 } from '@/components/SearchOverlay/SearchOverlay';
+import Button from '../Button/Button';
 
 const NAV_LINKS = [
   { id: '1', label: 'Avaleht', href: '/' },
@@ -51,21 +52,18 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
             </Link>
           ))}
         </nav>
-        <SearchTrigger onClick={() => setSearchOpen(true)} />
         <div className="navigation__actions">
-          <button
+          <SearchTrigger onClick={() => setSearchOpen(true)} />
+          <Button
             onClick={() => setCartOpen(true)}
             className="navigation__cart-button"
             aria-label="Open shopping cart"
-          >
-            <ShoppingCartIcon size={22} />
-          </button>
+            theme="icon"
+            leftIcon={ShoppingCartIcon}
+          />
         </div>
       </Well>
-      <SearchOverlay
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-      />
+      <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <ShoppingCart isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </React.Suspense>
   );

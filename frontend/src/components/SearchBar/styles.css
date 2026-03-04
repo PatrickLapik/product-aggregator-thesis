@@ -36,7 +36,7 @@
 }
 
 .search-bar__results {
-  max-height: clamp(10rem, 30vh, 20rem);
+  max-height: clamp(24rem, 50vh, 36rem);
   height: fit-content;
   overflow-y: scroll;
   overflow-x: hidden;

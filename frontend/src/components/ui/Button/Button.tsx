@@ -4,7 +4,7 @@ import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
 
-type ThemeType = 'primary' | 'secondary' | 'ghost';
+type ThemeType = 'primary' | 'secondary' | 'ghost' | 'icon';
 type SizeType = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -12,7 +12,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: SizeType;
   fullWidth?: boolean;
   fullHeight?: boolean;
-  icon?: React.ElementType;
+  leftIcon?: React.ElementType;
 }
 
 const Button: React.FunctionComponent<ButtonProps> = ({
@@ -22,7 +22,7 @@ const Button: React.FunctionComponent<ButtonProps> = ({
   size = 'md',
   fullWidth = false,
   fullHeight = false,
-  icon: Icon,
+  leftIcon: Icon,
   ...props
 }) => {
   const buttonClass = clsx(

@@ -20,7 +20,7 @@ const DEFAULT_LIMIT_OPTIONS = [
 const SORT_PRESETS = [
   {
     label: 'Olulisus',
-    value: `${ProductSortableFields.Importance}|${SortOrder.Desc}`,
+    value: `${ProductSortableFields.Importance}`,
   },
   {
     label: 'Hind kasvav',
@@ -72,8 +72,8 @@ const FilteringSorting: React.FunctionComponent = () => {
 
   const handleSortPresetChange = (value: string) => {
     const [fieldValue, orderValue] = value.split('|');
-    setField(fieldValue as ProductSortableFields);
-    setOrder(orderValue as SortOrder);
+    if (fieldValue) setField(fieldValue as ProductSortableFields);
+    if (orderValue) setOrder(orderValue as SortOrder);
   };
 
   const handleLimitChange = (value: string) => {
@@ -81,7 +81,12 @@ const FilteringSorting: React.FunctionComponent = () => {
     setPage(1);
   };
 
-  const currentSortValue = `${field}|${order}`;
+  const currentSortValue = () => {
+    if (field === ProductSortableFields.Importance) {
+      return `${field}`;
+    }
+    return `${field}|${order}`;
+  };
 
   return (
     <Collapsible
@@ -110,7 +115,7 @@ const FilteringSorting: React.FunctionComponent = () => {
               name="sortPresetDropdown"
               options={SORT_PRESETS}
               placeholder="Järjesta"
-              value={currentSortValue}
+              value={currentSortValue()}
               onValueChange={handleSortPresetChange}
             />
           </FormField>

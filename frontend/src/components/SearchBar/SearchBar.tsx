@@ -6,19 +6,21 @@ import { useDebouncer } from '@tanstack/react-pacer';
 import { useGetAllProducts } from '@/api/products/products';
 import { useProductsParams } from '../hooks/useProductsParams';
 import Input, { InputRef } from '../ui/Input/Input';
-import ProductCard from '../ProductCard/ProductCard';
 import Button from '../ui/Button/Button';
 import { Loader2Icon, SearchIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { keepPreviousData } from '@tanstack/react-query';
 import { ProductSortableFields } from '@/api/model';
 import clsx from 'clsx';
+import SearchResults from './SearchResults';
+import { keepPreviousData } from '@tanstack/react-query';
 
 const MIN_SEARCH_LENGTH = 3;
 
-export const SearchBar: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
-  props,
-) => {
+interface SearchBarProps extends React.HTMLAttributes<HTMLDivElement> {
+  onSubmit?: () => void;
+}
+
+export const SearchBar: React.FunctionComponent<SearchBarProps> = (props) => {
   const {
     searchBar: [searchBar, setSearchBar],
   } = useProductsParams();
@@ -32,40 +34,23 @@ export const SearchBar: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
   const router = useRouter();
   const searchRef = React.useRef<InputRef>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [isOpen, setIsOpen] = React.useState(false);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchBar(value);
     if (value.length >= MIN_SEARCH_LENGTH) {
-      setIsOpen(true);
       debouncedGetProducts.maybeExecute();
-    } else {
-      setIsOpen(false);
     }
   };
 
   const handleSearchSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsOpen(false);
     searchRef.current?.blur();
     router.replace(
       `/products?search=${encodeURIComponent(searchBar)}&searchBar=${encodeURIComponent(searchBar)}&field=${ProductSortableFields.Importance}`,
     );
+    props.onSubmit?.();
   };
-
-  React.useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const searchResults =
     getProducts.error == null &&
@@ -75,7 +60,6 @@ export const SearchBar: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
       : [];
   const isFetching = getProducts.isFetching;
   const hasSearched = searchBar.length >= MIN_SEARCH_LENGTH;
-  const showResults = isOpen && hasSearched;
   const noResults = hasSearched && !isFetching && searchResults.length === 0;
 
   return (
@@ -93,37 +77,22 @@ export const SearchBar: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
             className="expand mobile"
             value={searchBar}
             onChange={handleSearchChange}
-            onFocus={() => hasSearched && setIsOpen(true)}
           />
           <Button
             type="submit"
-            icon={isFetching ? Loader2Icon : SearchIcon}
+            leftIcon={isFetching ? Loader2Icon : SearchIcon}
             size="md"
           />
         </div>
       </form>
 
-      {showResults && (
-        <div className="search-bar__results__container">
-          <div
-            className={clsx(
-              'search-bar__results',
-              isFetching && 'search-bar__results--fetching',
-            )}
-          >
-            {noResults ? (
-              <div className="search-bar__empty">Tulemusi ei leitud</div>
-            ) : (
-              searchResults.map((product) => (
-                <ProductCard.SearchResult
-                  key={product.imageUrl}
-                  product={product}
-                  onClick={() => setIsOpen(false)}
-                />
-              ))
-            )}
-          </div>
-        </div>
+      {hasSearched && (
+        <SearchResults
+          results={searchResults}
+          isFetching={isFetching}
+          noResults={noResults}
+          onResultClick={() => searchRef.current?.blur()}
+        />
       )}
     </div>
   );

@@ -30,6 +30,7 @@ const SelectDropdown: React.FunctionComponent<SelectDropdownProps> = ({
   name,
   disabled,
   className,
+  id,
 }) => {
   return (
     <Select.Root
@@ -38,17 +39,21 @@ const SelectDropdown: React.FunctionComponent<SelectDropdownProps> = ({
       name={name}
       disabled={disabled}
     >
-      <Select.Trigger className={clsx('select', className)}>
-        <Select.Value placeholder={placeholder} />
+      <Select.Trigger className={clsx('select', className)} id={id}>
+        <Select.Value placeholder={placeholder} aria-label={String(value)} />
         <Select.Icon className="select__icon">
           <ChevronDownIcon size={16} />
         </Select.Icon>
       </Select.Trigger>
 
       <Select.Portal>
-        <Select.Content className="select__content" position="popper" sideOffset={4}>
+        <Select.Content
+          className="select__content"
+          position="popper"
+          sideOffset={4}
+        >
           <Select.ScrollUpButton className="select__scroll-button">
-            <ChevronUpIcon size={16} />
+            <ChevronUpIcon />
           </Select.ScrollUpButton>
 
           <Select.Viewport className="select__viewport">
@@ -60,14 +65,14 @@ const SelectDropdown: React.FunctionComponent<SelectDropdownProps> = ({
               >
                 <Select.ItemText>{option.label}</Select.ItemText>
                 <Select.ItemIndicator className="select__item-indicator">
-                  <CheckIcon size={14} />
+                  <CheckIcon />
                 </Select.ItemIndicator>
               </Select.Item>
             ))}
           </Select.Viewport>
 
           <Select.ScrollDownButton className="select__scroll-button">
-            <ChevronDownIcon size={16} />
+            <ChevronDownIcon />
           </Select.ScrollDownButton>
         </Select.Content>
       </Select.Portal>

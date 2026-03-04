@@ -5,7 +5,7 @@
   gap: var(--space-sm);
   width: 100%;
   padding: var(--space-sm) var(--space-md);
-  background-color: var(--bg);
+  background-color: var(--bg-light);
   border: 1px solid var(--border-muted);
   border-radius: var(--radius);
   cursor: pointer;
@@ -39,4 +39,9 @@
   border: 1px solid var(--border-muted);
   background-color: var(--bg-muted);
   color: var(--text-muted);
+}
+
+.search-trigger__mobile {
+  background-color: transparent;
+  border: none;
 }

@@ -30,6 +30,13 @@
   animation: overlay-content-out 0.15s ease-in forwards;
 }
 
+.overlay__content--bare {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+
 .overlay__header {
   display: flex;
   align-items: center;
