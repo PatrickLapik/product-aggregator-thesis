@@ -13,6 +13,7 @@ import {
   SearchTrigger,
 } from '@/components/SearchOverlay/SearchOverlay';
 import Button from '../Button/Button';
+import useShoppingCart from '@/components/Providers/ShoppingCartProviders';
 
 const NAV_LINKS = [
   { id: '1', label: 'Avaleht', href: '/' },
@@ -40,6 +41,8 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [searchOpen]);
+  
+  const { itemCount } = useShoppingCart();
 
   return (
     <React.Suspense>
@@ -59,6 +62,7 @@ const Navbar: React.FunctionComponent<NavbarProps> = (props) => {
             className="navigation__cart-button"
             aria-label="Open shopping cart"
             theme="icon"
+            notificationCount={itemCount}
             leftIcon={ShoppingCartIcon}
           />
         </div>

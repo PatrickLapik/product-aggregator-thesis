@@ -13,6 +13,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   fullHeight?: boolean;
   leftIcon?: React.ElementType;
+  notificationCount?: number;
 }
 
 const Button: React.FunctionComponent<ButtonProps> = ({
@@ -23,6 +24,7 @@ const Button: React.FunctionComponent<ButtonProps> = ({
   fullWidth = false,
   fullHeight = false,
   leftIcon: Icon,
+  notificationCount = 0,
   ...props
 }) => {
   const buttonClass = clsx(
@@ -38,6 +40,11 @@ const Button: React.FunctionComponent<ButtonProps> = ({
     <button className={buttonClass} {...props}>
       {Icon && <Icon className="button-icon" />}
       {children}
+      {notificationCount > 0 && (
+        <span className="button-notification">
+          {notificationCount > 99 ? '99+' : notificationCount}
+        </span>
+      )}
     </button>
   );
 };
