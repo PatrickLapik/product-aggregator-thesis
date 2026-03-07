@@ -18,10 +18,11 @@ import {
 import * as React from 'react';
 
 interface ShoppingCartContextInterface {
-  addItem: (itemId: string, quantity?: number) => void;
-  removeItem: (itemId: string) => void;
-  updateItemQuantity: (itemId: string, quantity: number) => void;
-  getItem: (itemId: string) => ShoppingCartItem | undefined;
+  addProduct: (productId: string, quantity?: number) => void;
+  removeCartItem: (itemId: string) => void;
+  updateCartItemQuantity: (itemId: string, quantity: number) => void;
+  getItemById: (itemId: string) => ShoppingCartItem | undefined;
+  getItemByProductId: (productId: string) => ShoppingCartItem | undefined;
   itemCount: number;
   shoppingCart: UseQueryResult<getShoppingCartResponse, unknown>;
 }
@@ -41,6 +42,27 @@ export const ShoppingCartProvider: React.FunctionComponent<
     await queryClient.invalidateQueries({ queryKey: shoppingCartQueryKey });
   };
 
+  const shoppingCart = useGetShoppingCart({
+    fetch: { credentials: 'include' },
+    query: {
+      placeholderData: keepPreviousData,
+    },
+  });
+
+  const getItemById = (itemId: string) => {
+    return shoppingCart.data?.data.items.find((item) => item.id === itemId);
+  };
+
+  const getItemByProductId = (productId: string) => {
+    return shoppingCart.data?.data.items.find(
+      (item) => item.productId === productId,
+    );
+  };
+
+  const getItemCount = () => {
+    return shoppingCart.data?.data?.items?.length || 0;
+  };
+
   const { mutateAsync: addItemToCart } = useAddShoppingCartItem({
     fetch: { credentials: 'include' },
     mutation: {
@@ -48,9 +70,23 @@ export const ShoppingCartProvider: React.FunctionComponent<
     },
   });
 
-  const addItem = async (itemId: string, quantity?: number) => {
+  const addProduct = async (productId: string, quantity?: number) => {
+    const { data } = shoppingCart;
+
+    if (data?.data) {
+      const existingItem = getItemByProductId(productId);
+
+      if (existingItem) {
+        await updateCartItemQuantity(
+          existingItem.id,
+          existingItem.quantity + (quantity ?? 1),
+        );
+        return;
+      }
+    }
+
     await addItemToCart({
-      data: { productId: itemId, quantity: quantity ?? 1 },
+      data: { productId: productId, quantity: quantity ?? 1 },
     });
   };
 
@@ -61,7 +97,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     },
   });
 
-  const removeItem = async (itemId: string) => {
+  const removeCartItem = async (itemId: string) => {
     await removeItemFromCart({ itemId: itemId });
   };
 
@@ -76,9 +112,9 @@ export const ShoppingCartProvider: React.FunctionComponent<
     wait: 500,
   });
 
-  const updateItemQuantity = async (itemId: string, quantity: number) => {
+  const updateCartItemQuantity = async (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      await removeItem(itemId);
+      await removeCartItem(itemId);
       return;
     }
 
@@ -112,6 +148,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     try {
       debouncedUpdateItemInCart({ itemId: itemId, data: { quantity } });
     } catch {
+        console.log('terafd')
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
         pervShoppingCart,
@@ -119,28 +156,14 @@ export const ShoppingCartProvider: React.FunctionComponent<
     }
   };
 
-  const shoppingCart = useGetShoppingCart({
-    fetch: { credentials: 'include' },
-    query: {
-      placeholderData: keepPreviousData,
-    },
-  });
-
-  const getItem = (itemId: string) => {
-    return shoppingCart.data?.data.items.find((item) => item.id === itemId);
-  };
-
-  const getItemCount = () => {
-    return shoppingCart.data?.data?.items?.length || 0;
-  };
-
   return (
     <ShoppingCartContext.Provider
       value={{
-        addItem,
-        removeItem,
-        updateItemQuantity,
-        getItem,
+        addProduct,
+        removeCartItem,
+        updateCartItemQuantity,
+        getItemById,
+        getItemByProductId,
         itemCount: getItemCount(),
         shoppingCart,
       }}

@@ -24,7 +24,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
 } = ({ product, label, className }) => {
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
-  const { addItem } = useShoppingCart();
+  const { addProduct: addItem } = useShoppingCart();
 
   return (
     <Link href={`/products/${product.productId}`}>
@@ -81,18 +81,19 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             vendors={product.otherVendors as VendorName[]}
           />
         </div>
-        <div>
-          <Button
-          style={{ zIndex: 200}}
-            leftIcon={ShoppingCart}
-            theme="secondary"
-            onClick={() => {
-              addItem(product.productId);
-            }}
-          >
-            Lisa korvi
-          </Button>
-        </div>
+        <Button
+          leftIcon={ShoppingCart}
+          theme="ghost"
+          fullWidth
+          fullHeight
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            addItem(product.productId);
+          }}
+        >
+          Lisa korvi
+        </Button>
       </article>
     </Link>
   );

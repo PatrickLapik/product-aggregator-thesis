@@ -31,8 +31,8 @@ const Button: React.FunctionComponent<ButtonProps> = ({
     'button',
     theme,
     size,
-    { 'full-width': fullWidth },
-    { 'full-height': fullHeight },
+    fullWidth && 'full-width',
+    fullHeight && 'full-height',
     className,
   );
 

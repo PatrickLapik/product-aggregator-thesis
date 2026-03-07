@@ -22,7 +22,7 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { itemCount, shoppingCart, updateItemQuantity, removeItem } = useShoppingCart();
+  const { itemCount, shoppingCart, updateCartItemQuantity: updateItemQuantity, removeCartItem: removeItem } = useShoppingCart();
 
   const shoppingCartData = shoppingCart.data?.data;
 

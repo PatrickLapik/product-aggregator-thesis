@@ -64,6 +64,14 @@
   cursor: not-allowed;
 }
 
+.button.full-width {
+  width: 100%;
+}
+
+.button.full-height {
+  height: 100%;
+}
+
 /* Notification badge */
 .button {
   position: relative;
