@@ -496,6 +496,9 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.HasIndex("ProductId");
 
+                    b.HasIndex("Sku")
+                        .IsUnique();
+
                     b.HasIndex("Title");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Title"), "gin");

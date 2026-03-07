@@ -23,6 +23,8 @@ public class VendroProductTypeConfiguration : IEntityTypeConfiguration<VendorPro
 
         builder.Property(e => e.Embedding).HasColumnType("vector(768)");
 
+        builder.HasIndex(e => e.Sku).IsUnique();
+
         builder.HasShadowTimestamps();
     }
 }
