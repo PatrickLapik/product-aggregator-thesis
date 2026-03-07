@@ -80,7 +80,6 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                     ) AS "PriceRank"
                 FROM "Products" p
                 LEFT JOIN "VendorProducts" vp ON vp."ProductId" = p."Id"
-                    AND vp."CreatedAt" >= '2026-03-07 18:34:00'
                 LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId"
                 ORDER BY p."Id"
             ),

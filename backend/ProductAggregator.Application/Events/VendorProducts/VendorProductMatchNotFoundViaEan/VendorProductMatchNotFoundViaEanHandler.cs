@@ -7,6 +7,7 @@ using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Domain.Abstractions.Repositories;
+using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
 
 namespace ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaEan;
@@ -29,17 +30,15 @@ public class VendorProductMatchNotFoundViaEanHandler(
         CancellationToken cancellationToken
     )
     {
-        // if (notification.Model.Product.Ean is not null)
-        // {
-        //     await vendorProductCreationService.CreateVendorProductAsync(
-        //         notification.VendorId,
-        //         null,
-        //         notification.Model,
-        //         cancellationToken
-        //     );
+        var existingVendorProduct = await vendorProductRepository.GetBySkuAsync(
+            Text.From(notification.Model.Sku),
+            cancellationToken
+        );
 
-        //     return;
-        // }
+        if (existingVendorProduct is not null)
+            throw new InvalidOperationException(
+                $"Vendor product with SKU {notification.Model.Sku} already exists for vendor {notification.VendorId}"
+            );
 
         var generatedEmbedding = await embeddingGenerator.GenerateAsync(
             notification.Model.ToEmbeddingFormat(),
@@ -101,7 +100,7 @@ public class VendorProductMatchNotFoundViaEanHandler(
             ? ProductId.From(result.ProductId.Value)
             : null;
 
-        var existingVendorProduct = possibleProductId.HasValue
+        existingVendorProduct = possibleProductId.HasValue
             ? await vendorProductRepository.GetByVendorIdAndProductId(
                 notification.VendorId,
                 possibleProductId.Value,

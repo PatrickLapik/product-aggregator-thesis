@@ -32,6 +32,16 @@ public class GetShoppingCartHandler(IDbConnection db, IOptions<R2Options> option
         var cartId = ShoppingCartId.From(request.ShoppingCartId);
 
         var sql = """
+            WITH cheapest_vp AS (
+                SELECT DISTINCT ON (vp."ProductId")
+                    vp."ProductId",
+                    vp."Title",
+                    (pr."BaseAmount" * pr."DiscountMultiplier") AS "PriceFinalAmount"
+                FROM "VendorProducts" vp
+                LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId"
+                    WHERE pr."ValidTo" IS NULL
+                ORDER BY vp."ProductId", "PriceFinalAmount"
+            )
             SELECT
                 sc."Id" AS "ShoppingCartId",
 
@@ -42,10 +52,11 @@ public class GetShoppingCartHandler(IDbConnection db, IOptions<R2Options> option
                 sci."Quantity"
             FROM "ShoppingCarts" sc
             LEFT JOIN "ShoppingCartItems" sci ON sc."Id" = sci."ShoppingCartId"
-            LEFT JOIN "VendorProducts" vp ON vp."ProductId" = sci."ProductId"
+            LEFT JOIN cheapest_vp vp ON vp."ProductId" = sci."ProductId"
             LEFT JOIN "ProductMedia" pm ON pm."ProductId" = sci."ProductId"
             LEFT JOIN "Media" m ON pm."MediaId" = m."Id"
-            WHERE sc."Id" = @Id;
+            WHERE sc."Id" = @Id
+            ORDER BY sci."CreatedAt" DESC;
             """;
 
         ShoppingCartRow? shoppingCart = null;
