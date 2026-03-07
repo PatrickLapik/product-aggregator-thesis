@@ -1,6 +1,7 @@
 'use client';
 
 import { ProductSortableFields, SortOrder } from '@/api/model';
+import { useSearchParams } from 'next/navigation';
 import {
   parseAsInteger,
   parseAsString,
@@ -9,11 +10,17 @@ import {
 } from 'nuqs';
 
 export function useProductsParams() {
+  const searchParams = useSearchParams();
+
   const limit = useQueryState('limit', parseAsInteger.withDefault(20));
-  const page = useQueryState(
+  const [, setPage] = useQueryState(
     'page',
-    parseAsInteger.withDefault(1).withOptions({ history: 'push' }),
+    parseAsInteger
+      .withDefault(1)
+      .withOptions({ history: 'push', shallow: false }),
   );
+  // Read page from useSearchParams so it reacts to browser back/forward navigation
+  const page = Number(searchParams.get('page')) || 1;
   const order = useQueryState(
     'order',
     parseAsStringEnum(Object.values(SortOrder)).withDefault(SortOrder.Asc),
@@ -29,7 +36,7 @@ export function useProductsParams() {
 
   return {
     limit,
-    page,
+    page: [page, setPage] as const,
     order,
     field,
     search,
