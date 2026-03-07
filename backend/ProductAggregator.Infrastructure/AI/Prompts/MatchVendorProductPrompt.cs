@@ -11,13 +11,14 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
     {
         yield return new ChatMessage(
             ChatRole.System,
-            "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product."
+            "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product. You must make quick decisions and NEVER use thinking mode"
         );
 
         var userContent = $"""
             # STRICT RULES
             1. A "REALLY CLOSE" match requires the Title, Description and anyother similar fields to align.
-            2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null. Do not explain.
+            2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null.
+            3. YOU MUST MAKE QUICK DECISIONS AND NEVER USE THINKING MODE. If you are not sure, it's better to return "ProductId": null than to make a wrong match.
 
             ## CANDIDATES:
 

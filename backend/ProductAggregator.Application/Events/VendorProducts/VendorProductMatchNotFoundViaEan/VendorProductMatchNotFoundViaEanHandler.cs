@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Schema;
 using MediatR;
 using Microsoft.Extensions.AI;
 using ProductAggregator.Application.Abstractions.AI;
@@ -61,13 +63,46 @@ public class VendorProductMatchNotFoundViaEanHandler(
 
         var prompt = promptBuilder.BuildMessages(promptData);
 
-        var match = await chatClient.GetResponseAsync<VendorProductMatchResponse>(
+        var schema = JsonSerializerOptions
+            .Default.GetJsonSchemaAsNode(typeof(VendorProductMatchResponse))
+            .ToJsonString();
+
+        prompt = prompt.Append(
+            new ChatMessage(
+                ChatRole.System,
+                $"""
+                    You must respond ONLY with valid JSON matching this schema exactly:
+                    {schema}
+                    Do not include any explanation or markdown. Return only the JSON object.
+                """
+            )
+        );
+
+        var chatOptions = new ChatOptions
+        {
+            MaxOutputTokens = 5000,
+            ResponseFormat = ChatResponseFormat.Json,
+            Reasoning = new ReasoningOptions
+            {
+                Effort = ReasoningEffort.Medium,
+                Output = ReasoningOutput.None,
+            },
+        };
+
+        var match = await chatClient.GetResponseAsync(
             prompt,
+            chatOptions,
             cancellationToken: cancellationToken
         );
 
-        ProductId? possibleProductId = match.Result.ProductId.HasValue
-            ? ProductId.From(match.Result.ProductId.Value)
+        var result =
+            JsonSerializer.Deserialize<VendorProductMatchResponse>(
+                match.Text,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+            ) ?? throw new InvalidOperationException("Failed to deserialize AI response");
+
+        ProductId? possibleProductId = result.ProductId.HasValue
+            ? ProductId.From(result.ProductId.Value)
             : null;
 
         var existingVendorProduct = possibleProductId.HasValue
