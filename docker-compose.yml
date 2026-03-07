@@ -71,7 +71,7 @@ services:
       - infra
 
   ollama:
-    image: ollama/ollama:rocm
+    image: ollama/ollama:0.17.7-rc0-rocm
     container_name: ollama
     devices:
       - /dev/kfd
@@ -135,6 +135,7 @@ services:
       - "${N8N_PORT:-5678}:${N8N_PORT:-5678}"
     volumes:
       - n8n-data:/home/node/.n8n
+      - ./n8n-scrapers:/home/node/n8n-scrapers
     profiles:
       - full
       - infra
