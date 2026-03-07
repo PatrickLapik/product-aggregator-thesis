@@ -1,0 +1,186 @@
+'use client';
+
+import {
+  getGetShoppingCartQueryKey,
+  useAddShoppingCartItem,
+  useGetShoppingCart,
+  useRemoveShoppingCartItem,
+  useUpdateShoppingCartItem,
+} from '@/api/cart/cart';
+import type { getShoppingCartResponse } from '@/api/cart/cart';
+import { ShoppingCartItem } from '@/api/model';
+import { useDebouncedCallback } from '@tanstack/react-pacer';
+import {
+  keepPreviousData,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import * as React from 'react';
+
+interface ShoppingCartContextInterface {
+  addProduct: (productId: string, quantity?: number) => void;
+  removeCartItem: (itemId: string) => void;
+  updateCartItemQuantity: (itemId: string, quantity: number) => void;
+  getItemById: (itemId: string) => ShoppingCartItem | undefined;
+  getItemByProductId: (productId: string) => ShoppingCartItem | undefined;
+  itemCount: number;
+  shoppingCart: UseQueryResult<getShoppingCartResponse, unknown>;
+}
+
+const ShoppingCartContext = React.createContext<
+  ShoppingCartContextInterface | undefined
+>(undefined);
+
+export const ShoppingCartProvider: React.FunctionComponent<
+  React.PropsWithChildren
+> = (props) => {
+  const shoppingCartQueryKey = getGetShoppingCartQueryKey();
+
+  const queryClient = useQueryClient();
+
+  const invalidateCart = async () => {
+    await queryClient.invalidateQueries({ queryKey: shoppingCartQueryKey });
+  };
+
+  const shoppingCart = useGetShoppingCart({
+    fetch: { credentials: 'include' },
+    query: {
+      placeholderData: keepPreviousData,
+    },
+  });
+
+  const getItemById = (itemId: string) => {
+    return shoppingCart.data?.data.items.find((item) => item.id === itemId);
+  };
+
+  const getItemByProductId = (productId: string) => {
+    return shoppingCart.data?.data.items.find(
+      (item) => item.productId === productId,
+    );
+  };
+
+  const getItemCount = () => {
+    return shoppingCart.data?.data?.items?.length || 0;
+  };
+
+  const { mutateAsync: addItemToCart } = useAddShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const addProduct = async (productId: string, quantity?: number) => {
+    const { data } = shoppingCart;
+
+    if (data?.data) {
+      const existingItem = getItemByProductId(productId);
+
+      if (existingItem) {
+        await updateCartItemQuantity(
+          existingItem.id,
+          existingItem.quantity + (quantity ?? 1),
+        );
+        return;
+      }
+    }
+
+    await addItemToCart({
+      data: { productId: productId, quantity: quantity ?? 1 },
+    });
+  };
+
+  const { mutateAsync: removeItemFromCart } = useRemoveShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const removeCartItem = async (itemId: string) => {
+    await removeItemFromCart({ itemId: itemId });
+  };
+
+  const { mutateAsync: updateItemInCart } = useUpdateShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const debouncedUpdateItemInCart = useDebouncedCallback(updateItemInCart, {
+    wait: 500,
+  });
+
+  const updateCartItemQuantity = async (itemId: string, quantity: number) => {
+    if (quantity <= 0) {
+      await removeCartItem(itemId);
+      return;
+    }
+
+    await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
+
+    const pervShoppingCart =
+      queryClient.getQueryData<getShoppingCartResponse>(shoppingCartQueryKey);
+
+    queryClient.setQueryData<getShoppingCartResponse>(
+      shoppingCartQueryKey,
+      (oldData) => {
+        if (!oldData) return oldData;
+
+        const items = oldData.data.items.map((item) => {
+          if (item.id === itemId) {
+            return { ...item, quantity };
+          }
+          return item;
+        });
+
+        return {
+          ...oldData,
+          data: {
+            ...oldData.data,
+            items,
+          },
+        };
+      },
+    );
+
+    try {
+      debouncedUpdateItemInCart({ itemId: itemId, data: { quantity } });
+    } catch {
+        console.log('terafd')
+      queryClient.setQueryData<getShoppingCartResponse>(
+        shoppingCartQueryKey,
+        pervShoppingCart,
+      );
+    }
+  };
+
+  return (
+    <ShoppingCartContext.Provider
+      value={{
+        addProduct,
+        removeCartItem,
+        updateCartItemQuantity,
+        getItemById,
+        getItemByProductId,
+        itemCount: getItemCount(),
+        shoppingCart,
+      }}
+    >
+      {props.children}
+    </ShoppingCartContext.Provider>
+  );
+};
+
+const useShoppingCart = () => {
+  const context = React.useContext(ShoppingCartContext);
+  if (!context) {
+    throw new Error(
+      'useShoppingCart must be used within a ShoppingCartProvider',
+    );
+  }
+  return context;
+};
+
+export default useShoppingCart;

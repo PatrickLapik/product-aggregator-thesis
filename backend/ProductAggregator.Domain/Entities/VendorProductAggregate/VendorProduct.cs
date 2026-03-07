@@ -36,7 +36,7 @@ public class VendorProduct : AggregateRoot
     public Text? Sku { get; private set; }
     public Text? Title { get; private set; }
     public Text? Description { get; private set; }
-    
+
     public VendorProduct UpdateMissingData(VendorProduct? incoming)
     {
         if (incoming is null)

@@ -8,6 +8,9 @@ import Link from 'next/link';
 import { ProductListItem } from '@/api/model';
 import Price from '../Price/Price';
 import Image from '../ui/Image/Image';
+import Button from '../ui/Button/Button';
+import { ShoppingCart } from 'lucide-react';
+import useShoppingCart from '../Providers/ShoppingCartProviders';
 
 interface ProductCardProps {
   product: ProductListItem;
@@ -20,6 +23,8 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
   SearchResult: React.FunctionComponent<ProductSearchResultProps>;
 } = ({ product, label, className }) => {
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
+
+  const { addProduct: addItem } = useShoppingCart();
 
   return (
     <Link href={`/products/${product.productId}`}>
@@ -68,10 +73,27 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             </div>
           </div>
           <VendorPill.Group
-            style={{ minHeight: '3rem', transform: 'translateY(-5px)', zIndex: 0 }}
+            style={{
+              minHeight: '3rem',
+              transform: 'translateY(-5px)',
+              zIndex: 0,
+            }}
             vendors={product.otherVendors as VendorName[]}
           />
         </div>
+        <Button
+          leftIcon={ShoppingCart}
+          theme="ghost"
+          fullWidth
+          fullHeight
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            addItem(product.productId);
+          }}
+        >
+          Lisa korvi
+        </Button>
       </article>
     </Link>
   );

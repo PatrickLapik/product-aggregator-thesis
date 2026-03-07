@@ -8,17 +8,10 @@ import {
   ShoppingCartIcon,
   Trash2Icon,
 } from 'lucide-react';
-import {
-  useGetShoppingCart,
-  useUpdateShoppingCartItem,
-  useRemoveShoppingCartItem,
-  getGetShoppingCartQueryKey,
-} from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
 import Image from '../ui/Image/Image';
 import Sidebar from '../ui/Sidebar/Sidebar';
-import { useQueryClient } from '@tanstack/react-query';
-import { useDebouncedCallback } from '@tanstack/react-pacer';
+import useShoppingCart from '../Providers/ShoppingCartProviders';
 
 interface ShoppingCartProps {
   isOpen: boolean;
@@ -29,97 +22,9 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
   isOpen,
   onClose,
 }) => {
-  const queryClient = useQueryClient();
-  const fetchOptions: RequestInit = { credentials: 'include' };
+  const { itemCount, shoppingCart, updateCartItemQuantity: updateItemQuantity, removeCartItem: removeItem } = useShoppingCart();
 
-  const { data: cartResponse, isLoading } = useGetShoppingCart({
-    query: { enabled: isOpen },
-    fetch: fetchOptions,
-  });
-
-  const cart = cartResponse?.data;
-
-  const invalidateCart = () => {
-    queryClient.invalidateQueries({ queryKey: getGetShoppingCartQueryKey() });
-  };
-
-  const updateItem = useUpdateShoppingCartItem({
-    mutation: { onSettled: invalidateCart },
-    fetch: fetchOptions,
-  });
-
-  const removeItem = useRemoveShoppingCartItem({
-    mutation: { onSuccess: invalidateCart },
-    fetch: fetchOptions,
-  });
-
-  // Optimistic local quantities – keyed by item id
-  const [optimisticQty, setOptimisticQty] = React.useState<
-    Record<string, number>
-  >({});
-
-  // Clear optimistic overrides when fresh server data arrives
-  React.useEffect(() => {
-    if (cart?.items) {
-      setOptimisticQty((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        for (const key of Object.keys(next)) {
-          if (!updateItem.isPending) {
-            delete next[key];
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    }
-  }, [cart, updateItem.isPending]);
-
-  // Debounced API call – sends whatever quantity is current at fire time
-  const pendingUpdates = React.useRef<Record<string, number>>({});
-
-  const flushUpdate = useDebouncedCallback(
-    (itemId: string) => {
-      const quantity = pendingUpdates.current[itemId];
-      if (quantity == null) return;
-      delete pendingUpdates.current[itemId];
-      if (quantity <= 0) {
-        removeItem.mutate({ itemId });
-        setOptimisticQty((prev) => {
-          const next = { ...prev };
-          delete next[itemId];
-          return next;
-        });
-      } else {
-        updateItem.mutate({ itemId, data: { quantity } });
-      }
-    },
-    { wait: 500 },
-  );
-
-  const handleQuantityChange = (item: ShoppingCartItem, delta: number) => {
-    const current = optimisticQty[item.id] ?? item.quantity;
-    const newQty = current + delta;
-
-    // Optimistic UI update
-    setOptimisticQty((prev) => ({ ...prev, [item.id]: newQty }));
-
-    // Stage the latest value and schedule the debounced flush
-    pendingUpdates.current[item.id] = newQty;
-    flushUpdate(item.id);
-  };
-
-  const handleRemove = (itemId: string) => {
-    setOptimisticQty((prev) => {
-      const next = { ...prev };
-      delete next[itemId];
-      return next;
-    });
-    delete pendingUpdates.current[itemId];
-    removeItem.mutate({ itemId });
-  };
-
-  const itemCount = cart?.items?.length ?? 0;
+  const shoppingCartData = shoppingCart.data?.data;
 
   return (
     <Sidebar
@@ -128,21 +33,21 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
       title={`Ostukorv${itemCount > 0 ? ` (${itemCount})` : ''}`}
     >
       <div className="shopping-cart">
-        {isLoading ? (
+        {shoppingCart.isLoading ? (
           <CartSkeleton />
-        ) : !cart?.items || cart.items.length === 0 ? (
+        ) : !shoppingCartData?.items || shoppingCartData.items.length === 0 ? (
           <div className="shopping-cart__empty">
             <ShoppingCartIcon size={48} className="shopping-cart__empty-icon" />
             <span className="shopping-cart__empty-text">Ostukorv on tühi</span>
           </div>
         ) : (
-          cart.items.map((item) => (
+          shoppingCartData.items.map((item) => (
             <CartItem
               key={item.id}
               item={item}
-              displayQuantity={optimisticQty[item.id] ?? item.quantity}
-              onQuantityChange={(delta) => handleQuantityChange(item, delta)}
-              onRemove={() => handleRemove(item.id)}
+              displayQuantity={item.quantity}
+              onQuantityChange={(delta) => updateItemQuantity(item.id, item.quantity + delta)}
+              onRemove={() => removeItem(item.id)}
             />
           ))
         )}

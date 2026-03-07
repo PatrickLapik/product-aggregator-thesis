@@ -6,12 +6,12 @@
   box-shadow: var(--shadow);
   border-top: 1px solid var(--highlight);
   padding: var(--space-md);
-  grid-template-rows: 5fr 3fr;
+  grid-template-rows: 5fr 3fr 1fr;
   width: 100%;
   transition:
     box-shadow 0.2s ease,
     transform 0.2s ease;
-  height: 24rem;
+  height: 26rem;
 
   html.dark &:hover {
     box-shadow: 0px 4px 12px oklch(80.78% 0.00009 271.152 / 0.1);

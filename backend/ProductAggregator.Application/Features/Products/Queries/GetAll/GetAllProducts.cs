@@ -76,11 +76,12 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                     vp."VendorId",
                     ROW_NUMBER() OVER(
                         PARTITION BY p."Id"
-                        ORDER BY (pr."DiscountMultiplier" * pr."BaseAmount")
+                        ORDER BY (pr."DiscountMultiplier" * pr."BaseAmount"), vp."VendorId"
                     ) AS "PriceRank"
                 FROM "Products" p
                 LEFT JOIN "VendorProducts" vp ON vp."ProductId" = p."Id"
                 LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId"
+                ORDER BY p."Id"
             ),
             winning_products AS (
                 SELECT *
@@ -122,7 +123,7 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                         word_similarity(@Search, wp."Name")
                     )
                     END DESC,
-                wp."ProductId" ASC
+                wp."ProductId"
             LIMIT @Limit 
             OFFSET (@Page - 1) * @Limit;
             """;

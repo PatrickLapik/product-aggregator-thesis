@@ -1,4 +1,5 @@
 using System.ClientModel;
+using Google.GenAI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OllamaSharp;
@@ -23,6 +24,7 @@ public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFacto
         {
             AIProviderType.Ollama => await CreateOllamaChatClientAsync(_options.Chat),
             AIProviderType.OpenAI => CreateOpenAIChatClient(_options.Chat),
+            AIProviderType.Gemini => CreateGeminiChatClient(_options.Chat),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(_options.Chat.Provider),
                 "Unknown AI provider type"
@@ -120,5 +122,13 @@ public class AIClientFactory(IOptions<AIClientOptions> options) : IAIClientFacto
             .AsIEmbeddingGenerator();
 
         return client;
+    }
+
+    private static IChatClient CreateGeminiChatClient(ChatClientOptions options)
+    {
+        if (string.IsNullOrEmpty(options.ApiKey))
+            throw new InvalidOperationException("ApiKey is required for Gemini provider");
+
+        return new Client(apiKey: options.ApiKey).AsIChatClient(options.Model);
     }
 }
