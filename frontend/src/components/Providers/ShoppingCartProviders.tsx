@@ -9,7 +9,12 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { useDebouncedCallback } from '@tanstack/react-pacer';
+import {
+  keepPreviousData,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import * as React from 'react';
 
 interface ShoppingCartContextInterface {
@@ -28,45 +33,105 @@ const ShoppingCartContext = React.createContext<
 export const ShoppingCartProvider: React.FunctionComponent<
   React.PropsWithChildren
 > = (props) => {
-  const { mutate: addItemToCart } = useAddShoppingCartItem();
-  const { mutate: removeItemFromCart } = useRemoveShoppingCartItem();
-  const { mutate: updateItemInCart } = useUpdateShoppingCartItem();
-  const shoppingCart = useGetShoppingCart();
   const shoppingCartQueryKey = getGetShoppingCartQueryKey();
 
   const queryClient = useQueryClient();
 
-  const invalidateCart = () => {
-    queryClient.invalidateQueries({ queryKey: [shoppingCartQueryKey] });
+  const invalidateCart = async () => {
+    await queryClient.invalidateQueries({ queryKey: shoppingCartQueryKey });
   };
 
-  const addItem = (itemId: string, quantity?: number) => {
-    addItemToCart({ data: { productId: itemId, quantity: quantity ?? 1 } });
-    invalidateCart();
+  const { mutateAsync: addItemToCart } = useAddShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const addItem = async (itemId: string, quantity?: number) => {
+    await addItemToCart({
+      data: { productId: itemId, quantity: quantity ?? 1 },
+    });
   };
 
-  const removeItem = (itemId: string) => {
-    removeItemFromCart({ itemId: itemId });
-    invalidateCart();
+  const { mutateAsync: removeItemFromCart } = useRemoveShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const removeItem = async (itemId: string) => {
+    await removeItemFromCart({ itemId: itemId });
   };
 
-  const updateItemQuantity = (itemId: string, quantity: number) => {
+  const { mutateAsync: updateItemInCart } = useUpdateShoppingCartItem({
+    fetch: { credentials: 'include' },
+    mutation: {
+      onSettled: invalidateCart,
+    },
+  });
+
+  const debouncedUpdateItemInCart = useDebouncedCallback(updateItemInCart, {
+    wait: 500,
+  });
+
+  const updateItemQuantity = async (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeItem(itemId);
-      invalidateCart();
+      await removeItem(itemId);
       return;
     }
 
-    updateItemInCart({ itemId: itemId, data: { quantity } });
-    invalidateCart();
+    await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
+
+    const pervShoppingCart =
+      queryClient.getQueryData<getShoppingCartResponse>(shoppingCartQueryKey);
+
+    queryClient.setQueryData<getShoppingCartResponse>(
+      shoppingCartQueryKey,
+      (oldData) => {
+        if (!oldData) return oldData;
+
+        const items = oldData.data.items.map((item) => {
+          if (item.id === itemId) {
+            return { ...item, quantity };
+          }
+          return item;
+        });
+
+        return {
+          ...oldData,
+          data: {
+            ...oldData.data,
+            items,
+          },
+        };
+      },
+    );
+
+    try {
+      debouncedUpdateItemInCart({ itemId: itemId, data: { quantity } });
+    } catch {
+      queryClient.setQueryData<getShoppingCartResponse>(
+        shoppingCartQueryKey,
+        pervShoppingCart,
+      );
+    }
   };
+
+  const shoppingCart = useGetShoppingCart({
+    fetch: { credentials: 'include' },
+    query: {
+      placeholderData: keepPreviousData,
+    },
+  });
 
   const getItem = (itemId: string) => {
     return shoppingCart.data?.data.items.find((item) => item.id === itemId);
   };
 
   const getItemCount = () => {
-    return shoppingCart.data?.data.items.length || 0;
+    return shoppingCart.data?.data?.items?.length || 0;
   };
 
   return (
