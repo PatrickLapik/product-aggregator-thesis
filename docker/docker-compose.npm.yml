@@ -1,0 +1,21 @@
+services:
+  app:
+    image: jc21/nginx-proxy-manager:latest
+    restart: unless-stopped
+    environment:
+      TZ: Australia/Brisbane
+    ports:
+      - 80:80
+      - ${VPN_HOST:-10.0.0.1}:81:81
+      - 443:443
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+      - odavamalt-production_default
+networks:
+  proxy:
+    driver: bridge
+  odavamalt-production_default:
+    external: true

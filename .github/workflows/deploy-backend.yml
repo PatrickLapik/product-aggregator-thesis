@@ -1,4 +1,4 @@
-name: Publish backend image to GHCR
+name: Deploy backend on vps
 
 on:
   workflow_dispatch:
@@ -6,17 +6,17 @@ on:
     paths:
       - backend/**
     branches:
-      - 'main'
+      - "main"
 
 env:
   DOTNET_VERSION: "10.0.x"
   BACKEND_PATH: "backend"
-  IMAGE_NAME: backend-aggregator
+  BACKEND_STACK_PATH: "/opt/stacks/odavamalt-production"
 
 jobs:
   build_image:
     name: Build and publish image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       packages: write
       contents: read
@@ -27,27 +27,18 @@ jobs:
       - uses: actions/setup-dotnet@v5
         name: Setup dotnet
         with:
-          dotnet-version: ${{ env. DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Build image
-        working-directory: ${{env.BACKEND_PATH}}
-        run: dotnet publish --os linux --arch x64 /t:PublishContainer ProductAggregator.Api
+        working-directory: ${{ env.BACKEND_PATH }}
+        run: dotnet publish ProductAggregator.Api --os linux --arch x64 /t:PublishContainer
 
-      - name: Login to registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-      - name: Push image
+      - name: Copy docker content to stack
         run: |
-          IMAGE_ID=ghcr.io/${{ github.repository_owner }}/$IMAGE_NAME
+          cp -r docker/* ${{ env.BACKEND_STACK_PATH }}
+          cat docker/docker-compose.prod.yml > ${{ env.BACKEND_STACK_PATH }}/compose.yml
 
-          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
-
-          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
-
-          [[ "${{ github.ref }}" == "refs/tags/"* ]] && VERSION=$(echo $VERSION | sed -e 's/^v//')
-
-          [ "$VERSION" == "main" ] && VERSION=latest
-          echo IMAGE_ID=$IMAGE_ID
-          echo VERSION=$VERSION
-          docker tag $IMAGE_NAME $IMAGE_ID:$VERSION
-          docker push $IMAGE_ID:$VERSION
+      - name: Restart stack
+        working-directory: ${{ env.BACKEND_STACK_PATH }}
+        run: |
+          docker compose -f compose.yml up --force-recreate
