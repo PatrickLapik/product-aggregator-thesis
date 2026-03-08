@@ -1,0 +1,255 @@
+import { execSync } from "child_process";
+import { readFileSync, writeFileSync, rmSync } from "fs";
+
+const Color = {
+  reset: "\x1b[0m",
+  bold: "\x1b[1m",
+  dim: "\x1b[2m",
+  red: "\x1b[31m",
+  green: "\x1b[32m",
+  yellow: "\x1b[33m",
+  blue: "\x1b[34m",
+  magenta: "\x1b[35m",
+  cyan: "\x1b[36m",
+  white: "\x1b[37m",
+  gray: "\x1b[90m",
+};
+
+const log = {
+  info: (msg) => console.log(`${Color.cyan}ℹ${Color.reset} ${msg}`),
+  success: (msg) => console.log(`${Color.green}✔${Color.reset} ${msg}`),
+  warn: (msg) => console.log(`${Color.yellow}⚠${Color.reset} ${msg}`),
+  error: (msg) => console.error(`${Color.red}✖${Color.reset} ${msg}`),
+  step: (msg) => console.log(`${Color.blue}→${Color.reset} ${msg}`),
+  detail: (msg) => console.log(`${Color.gray}  ${msg}${Color.reset}`),
+  section: (title) =>
+    console.log(
+      `\n${Color.bold}${Color.magenta}── ${title} ${"─".repeat(Math.max(0, 60 - title.length))}${Color.reset}\n`,
+    ),
+};
+
+const API_URL = "http://n8n:5678/api/v1";
+const HEALTH_URL = "http://n8n:5678/healthz";
+const WORKFLOWS_DIR = "/home/node/n8n-scrapers";
+const RABBITMQ_WORKFLOW_NAME = "Publish To RabbitMQ";
+const RABBITMQ_CREDENTIAL_NAME = "RabbitMQ Credentials";
+
+const WHITELISTED_WORKFLOWS = (process.env.N8N_WHITELISTED_WORKFLOWS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const apiHeaders = { "X-N8N-API-KEY": process.env.N8N_API_KEY };
+const jsonHeaders = { ...apiHeaders, "Content-Type": "application/json" };
+
+async function waitUntilReady() {
+  while (true) {
+    try {
+      const res = await fetch(HEALTH_URL);
+      if (res.ok) return;
+    } catch {}
+
+    log.info("Waiting for n8n...");
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
+async function fetchAllWorkflows() {
+  const res = await fetch(`${API_URL}/workflows`, { headers: apiHeaders });
+  const { data } = await res.json();
+  return data ?? [];
+}
+
+async function deleteWorkflow(id) {
+  log.step(`Deleting workflow ${Color.dim}${id}${Color.reset}`);
+  await fetch(`${API_URL}/workflows/${id}`, {
+    method: "DELETE",
+    headers: apiHeaders,
+  });
+}
+
+async function fetchAllCredentials() {
+  const res = await fetch(`${API_URL}/credentials`, { headers: apiHeaders });
+  const { data } = await res.json();
+  return data ?? [];
+}
+
+async function createCredential(body) {
+  const res = await fetch(`${API_URL}/credentials`, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    log.error(`Failed to create credential: ${await res.text()}`);
+    return null;
+  }
+
+  return await res.json();
+}
+
+async function activateWorkFlow(id) {
+  await fetch(`${API_URL}/workflows/${id}/activate`, {
+    headers: apiHeaders,
+    method: "POST",
+  });
+}
+
+function sanitize(workflow) {
+  const clean = { ...workflow };
+  delete clean.versionId;
+  delete clean.activeVersionId;
+  delete clean.activeVersion;
+  delete clean.shared;
+  delete clean.staticData;
+  delete clean.triggerCount;
+
+  for (const node of clean.nodes ?? []) {
+    delete node.credentials;
+  }
+
+  return clean;
+}
+
+function patchExecuteWorkflowReferences(workflow, targetWorkflowId) {
+  for (const node of workflow.nodes ?? []) {
+    const ref = node.parameters?.workflowId;
+    if (node.type === "n8n-nodes-base.executeWorkflow") {
+      log.detail(`Linking node "${node.name}" → workflow ${targetWorkflowId}`);
+      ref.value = targetWorkflowId;
+      ref.cachedResultUrl = `/workflow/${targetWorkflowId}`;
+    }
+  }
+
+  return workflow;
+}
+
+function patchRabbitMqCredentials(workflow, credentialId) {
+  for (const node of workflow.nodes ?? []) {
+    if (node.type === "n8n-nodes-base.rabbitmq") {
+      log.detail(`Linking node "${node.name}" → credential ${credentialId}`);
+      node.credentials = {
+        rabbitmq: { id: credentialId, name: RABBITMQ_CREDENTIAL_NAME },
+      };
+    }
+  }
+
+  return workflow;
+}
+
+function importFromFile(name, patches = []) {
+  const srcPath = `${WORKFLOWS_DIR}/${name}.json`;
+  const tmpPath = `/tmp/${name}.json`;
+  log.step(`Importing ${Color.bold}"${name}"${Color.reset}`);
+
+  try {
+    let workflow = sanitize(JSON.parse(readFileSync(srcPath, "utf-8")));
+
+    for (const patch of patches) {
+      workflow = patch(workflow);
+    }
+
+    writeFileSync(tmpPath, JSON.stringify(workflow, null, 2));
+    execSync(`n8n import:workflow --input="${tmpPath}"`, { stdio: "inherit" });
+  } finally {
+    rmSync(tmpPath, { force: true });
+  }
+}
+
+async function ensureRabbitMqCredentials() {
+  const credentials = await fetchAllCredentials();
+
+  const existing = credentials.find((c) => c.name === RABBITMQ_CREDENTIAL_NAME);
+    
+  if (existing) {
+    log.info(`RabbitMQ credentials already exist ${Color.dim}(id: ${existing.id})${Color.reset}`);
+    return existing.id;
+  }
+
+  const created = await createCredential({
+    name: RABBITMQ_CREDENTIAL_NAME,
+    type: "rabbitmq",
+    data: {
+      hostname: process.env.RABBIT_MQ_HOST,
+      port: Number(process.env.RABBIT_MQ_PORT) || 5672,
+      username: process.env.RABBIT_MQ_USER,
+      password: process.env.RABBIT_MQ_PASSWORD,
+      vhost: "/",
+      ssl: false,
+    },
+  });
+
+  if (created) {
+    log.success(`RabbitMQ credentials created ${Color.dim}(id: ${created.id})${Color.reset}`);
+    return created.id;
+  }
+
+  return null;
+}
+
+async function main() {
+  await waitUntilReady();
+  log.success("n8n is ready.");
+
+  log.section("RabbitMQ credentials");
+  const credentialId = await ensureRabbitMqCredentials();
+
+  log.section("RabbitMQ workflow");
+  const allWorkflows = await fetchAllWorkflows();
+  const existingRmq = allWorkflows.find(
+    (wf) => wf.name === RABBITMQ_WORKFLOW_NAME,
+  );
+
+  if (existingRmq) await deleteWorkflow(existingRmq.id);
+
+  importFromFile(RABBITMQ_WORKFLOW_NAME, [
+    (wf) => (credentialId ? patchRabbitMqCredentials(wf, credentialId) : wf),
+  ]);
+
+  log.section("Cleaning up old workflows");
+  const refreshedWorkflows = await fetchAllWorkflows();
+  const rabbitmqWorkflowId = refreshedWorkflows.find(
+    (wf) => wf.name === RABBITMQ_WORKFLOW_NAME,
+  )?.id;
+
+  const toDelete = refreshedWorkflows.filter((wf) =>
+    WHITELISTED_WORKFLOWS.includes(wf.name),
+  );
+
+  if (toDelete.length === 0) {
+    log.info("No existing workflows to delete.");
+  }
+
+  for (const { id } of toDelete) {
+    await deleteWorkflow(id);
+  }
+
+  log.section(`Importing ${WHITELISTED_WORKFLOWS.length} whitelisted workflows`);
+
+  for (const name of WHITELISTED_WORKFLOWS) {
+    try {
+      importFromFile(name, [
+        (wf) =>
+          rabbitmqWorkflowId
+            ? patchExecuteWorkflowReferences(wf, rabbitmqWorkflowId)
+            : wf,
+      ]);
+    } catch (err) {
+      log.error(`Failed to import "${name}": ${err.message}`);
+    }
+  }
+
+  log.section("Activating workflows");
+
+  for (const { id } of allWorkflows) {
+    await activateWorkFlow(id);
+  }
+
+  log.success("All workflows deployed and activated!");
+}
+
+main().catch((err) => {
+  log.error(err.message);
+  process.exit(1);
+});
