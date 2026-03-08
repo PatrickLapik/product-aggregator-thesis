@@ -36,9 +36,9 @@ jobs:
       - name: Copy docker content to stack
         run: |
           cp -r docker/* ${{ env.BACKEND_STACK_PATH }}
-          cat docker/docker-compose.prod.yml > ${{ env.BACKEND_STACK_PATH }}/compose.yml
+          cat docker/docker-compose.prod.yml > ${{ env.BACKEND_STACK_PATH }}/compose.yaml
 
       - name: Restart stack
         working-directory: ${{ env.BACKEND_STACK_PATH }}
         run: |
-          docker compose -f compose.yml up --force-recreate
+          docker compose -f compose.yaml up --force-recreate -d
