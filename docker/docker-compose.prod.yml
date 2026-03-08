@@ -109,7 +109,7 @@ services:
     volumes:
       - n8n-data-prod:/home/node/.n8n
       - ./scripts/n8n-publish-workflows.prod.mjs:/home/node/n8n-publish-workflows.mjs:ro
-      - ../n8n-scrapers:/home/node/n8n-scrapers:ro
+      - ./n8n-scrapers:/home/node/n8n-scrapers:ro
 volumes:
   ollama-prod:
   db-data-prod:

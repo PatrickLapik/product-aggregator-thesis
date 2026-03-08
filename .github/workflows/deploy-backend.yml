@@ -35,12 +35,10 @@ jobs:
 
       - name: Copy docker content to stack
         run: |
+          rm -rf ${{ env.BACKEND_STACK_PATH }}/*
           cp -r docker/* ${{ env.BACKEND_STACK_PATH }}
-          cat docker/docker-compose.prod.yml > ${{ env.BACKEND_STACK_PATH }}/compose.yaml
-        
-      - name: Deploy n8n workflows
-        run: |
-          docker exec -it aggregator-n8n node n8n-publish-workflows.prod.mjs
+          cp -r n8n-scrapers ${{ env.BACKEND_STACK_PATH }}/n8n-scrapers/
+          cp docker/docker-compose.prod.yml ${{ env.BACKEND_STACK_PATH }}/compose.yaml
 
       - name: Restart stack
         working-directory: ${{ env.BACKEND_STACK_PATH }}

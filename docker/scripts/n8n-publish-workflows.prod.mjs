@@ -161,9 +161,11 @@ async function ensureRabbitMqCredentials() {
   const credentials = await fetchAllCredentials();
 
   const existing = credentials.find((c) => c.name === RABBITMQ_CREDENTIAL_NAME);
-    
+
   if (existing) {
-    log.info(`RabbitMQ credentials already exist ${Color.dim}(id: ${existing.id})${Color.reset}`);
+    log.info(
+      `RabbitMQ credentials already exist ${Color.dim}(id: ${existing.id})${Color.reset}`,
+    );
     return existing.id;
   }
 
@@ -181,7 +183,9 @@ async function ensureRabbitMqCredentials() {
   });
 
   if (created) {
-    log.success(`RabbitMQ credentials created ${Color.dim}(id: ${created.id})${Color.reset}`);
+    log.success(
+      `RabbitMQ credentials created ${Color.dim}(id: ${created.id})${Color.reset}`,
+    );
     return created.id;
   }
 
@@ -213,6 +217,10 @@ async function main() {
     (wf) => wf.name === RABBITMQ_WORKFLOW_NAME,
   )?.id;
 
+  if (rabbitmqWorkflowId) {
+    await activateWorkFlow(rabbitmqWorkflowId);
+  }
+
   const toDelete = refreshedWorkflows.filter((wf) =>
     WHITELISTED_WORKFLOWS.includes(wf.name),
   );
@@ -225,7 +233,9 @@ async function main() {
     await deleteWorkflow(id);
   }
 
-  log.section(`Importing ${WHITELISTED_WORKFLOWS.length} whitelisted workflows`);
+  log.section(
+    `Importing ${WHITELISTED_WORKFLOWS.length} whitelisted workflows`,
+  );
 
   for (const name of WHITELISTED_WORKFLOWS) {
     try {
@@ -242,7 +252,9 @@ async function main() {
 
   log.section("Activating workflows");
 
-  for (const { id } of allWorkflows) {
+  for (const { id } of allWorkflows.filter((wf) =>
+    WHITELISTED_WORKFLOWS.includes(wf.name),
+  )) {
     await activateWorkFlow(id);
   }
 
