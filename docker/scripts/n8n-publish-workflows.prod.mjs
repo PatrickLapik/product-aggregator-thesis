@@ -252,7 +252,8 @@ async function main() {
 
   log.section("Activating workflows");
 
-  for (const { id } of allWorkflows.filter((wf) =>
+  const freshWorkflows = await fetchAllWorkflows();
+  for (const { id } of freshWorkflows.filter((wf) =>
     WHITELISTED_WORKFLOWS.includes(wf.name),
   )) {
     await activateWorkFlow(id);

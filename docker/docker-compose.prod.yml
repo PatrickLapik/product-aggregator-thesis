@@ -71,9 +71,9 @@ services:
       - rabbitmq-data-prod:/var/lib/rabbitmq
     healthcheck:
       test: rabbitmq-diagnostics -q ping
-      interval: 30s
-      timeout: 30s
-      retries: 3
+      interval: 5s
+      timeout: 5s
+      retries: 10
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.10.4
     container_name: aggregator-n8n
