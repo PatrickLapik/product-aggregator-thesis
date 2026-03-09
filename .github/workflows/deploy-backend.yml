@@ -37,7 +37,6 @@ jobs:
         run: |
           rm -rf ${{ env.BACKEND_STACK_PATH }}/*
           cp -r docker/* ${{ env.BACKEND_STACK_PATH }}
-          cp -r n8n-scrapers ${{ env.BACKEND_STACK_PATH }}/n8n-scrapers/
           cp docker/docker-compose.prod.yml ${{ env.BACKEND_STACK_PATH }}/compose.yaml
 
       - name: Restart stack

@@ -42,6 +42,20 @@ const WHITELISTED_WORKFLOWS = (process.env.N8N_WHITELISTED_WORKFLOWS || "")
 const apiHeaders = { "X-N8N-API-KEY": process.env.N8N_API_KEY };
 const jsonHeaders = { ...apiHeaders, "Content-Type": "application/json" };
 
+async function apiFetch(url, options = {}) {
+  const res = await fetch(url, options);
+
+  if (!res.ok) {
+    const body = await res.text();
+    const method = options.method ?? "GET";
+    throw new Error(
+      `${method} ${url} failed (${res.status} ${res.statusText}): ${body}`,
+    );
+  }
+
+  return res;
+}
+
 async function waitUntilReady() {
   while (true) {
     try {
@@ -55,55 +69,50 @@ async function waitUntilReady() {
 }
 
 async function fetchAllWorkflows() {
-  const res = await fetch(`${API_URL}/workflows`, { headers: apiHeaders });
+  const res = await apiFetch(`${API_URL}/workflows`, { headers: apiHeaders });
   const { data } = await res.json();
   return data ?? [];
 }
 
 async function deleteWorkflow(id) {
   log.step(`Deleting workflow ${Color.dim}${id}${Color.reset}`);
-  await fetch(`${API_URL}/workflows/${id}`, {
+  await apiFetch(`${API_URL}/workflows/${id}`, {
     method: "DELETE",
     headers: apiHeaders,
   });
 }
 
 async function fetchAllCredentials() {
-  const res = await fetch(`${API_URL}/credentials`, { headers: apiHeaders });
+  const res = await apiFetch(`${API_URL}/credentials`, { headers: apiHeaders });
   const { data } = await res.json();
   return data ?? [];
 }
 
 async function createCredential(body) {
-  const res = await fetch(`${API_URL}/credentials`, {
+  const res = await apiFetch(`${API_URL}/credentials`, {
     method: "POST",
     headers: jsonHeaders,
     body: JSON.stringify(body),
   });
 
-  if (!res.ok) {
-    log.error(`Failed to create credential: ${await res.text()}`);
-    return null;
-  }
-
   return await res.json();
 }
 
 async function activateWorkFlow(id) {
-  await fetch(`${API_URL}/workflows/${id}/activate`, {
+  await apiFetch(`${API_URL}/workflows/${id}/activate`, {
     headers: apiHeaders,
     method: "POST",
   });
 }
 
 function sanitize(workflow) {
-  const clean = { ...workflow };
-  delete clean.versionId;
-  delete clean.activeVersionId;
-  delete clean.activeVersion;
-  delete clean.shared;
-  delete clean.staticData;
-  delete clean.triggerCount;
+  const clean = {
+    id: workflow.id,
+    name: workflow.name,
+    nodes: workflow.nodes,
+    connections: workflow.connections,
+    settings: workflow.settings,
+  };
 
   for (const node of clean.nodes ?? []) {
     delete node.credentials;
@@ -138,23 +147,40 @@ function patchRabbitMqCredentials(workflow, credentialId) {
   return workflow;
 }
 
-function importFromFile(name, patches = []) {
+function prepareWorkflow(name, patches = []) {
   const srcPath = `${WORKFLOWS_DIR}/${name}.json`;
+  let workflow = sanitize(JSON.parse(readFileSync(srcPath, "utf-8")));
+
+  for (const patch of patches) {
+    workflow = patch(workflow);
+  }
+
+  return workflow;
+}
+
+function importFromFile(name, patches = []) {
   const tmpPath = `/tmp/${name}.json`;
   log.step(`Importing ${Color.bold}"${name}"${Color.reset}`);
 
   try {
-    let workflow = sanitize(JSON.parse(readFileSync(srcPath, "utf-8")));
-
-    for (const patch of patches) {
-      workflow = patch(workflow);
-    }
-
+    const workflow = prepareWorkflow(name, patches);
     writeFileSync(tmpPath, JSON.stringify(workflow, null, 2));
     execSync(`n8n import:workflow --input="${tmpPath}"`, { stdio: "inherit" });
   } finally {
     rmSync(tmpPath, { force: true });
   }
+}
+
+async function updateWorkflow(id, workflow) {
+  log.step(`Updating workflow ${Color.dim}${id}${Color.reset}`);
+  const { id: _id, ...body } = workflow;
+  const res = await apiFetch(`${API_URL}/workflows/${id}`, {
+    method: "PUT",
+    headers: jsonHeaders,
+    body: JSON.stringify(body),
+  });
+
+  return await res.json();
 }
 
 async function ensureRabbitMqCredentials() {
@@ -211,7 +237,6 @@ async function main() {
     (wf) => (credentialId ? patchRabbitMqCredentials(wf, credentialId) : wf),
   ]);
 
-  log.section("Cleaning up old workflows");
   const refreshedWorkflows = await fetchAllWorkflows();
   const rabbitmqWorkflowId = refreshedWorkflows.find(
     (wf) => wf.name === RABBITMQ_WORKFLOW_NAME,
@@ -221,32 +246,29 @@ async function main() {
     await activateWorkFlow(rabbitmqWorkflowId);
   }
 
-  const toDelete = refreshedWorkflows.filter((wf) =>
-    WHITELISTED_WORKFLOWS.includes(wf.name),
-  );
-
-  if (toDelete.length === 0) {
-    log.info("No existing workflows to delete.");
-  }
-
-  for (const { id } of toDelete) {
-    await deleteWorkflow(id);
-  }
-
   log.section(
-    `Importing ${WHITELISTED_WORKFLOWS.length} whitelisted workflows`,
+    `Syncing ${WHITELISTED_WORKFLOWS.length} whitelisted workflows`,
   );
+
+  const patches = [
+    (wf) =>
+      rabbitmqWorkflowId
+        ? patchExecuteWorkflowReferences(wf, rabbitmqWorkflowId)
+        : wf,
+  ];
 
   for (const name of WHITELISTED_WORKFLOWS) {
     try {
-      importFromFile(name, [
-        (wf) =>
-          rabbitmqWorkflowId
-            ? patchExecuteWorkflowReferences(wf, rabbitmqWorkflowId)
-            : wf,
-      ]);
+      const existing = refreshedWorkflows.find((wf) => wf.name === name);
+
+      if (existing) {
+        const workflow = prepareWorkflow(name, patches);
+        await updateWorkflow(existing.id, workflow);
+      } else {
+        importFromFile(name, patches);
+      }
     } catch (err) {
-      log.error(`Failed to import "${name}": ${err.message}`);
+      log.error(`Failed to sync "${name}": ${err.message}`);
     }
   }
 

@@ -66,25 +66,18 @@ public class PublishOutboxMessagesJob(
                 ? _outboxOptions.MinPollDelaySeconds
                 : Math.Min(_outboxOptions.MaxPollDelaySeconds, currentPollDelay * 2);
 
-        var newTrigger = TriggerBuilder
-            .Create()
-            .WithIdentity(context.Trigger.Key)
-            .StartAt(DateTimeOffset.Now.AddSeconds(nextPollDelay))
-            .UsingJobData(CurrentPollDelayKey, nextPollDelay)
-            .Build();
-
-        await context.Scheduler.RescheduleJob(context.Trigger.Key, newTrigger);
+        RescheduleNewJob(context: context, nextPollDelay: nextPollDelay);
     }
 
     private async Task ProcessMessagesAsync(List<OutboxMessagesEF> messages)
     {
+        using var scope = _serviceScopeFactory.CreateScope();
+        var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+        var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
         foreach (var m in messages)
         {
-            using var scope = _serviceScopeFactory.CreateScope();
-            var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-            var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
             try
             {
                 var messageType =
@@ -155,5 +148,17 @@ public class PublishOutboxMessagesJob(
                 );
             }
         }
+    }
+
+    private void RescheduleNewJob(IJobExecutionContext context, double nextPollDelay)
+    {
+        var newTrigger = TriggerBuilder
+            .Create()
+            .WithIdentity(context.Trigger.Key)
+            .StartAt(DateTimeOffset.Now.AddSeconds(nextPollDelay))
+            .UsingJobData(CurrentPollDelayKey, nextPollDelay)
+            .Build();
+
+        context.Scheduler.RescheduleJob(context.Trigger.Key, newTrigger).GetAwaiter().GetResult();
     }
 }

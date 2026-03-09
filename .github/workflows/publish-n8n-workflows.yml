@@ -1,0 +1,24 @@
+name: Publish n8n workflows
+
+on:
+  workflow_dispatch:
+
+env:
+  STACK_PATH: "/opt/stacks/odavamalt-production"
+
+jobs:
+  publish_workflows:
+    name: Publish n8n workflows
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Copy n8n scrapers to stack
+        run: cp -r n8n-scrapers ${{ env.STACK_PATH }}/n8n-scrapers/
+
+      - name: Copy publish script to stack
+        run: cp docker/scripts/n8n-publish-workflows.prod.mjs ${{ env.STACK_PATH }}/scripts/n8n-publish-workflows.prod.mjs
+
+      - name: Run publish script
+        run: docker exec aggregator-n8n sh -c "node /home/node/n8n-publish-workflows.mjs"
