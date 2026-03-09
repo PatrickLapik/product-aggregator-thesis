@@ -85,9 +85,44 @@ export const ShoppingCartProvider: React.FunctionComponent<
       }
     }
 
-    await addItemToCart({
-      data: { productId: productId, quantity: quantity ?? 1 },
-    });
+    await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
+
+    const prevShoppingCart =
+      queryClient.getQueryData<getShoppingCartResponse>(shoppingCartQueryKey);
+
+    queryClient.setQueryData<getShoppingCartResponse>(
+      shoppingCartQueryKey,
+      (oldData) => {
+        if (!oldData) return oldData;
+
+        const optimisticItem: ShoppingCartItem = {
+          id: crypto.randomUUID(),
+          productId,
+          quantity: quantity ?? 1,
+          name: '',
+          imageUrl: null,
+        };
+
+        return {
+          ...oldData,
+          data: {
+            ...oldData.data,
+            items: [...oldData.data.items, optimisticItem],
+          },
+        };
+      },
+    );
+
+    try {
+      await addItemToCart({
+        data: { productId: productId, quantity: quantity ?? 1 },
+      });
+    } catch {
+      queryClient.setQueryData<getShoppingCartResponse>(
+        shoppingCartQueryKey,
+        prevShoppingCart,
+      );
+    }
   };
 
   const { mutateAsync: removeItemFromCart } = useRemoveShoppingCartItem({
@@ -98,7 +133,36 @@ export const ShoppingCartProvider: React.FunctionComponent<
   });
 
   const removeCartItem = async (itemId: string) => {
-    await removeItemFromCart({ itemId: itemId });
+    await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
+
+    const prevShoppingCart =
+      queryClient.getQueryData<getShoppingCartResponse>(shoppingCartQueryKey);
+
+    queryClient.setQueryData<getShoppingCartResponse>(
+      shoppingCartQueryKey,
+      (oldData) => {
+        if (!oldData) return oldData;
+
+        const items = oldData.data.items.filter((item) => item.id !== itemId);
+
+        return {
+          ...oldData,
+          data: {
+            ...oldData.data,
+            items,
+          },
+        };
+      },
+    );
+
+    try {
+      await removeItemFromCart({ itemId: itemId });
+    } catch {
+      queryClient.setQueryData<getShoppingCartResponse>(
+        shoppingCartQueryKey,
+        prevShoppingCart,
+      );
+    }
   };
 
   const { mutateAsync: updateItemInCart } = useUpdateShoppingCartItem({
@@ -148,7 +212,6 @@ export const ShoppingCartProvider: React.FunctionComponent<
     try {
       debouncedUpdateItemInCart({ itemId: itemId, data: { quantity } });
     } catch {
-        console.log('terafd')
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
         pervShoppingCart,
