@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import * as React from 'react';
 import './styles.css';
 
-export type VendorName = 'prisma' | 'rimi' | 'maxima' | 'selver';
+export type VendorName = 'prisma' | 'rimi' | 'maxima' | 'selver' | 'coop';
 
 interface VendorPillProps {
   vendor: VendorName;
