@@ -80,7 +80,7 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                     ) AS "PriceRank"
                 FROM "Products" p
                 LEFT JOIN "VendorProducts" vp ON vp."ProductId" = p."Id"
-                LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId"
+                LEFT JOIN "Prices" pr ON vp."ProductId" = pr."ProductId" AND vp."VendorId" = pr."VendorId" AND pr."ValidTo" IS NULL
                 ORDER BY p."Id"
             ),
             winning_products AS (
