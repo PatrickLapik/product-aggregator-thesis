@@ -37,20 +37,20 @@ const ProductsContent: React.FunctionComponent = () => {
     },
   );
 
-  const products = data?.data.items ?? [];
+  const products = data?.status === 200 ? data.data : null;
 
   return (
     <React.Fragment>
       <FilteringSorting /> <Separator text="Tooted" />
       <ProductsList
-        products={products}
+        products={products?.items ?? []}
         isFetching={isFetching}
         isLoading={isLoading}
       />
       <Separator />
       <PaginationBar
         page={page}
-        totalPages={data?.data.totalPages ?? 1}
+        totalPages={products?.totalPages ?? 1}
         onPageChange={handlePageChange}
       />
     </React.Fragment>

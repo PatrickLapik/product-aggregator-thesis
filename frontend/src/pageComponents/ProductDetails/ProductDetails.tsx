@@ -17,7 +17,7 @@ const ProductDetails: React.FunctionComponent<ProductDetailsProps> = (
 ) => {
   const productQuery = useGetProduct(props.productId);
 
-  const product = productQuery.data?.data;
+  const product = productQuery.data?.status === 200 ? productQuery.data.data : null;
 
   return (
     <React.Fragment>
