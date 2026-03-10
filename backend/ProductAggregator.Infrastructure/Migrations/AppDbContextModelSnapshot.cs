@@ -449,6 +449,13 @@ namespace ProductAggregator.Infrastructure.Migrations
                             LogoUrl = "/vendors/prisma-logo.svg",
                             Name = "prisma",
                             WebsiteUrl = "https://www.prismamarket.ee"
+                        },
+                        new
+                        {
+                            Id = new Guid("44444444-4444-4444-4444-444444442100"),
+                            LogoUrl = "/vendors/coop-logo.svg",
+                            Name = "coop",
+                            WebsiteUrl = "https://coophaapsalu.ee"
                         });
                 });
 

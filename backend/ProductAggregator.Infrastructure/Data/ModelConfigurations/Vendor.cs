@@ -37,6 +37,13 @@ public class VendorTypeConfiguration : IEntityTypeConfiguration<Vendor>
                 Name = VendorName.From("prisma"),
                 WebsiteUrl = Url.From("https://www.prismamarket.ee"),
                 LogoUrl = "/vendors/prisma-logo.svg",
+            },
+            new
+            {
+                Id = VendorId.From(Guid.Parse("44444444-4444-4444-4444-444444442100")),
+                Name = VendorName.From("coop"),
+                WebsiteUrl = Url.From("https://coophaapsalu.ee"),
+                LogoUrl = "/vendors/coop-logo.svg",
             }
         );
     }
