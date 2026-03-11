@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
    // loader: 'custom',
    // loaderFile: './src/app/loaders/cloudflareImageLoader.ts',
     remotePatterns: [{ hostname: 'https://r2.odavamalt.ee' }],
+    unoptimized: true,
   },
 };
 

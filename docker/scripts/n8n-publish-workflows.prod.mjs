@@ -33,6 +33,7 @@ const HEALTH_URL = "http://n8n:5678/healthz";
 const WORKFLOWS_DIR = "/home/node/n8n-scrapers";
 const RABBITMQ_WORKFLOW_NAME = "Publish To RabbitMQ";
 const RABBITMQ_CREDENTIAL_NAME = "RabbitMQ Credentials";
+const RABBITMQ_WORKFLOW_ID = "b8630d83-e161-46ef-97ca-63b0ee58ac23";
 
 const WHITELISTED_WORKFLOWS = (process.env.N8N_WHITELISTED_WORKFLOWS || "")
   .split(",")
@@ -124,7 +125,10 @@ function sanitize(workflow) {
 function patchExecuteWorkflowReferences(workflow, targetWorkflowId) {
   for (const node of workflow.nodes ?? []) {
     const ref = node.parameters?.workflowId;
-    if (node.type === "n8n-nodes-base.executeWorkflow") {
+    if (
+      node.type === "n8n-nodes-base.executeWorkflow" &&
+      node.name === RABBITMQ_WORKFLOW_ID
+    ) {
       log.detail(`Linking node "${node.name}" → workflow ${targetWorkflowId}`);
       ref.value = targetWorkflowId;
       ref.cachedResultUrl = `/workflow/${targetWorkflowId}`;
