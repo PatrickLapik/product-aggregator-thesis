@@ -12,6 +12,7 @@
   text-align: center;
   text-transform: capitalize;
   box-shadow: var(--shadow);
+  background-color: var(--vendor-bg);
 }
 
 .vendor-pill__group {
@@ -29,20 +30,4 @@
 .vendor-pill__group .vendor-pill {
   height: 1rem;
   font-size: 0.75rem;
-}
-
-.vendor-pill.rimi {
-  background-color: var(--rimi-bg);
-}
-
-.vendor-pill.selver {
-  background-color: var(--selver-bg);
-}
-
-.vendor-pill.prisma {
-  background-color: var(--prisma-bg);
-}
-
-.vendor-pill.maxima {
-  background-color: var(--maxima-bg);
 }
