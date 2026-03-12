@@ -20,4 +20,31 @@ public class R2ObjectStorage(IAmazonS3 s3) : IObjectStorage
             }
         );
     }
+
+    public async Task DeleteAsync(string bucket, string key)
+    {
+        await _s3.DeleteObjectAsync(bucket, key);
+    }
+
+    public async Task DeleteBatch(string bucket, List<string> keys)
+    {
+        var batches = keys.Chunk(1000);
+
+        foreach (var batch in batches)
+        {
+            var request = new DeleteObjectsRequest
+            {
+                BucketName = bucket,
+                Objects = batch.Select(k => new KeyVersion { Key = k }).ToList(),
+            };
+
+            var response = await _s3.DeleteObjectsAsync(request);
+
+            if (response.DeleteErrors.Count != 0)
+            {
+                foreach (var error in response.DeleteErrors)
+                    Console.WriteLine($"Failed to delete {error.Key}: {error.Message}");
+            }
+        }
+    }
 }

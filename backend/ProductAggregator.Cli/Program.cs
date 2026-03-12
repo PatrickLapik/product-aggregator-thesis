@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using ProductAggregator.Cli.Commands;
 using ProductAggregator.Cli.Infrastructure;
@@ -9,15 +10,19 @@ using Spectre.Console.Cli;
 var services = new ServiceCollection();
 
 // Configuration
-var configuration = new ConfigurationBuilder()
+var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
+var builder = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
     .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-    .AddJsonFile(
-        $"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development"}.json",
-        optional: true
-    )
-    .AddEnvironmentVariables()
-    .Build();
+    .AddJsonFile($"appsettings.{environmentName}.json", optional: true)
+    .AddEnvironmentVariables();
+
+if (environmentName == "Development")
+{
+    builder.AddUserSecrets(Assembly.GetExecutingAssembly());
+}
+
+var configuration = builder.Build();
 
 services.AddSingleton<IConfiguration>(configuration);
 
@@ -38,6 +43,9 @@ var app = new CommandApp(registrar);
 app.Configure(config =>
 {
     config.AddCommand<SeedCommand>("seed").WithDescription("Seeds the database with fake data.");
+    config
+        .AddCommand<DeleteVendorMediaCommand>("delete-vendor-media")
+        .WithDescription("Deletes S3 media for a specific vendor's products.");
 });
 
 return await app.RunAsync(args);
