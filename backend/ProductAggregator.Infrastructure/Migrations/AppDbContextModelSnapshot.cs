@@ -456,6 +456,13 @@ namespace ProductAggregator.Infrastructure.Migrations
                             LogoUrl = "/vendors/coop-logo.svg",
                             Name = "coop",
                             WebsiteUrl = "https://coophaapsalu.ee"
+                        },
+                        new
+                        {
+                            Id = new Guid("55555555-5555-5555-5555-555555552100"),
+                            LogoUrl = "/vendors/a1000-logo.png",
+                            Name = "a1000",
+                            WebsiteUrl = "https://a1000market.ee"
                         });
                 });
 
