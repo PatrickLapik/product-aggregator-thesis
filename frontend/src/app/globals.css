@@ -51,8 +51,8 @@
     inset 0px 4px 6px oklch(0 0 0 / 0.1), 0px 2px 4px oklch(0 0 0 / 0.06);
   --text-shadow: 0 1px 1px oklch(0 0 0 / 0.1);
 
-  --skeleton-base: oklch(0.9 0 248);
-  --skeleton-shimmer: oklch(1 0 248);
+  --skeleton-base: color-mix(in oklch, var(--bg-dark), black 4%);
+  --skeleton-shimmer: color-mix(in oklch, var(--bg-dark), black 2%);
 
   --rimi-bg: linear-gradient(to bottom right, oklch(0.60 0.18 22), oklch(0.52 0.16 24));
   --rimi-fg: oklch(1 0.00011 271.152);
@@ -111,8 +111,8 @@ html.dark {
   --success: oklch(0.7 0.05 160);
   --info: oklch(0.7 0.05 260);
 
-  --skeleton-base: oklch(0.2 0 248);
-  --skeleton-shimmer: oklch(0.35 0 248);
+  --skeleton-base: color-mix(in oklch, var(--bg-dark), white 10%);
+  --skeleton-shimmer: color-mix(in oklch, var(--bg-dark), white 20%);
 }
 
 html,
