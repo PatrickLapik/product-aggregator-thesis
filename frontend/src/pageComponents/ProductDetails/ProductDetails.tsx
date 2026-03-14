@@ -21,9 +21,9 @@ const ProductDetails: React.FunctionComponent<ProductDetailsProps> = (
   const product =
     productQuery.data?.status === 200 ? productQuery.data.data : null;
 
-  if (!product) {
-    notFound();
-  }
+  if (productQuery.isLoading) return null;
+
+  if (!product && !productQuery.isLoading) notFound();
 
   return (
     <React.Fragment>

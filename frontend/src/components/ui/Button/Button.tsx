@@ -31,6 +31,19 @@ const Button: React.FunctionComponent<ButtonProps> = ({
   disabled,
   ...props
 }) => {
+  const [isPopping, setIsPopping] = React.useState(false);
+  const prevCountRef = React.useRef(notificationCount);
+
+  React.useEffect(() => {
+    if (notificationCount > prevCountRef.current) {
+      setIsPopping(true);
+      const timer = setTimeout(() => setIsPopping(false), 300);
+      prevCountRef.current = notificationCount;
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = notificationCount;
+  }, [notificationCount]);
+
   const buttonClass = clsx(
     'button',
     theme,
@@ -49,7 +62,7 @@ const Button: React.FunctionComponent<ButtonProps> = ({
       )}
       {children}
       {notificationCount > 0 && (
-        <span className="button-notification">
+        <span className={clsx('button-notification', isPopping && 'pop')}>
           {notificationCount > 99 ? '99+' : notificationCount}
         </span>
       )}
