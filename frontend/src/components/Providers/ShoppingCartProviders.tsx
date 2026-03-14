@@ -9,7 +9,7 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import { useDebouncedCallback } from '@tanstack/react-pacer';
+import { useDebouncer } from '@tanstack/react-pacer';
 import {
   keepPreviousData,
   useQueryClient,
@@ -172,12 +172,13 @@ export const ShoppingCartProvider: React.FunctionComponent<
     },
   });
 
-  const debouncedUpdateItemInCart = useDebouncedCallback(updateItemInCart, {
+  const debouncedUpdateItemInCart = useDebouncer(updateItemInCart, {
     wait: 500,
   });
 
   const updateCartItemQuantity = async (itemId: string, quantity: number) => {
     if (quantity <= 0) {
+      debouncedUpdateItemInCart.cancel();
       await removeCartItem(itemId);
       return;
     }
@@ -210,7 +211,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     );
 
     try {
-      debouncedUpdateItemInCart({ itemId: itemId, data: { quantity } });
+      debouncedUpdateItemInCart.maybeExecute({ itemId: itemId, data: { quantity } });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,

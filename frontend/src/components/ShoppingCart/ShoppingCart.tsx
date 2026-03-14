@@ -2,16 +2,12 @@
 
 import * as React from 'react';
 import './styles.css';
-import {
-  MinusIcon,
-  PlusIcon,
-  ShoppingCartIcon,
-  Trash2Icon,
-} from 'lucide-react';
+import { ShoppingCartIcon, Trash2Icon } from 'lucide-react';
 import { ShoppingCartItem } from '@/api/model';
 import Image from '../ui/Image/Image';
 import Sidebar from '../ui/Sidebar/Sidebar';
 import useShoppingCart from '../Providers/ShoppingCartProviders';
+import CartItemQuantitySelector from '../CartItemQuantitySelector/CartItemQuantitySelector';
 
 interface ShoppingCartProps {
   isOpen: boolean;
@@ -22,7 +18,11 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { itemCount, shoppingCart, updateCartItemQuantity: updateItemQuantity, removeCartItem: removeItem } = useShoppingCart();
+  const {
+    itemCount,
+    shoppingCart,
+    removeCartItem: removeItem,
+  } = useShoppingCart();
 
   const shoppingCartData = shoppingCart.data?.data;
 
@@ -45,8 +45,6 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
             <CartItem
               key={item.id}
               item={item}
-              displayQuantity={item.quantity}
-              onQuantityChange={(delta) => updateItemQuantity(item.id, item.quantity + delta)}
               onRemove={() => removeItem(item.id)}
             />
           ))
@@ -58,15 +56,11 @@ const ShoppingCart: React.FunctionComponent<ShoppingCartProps> = ({
 
 interface CartItemProps {
   item: ShoppingCartItem;
-  displayQuantity: number;
-  onQuantityChange: (delta: number) => void;
   onRemove: () => void;
 }
 
 const CartItem: React.FunctionComponent<CartItemProps> = ({
   item,
-  displayQuantity,
-  onQuantityChange,
   onRemove,
 }) => {
   return (
@@ -79,23 +73,10 @@ const CartItem: React.FunctionComponent<CartItemProps> = ({
       <div className="cart-item__details">
         <h6 className="cart-item__name">{item.name}</h6>
         <div className="cart-item__actions">
-          <div className="cart-item__quantity">
-            <button
-              className="cart-item__quantity-button"
-              onClick={() => onQuantityChange(-1)}
-              aria-label="Decrease quantity"
-            >
-              <MinusIcon size={14} />
-            </button>
-            <span className="cart-item__quantity-value">{displayQuantity}</span>
-            <button
-              className="cart-item__quantity-button"
-              onClick={() => onQuantityChange(1)}
-              aria-label="Increase quantity"
-            >
-              <PlusIcon size={14} />
-            </button>
-          </div>
+          <CartItemQuantitySelector
+            productId={item.productId}
+            inputWidth="md"
+          />
           <button
             className="cart-item__remove-button"
             onClick={onRemove}
