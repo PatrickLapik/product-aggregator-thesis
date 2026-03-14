@@ -3,7 +3,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--bg);
   border-radius: 100px;
   width: fit-content;
   max-height: 2rem;
@@ -12,7 +11,8 @@
   text-align: center;
   text-transform: capitalize;
   box-shadow: var(--shadow);
-  background-color: var(--vendor-bg);
+  color: var(--vendor-fg);
+  background-image: var(--vendor-bg);
 }
 
 .vendor-pill__group {

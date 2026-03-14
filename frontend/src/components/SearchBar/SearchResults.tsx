@@ -6,16 +6,26 @@ import ProductCard from '../ProductCard/ProductCard';
 interface SearchResultsProps {
   results: ProductListItem[];
   isFetching: boolean;
-  noResults: boolean;
+  searchTerm: string;
   onResultClick: () => void;
 }
+
+const MIN_SEARCH_LENGTH = 3;
 
 const SearchResults: React.FunctionComponent<SearchResultsProps> = ({
   results,
   isFetching,
-  noResults,
+  searchTerm,
   onResultClick,
 }) => {
+  const hasSearched = searchTerm.length >= MIN_SEARCH_LENGTH;
+
+  if (!hasSearched && results.length === 0 && !isFetching) {
+    return null;
+  }
+
+  const noResults = hasSearched && !isFetching && results.length === 0;
+
   return (
     <div className="search-bar__results__container">
       <div
@@ -24,7 +34,14 @@ const SearchResults: React.FunctionComponent<SearchResultsProps> = ({
           isFetching && 'search-bar__results--fetching',
         )}
       >
-        {noResults ? (
+        {isFetching && results.length === 0 ? (
+          <>
+            <ProductCard.SearchResult.Skeleton />
+            <ProductCard.SearchResult.Skeleton />
+            <ProductCard.SearchResult.Skeleton />
+            <ProductCard.SearchResult.Skeleton />
+          </>
+        ) : noResults ? (
           <div className="search-bar__empty">Tulemusi ei leitud</div>
         ) : (
           results.map((product) => (

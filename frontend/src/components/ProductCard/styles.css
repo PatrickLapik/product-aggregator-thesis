@@ -167,6 +167,8 @@ html.dark .product-card__price-area__wrapper--discount .price__unit {
   gap: var(--space-sm);
   width: 100%;
   grid-template-columns: auto 1fr;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 .product__search-result__price-area {

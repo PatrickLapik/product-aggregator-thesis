@@ -54,16 +54,23 @@
   --skeleton-base: oklch(0.9 0 248);
   --skeleton-shimmer: oklch(1 0 248);
 
-  --rimi-bg: oklch(0.5621 0.1774 22.74);
-  --selver-bg: oklch(0.7878 0.149 105.92);
-  --prisma-bg: oklch(0.431 0.0851 159.43);
-  --maxima-bg: oklch(0.3774 0.0824 252.86);
-  --coop-bg: oklch(0.4239 0.109 247.73);
+  --rimi-bg: linear-gradient(to bottom right, oklch(0.60 0.18 22), oklch(0.52 0.16 24));
+  --rimi-fg: oklch(1 0.00011 271.152);
+  --selver-bg: linear-gradient(to bottom right, oklch(0.82 0.15 105), oklch(0.74 0.14 107));
+  --selver-fg: oklch(0.2535 0.0341 296.66);
+  --prisma-bg: linear-gradient(to bottom right, oklch(0.47 0.09 159), oklch(0.39 0.08 161));
+  --prisma-fg: oklch(1 0.00011 271.152);
+  --maxima-bg: linear-gradient(to bottom right, oklch(0.41 0.09 252), oklch(0.34 0.07 254));
+  --maxima-fg: oklch(1 0.00011 271.152);
+  --coop-bg: linear-gradient(to bottom right, oklch(0.46 0.12 247), oklch(0.38 0.10 249));
+  --coop-fg: oklch(1 0.00011 271.152);
+  --a1000-bg: linear-gradient(to bottom, oklch(41.852% 0.14588 23.759), oklch(43.292% 0.13016 22.133), oklch(44.589% 0.11132 20.522), oklch(46.101% 0.09203 18.513), oklch(47.422% 0.07081 16.337));
+  --a1000-fg: oklch(1 0.00011 271.152);
 
   --discount: oklch(0.6 0.16 155);
 
   --info-light: color-mix(in oklch, var(--info), white 30%);
-  --warning-light: color-mix(in oklch, var(--warning), white 30%);
+  --warning-light: color-mix(in oklch, var(--warning), rgb(9, 7, 7) 30%);
   --danger-light: color-mix(in oklch, var(--danger), white 30%);
 }
 
@@ -183,3 +190,15 @@ body {
   }
 }
 
+.animate-spin {
+  animation: spin 0.5s cubic-bezier(0.075, 0.82, 0.165, 1) infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

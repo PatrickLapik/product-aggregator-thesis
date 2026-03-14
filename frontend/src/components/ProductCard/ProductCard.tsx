@@ -20,7 +20,9 @@ interface ProductCardProps {
 
 const ProductCard: React.FunctionComponent<ProductCardProps> & {
   Skeleton: React.FunctionComponent;
-  SearchResult: React.FunctionComponent<ProductSearchResultProps>;
+  SearchResult: React.FunctionComponent<ProductSearchResultProps> & {
+    Skeleton: React.FunctionComponent;
+  };
 } = ({ product, label, className }) => {
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
@@ -117,10 +119,28 @@ interface ProductSearchResultProps {
   onClick?: () => void;
 }
 
-const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
-  product,
-  onClick,
-}) => {
+const SearchResultSkeleton: React.FunctionComponent = () => {
+  return (
+    <div className="product__search-result" style={{ pointerEvents: 'none' }}>
+      <div className="product__search-result__image__wrapper skeleton" />
+      <div className="product__search-result__price-area" style={{ gap: '0.5rem', width: '100%' }}>
+        <div className="product__search-result__prices" style={{ display: 'flex', gap: '1rem', alignItems: 'center', width: '100%' }}>
+          <div className="skeleton" style={{ width: '60px', height: '1.5rem', borderRadius: '4px' }} />
+          <div className="skeleton" style={{ width: '40%', height: '1rem', borderRadius: '4px' }} />
+        </div>
+        <div className="skeleton" style={{ width: '40px', height: '1rem', borderRadius: '4px' }} />
+        <div className="product__search-result__vendors" style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+          <div className="skeleton" style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }} />
+          <div className="skeleton" style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SearchResult: React.FunctionComponent<ProductSearchResultProps> & {
+  Skeleton: React.FunctionComponent;
+} = ({ product, onClick }) => {
   const allVendors = [
     product.vendor,
     ...(product.otherVendors || []),
@@ -167,6 +187,7 @@ const SearchResult: React.FunctionComponent<ProductSearchResultProps> = ({
   );
 };
 
+SearchResult.Skeleton = SearchResultSkeleton;
 ProductCard.SearchResult = SearchResult;
 
 export default ProductCard;

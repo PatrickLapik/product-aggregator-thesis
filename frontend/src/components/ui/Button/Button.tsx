@@ -3,6 +3,7 @@
 import * as React from 'react';
 import './styles.css';
 import clsx from 'clsx';
+import { Loader2Icon } from 'lucide-react';
 
 type ThemeType = 'primary' | 'secondary' | 'ghost' | 'icon';
 type SizeType = 'sm' | 'md' | 'lg';
@@ -14,6 +15,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullHeight?: boolean;
   leftIcon?: React.ElementType;
   notificationCount?: number;
+  isLoading?: boolean;
 }
 
 const Button: React.FunctionComponent<ButtonProps> = ({
@@ -25,6 +27,8 @@ const Button: React.FunctionComponent<ButtonProps> = ({
   fullHeight = false,
   leftIcon: Icon,
   notificationCount = 0,
+  isLoading = false,
+  disabled,
   ...props
 }) => {
   const buttonClass = clsx(
@@ -37,8 +41,12 @@ const Button: React.FunctionComponent<ButtonProps> = ({
   );
 
   return (
-    <button className={buttonClass} {...props}>
-      {Icon && <Icon className="button-icon" />}
+    <button className={buttonClass} disabled={isLoading || disabled} {...props}>
+      {isLoading ? (
+        <Loader2Icon className="button-icon animate-spin" />
+      ) : (
+        Icon && <Icon className="button-icon" />
+      )}
       {children}
       {notificationCount > 0 && (
         <span className="button-notification">

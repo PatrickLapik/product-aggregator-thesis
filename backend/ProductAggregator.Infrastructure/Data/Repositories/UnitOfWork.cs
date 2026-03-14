@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using MediatR;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Infrastructure.Data.Entities;
@@ -34,7 +33,7 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
             throw new ArgumentException($"No savepoint found with name {name}", nameof(name));
 
         _applicationEvents.Clear();
-        _applicationEvents.AddRange(eventsAtSavepoint); 
+        _applicationEvents.AddRange(eventsAtSavepoint);
     }
 
     private async Task PublishDomainEvents()

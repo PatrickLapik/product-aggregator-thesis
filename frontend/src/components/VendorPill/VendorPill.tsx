@@ -25,7 +25,7 @@ const VendorPill: VendorPillComponent = ({ showName = true, ...props }) => {
     <span
       className={clsx('vendor-pill', props.className)}
       style={
-        { '--vendor-bg': `var(--${props.vendor}-bg)` } as React.CSSProperties
+        { '--vendor-bg': `var(--${props.vendor}-bg)`, '--vendor-fg': `var(--${props.vendor}-fg)` } as React.CSSProperties
       }
     >
       {showName && props.vendor}
