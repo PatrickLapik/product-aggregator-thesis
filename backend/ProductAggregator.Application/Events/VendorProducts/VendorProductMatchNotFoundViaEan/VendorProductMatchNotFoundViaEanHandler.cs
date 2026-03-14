@@ -79,9 +79,9 @@ public class VendorProductMatchNotFoundViaEanHandler(
 
         var chatOptions = new ChatOptions
         {
-            MaxOutputTokens = 1000,
+            MaxOutputTokens = 8000,
             ResponseFormat = ChatResponseFormat.Json,
-            Reasoning = new ReasoningOptions { Effort = ReasoningEffort.Low },
+            Reasoning = new ReasoningOptions { Effort = ReasoningEffort.Medium },
         };
 
         var match = await chatClient.GetResponseAsync(
