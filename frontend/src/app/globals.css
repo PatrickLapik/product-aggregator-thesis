@@ -31,8 +31,8 @@
   --success: hsl(147 19% 36%);
   --info: hsl(217 22% 41%);
   /* oklch */
-  --bg-dark: oklch(0.92 0 248);
-  --bg: oklch(0.96 0 248);
+  --bg-dark: oklch(0.96 0 248);
+  --bg: oklch(0.98 0 248);
   --bg-light: oklch(1 0 248);
   --text: oklch(0.15 0 248);
   --text-muted: oklch(0.4 0 248);
@@ -41,10 +41,10 @@
   --border-muted: oklch(0.7 0 248);
   --primary: oklch(0.4 0.1 248);
   --secondary: oklch(0.4 0.1 68);
-  --danger: oklch(0.5 0.05 30);
-  --warning: oklch(0.5 0.05 100);
-  --success: oklch(0.5 0.05 160);
-  --info: oklch(0.5 0.05 260);
+  --danger: oklch(0.5 0.1 30);
+  --warning: oklch(0.5 0.1 100);
+  --success: oklch(0.5 0.1 160);
+  --info: oklch(0.5 0.1 260);
 
   --shadow: 0px 4px 6px oklch(0 0 0 / 0.1), 0px 2px 4px oklch(0 0 0 / 0.06);
   --shadow-inset:
@@ -56,7 +56,7 @@
 
   --rimi-bg: linear-gradient(to bottom right, oklch(0.60 0.18 22), oklch(0.52 0.16 24));
   --rimi-fg: oklch(1 0.00011 271.152);
-  --selver-bg: linear-gradient(to bottom right, oklch(0.82 0.15 105), oklch(0.74 0.14 107));
+  --selver-bg: linear-gradient(to bottom right, oklch(0.82 0.15 105), oklch(92.636% 0.12967 107.275));
   --selver-fg: oklch(0.2535 0.0341 296.66);
   --prisma-bg: linear-gradient(to bottom right, oklch(0.47 0.09 159), oklch(0.39 0.08 161));
   --prisma-fg: oklch(1 0.00011 271.152);
@@ -96,9 +96,9 @@ html.dark {
   --success: hsl(146 17% 59%);
   --info: hsl(217 28% 65%);
   /* oklch */
-  --bg-dark: oklch(0.1 0 248);
-  --bg: oklch(0.15 0 248);
-  --bg-light: oklch(0.2 0 248);
+  --bg-dark: oklch(0.15 0 248);
+  --bg: oklch(0.2 0 248);
+  --bg-light: oklch(0.25 0 248);
   --text: oklch(0.96 0 248);
   --text-muted: oklch(0.76 0 248);
   --highlight: oklch(0.5 0 248);

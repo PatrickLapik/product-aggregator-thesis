@@ -5,11 +5,13 @@ import { Moon, Sun } from 'lucide-react';
 import './styles.css';
 import { useTheme } from 'next-themes';
 
-type ThemeSwitcherComponent = React.FunctionComponent & {
+interface ThemeSwitcherProps {className?: string;}
+
+type ThemeSwitcherComponent = React.FunctionComponent<ThemeSwitcherProps> & {
   Skeleton: React.FunctionComponent;
 };
 
-const ThemeSwitcher: ThemeSwitcherComponent = () => {
+const ThemeSwitcher: ThemeSwitcherComponent = ({ className }) => {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
@@ -21,7 +23,7 @@ const ThemeSwitcher: ThemeSwitcherComponent = () => {
     setTheme(resolvedTheme === 'light' ? 'dark' : 'light');
   };
 
-  const themeClassName = `theme-switcher ${mounted ? resolvedTheme : ''}`;
+  const themeClassName = `theme-switcher ${mounted ? resolvedTheme : ''} ${className || ''}`;
 
   return (
     <button

@@ -43,7 +43,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             )}
           </div>
           <div className="product-card__info">
-            <h6 className="product-card__name">{product.name}</h6>
+            <h6 className="product-card__name">{product.name.slice(0, 50)}{product.name.length > 50 ? '...' : ''}</h6>
           </div>
         </div>
 

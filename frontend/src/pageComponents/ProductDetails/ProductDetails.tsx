@@ -7,6 +7,7 @@ import * as React from 'react';
 import './styles.css';
 import Image from '@/components/ui/Image/Image';
 import VendorLinkList from '@/components/VendorLinkList/VendorLinkList';
+import { notFound } from 'next/navigation';
 
 interface ProductDetailsProps {
   productId: string;
@@ -17,7 +18,12 @@ const ProductDetails: React.FunctionComponent<ProductDetailsProps> = (
 ) => {
   const productQuery = useGetProduct(props.productId);
 
-  const product = productQuery.data?.status === 200 ? productQuery.data.data : null;
+  const product =
+    productQuery.data?.status === 200 ? productQuery.data.data : null;
+
+  if (!product) {
+    notFound();
+  }
 
   return (
     <React.Fragment>
