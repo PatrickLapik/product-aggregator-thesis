@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -21,13 +21,14 @@ public class PublishOutboxMessagesJob(
     IUnitOfWork uow,
     IOptions<OutboxOptions> options,
     ILogger<PublishOutboxMessagesJob> logger,
-    IServiceScopeFactory serviceScopeFactory
+    IPublisher publisher
 ) : IJob
 {
     private readonly OutboxOptions _outboxOptions = options.Value;
     private readonly AppDbContext _db = dbContext;
+    private readonly IUnitOfWork _uow = uow;
     private readonly ILogger<PublishOutboxMessagesJob> _logger = logger;
-    private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
+    private readonly IPublisher _publisher = publisher;
     private readonly string CurrentPollDelayKey = "CurrentPollDelay";
     private static readonly Assembly ApplicationAssembly =
         typeof(Application.DependencyInjection).Assembly;
@@ -53,10 +54,9 @@ public class PublishOutboxMessagesJob(
             )
             .ToListAsync();
 
-        await ProcessMessagesAsync(messages);
+        await ProcessMessagesAsync(messages, transaction);
 
-        await uow.SaveChangesAsync();
-
+        await _uow.SaveChangesAsync();
         await transaction.CommitAsync();
 
         var currentPollDelay = context.MergedJobDataMap.GetDouble(CurrentPollDelayKey);
@@ -69,17 +69,20 @@ public class PublishOutboxMessagesJob(
         RescheduleNewJob(context: context, nextPollDelay: nextPollDelay);
     }
 
-    private async Task ProcessMessagesAsync(List<OutboxMessagesEF> messages)
+    private async Task ProcessMessagesAsync(
+        List<OutboxMessagesEF> messages,
+        IDbContextTransaction transaction
+    )
     {
-        using var scope = _serviceScopeFactory.CreateScope();
-        var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-        var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
         foreach (var m in messages)
         {
+            var savePointName = $"BeforeProcessingMessage-{m.Id}";
+
             try
             {
+                await transaction.CreateSavepointAsync(savePointName);
+                _uow.CreateEventsSavepoint(savePointName);
+
                 var messageType =
                     ApplicationAssembly.GetType(m.Type)
                     ?? throw new InvalidOperationException(
@@ -89,15 +92,17 @@ public class PublishOutboxMessagesJob(
                     JsonSerializer.Deserialize(m.Content, messageType)
                     ?? throw new InvalidOperationException("Failed to deserialize message content");
 
-                await scopedPublisher.Publish(deserializedMessage);
+                await _publisher.Publish(deserializedMessage);
 
                 m.SuccessfullyProcessedOn = DateTime.UtcNow;
                 m.Error = null;
-
-                await scopedUow.SaveChangesAsync();
+                m.NextRetryAttemptOn = null;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackToSavepointAsync(savePointName);
+                _uow.RollbackToEventsSavepoint(savePointName);
+
                 m.Error = ex.Message;
 
                 if (m.RetryCount >= _outboxOptions.MaxRetryCount)
@@ -162,3 +167,5 @@ public class PublishOutboxMessagesJob(
         context.Scheduler.RescheduleJob(context.Trigger.Key, newTrigger).GetAwaiter().GetResult();
     }
 }
+
+public record EmptyAppEvent : IApplicationEvent;

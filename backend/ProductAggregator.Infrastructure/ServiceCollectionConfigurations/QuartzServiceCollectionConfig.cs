@@ -43,7 +43,7 @@ public class QuartzOptionsSetup(IOptions<OutboxOptions> outboxOptions)
                 opts.ForJob(publishOutboxJobKey)
                     .WithIdentity($"PublishOutboxMessagesJob-trigger-{i}")
                     .UsingJobData("CurrentPollDelay", _outboxOptions.MinPollDelaySeconds)
-                    .StartNow()
+                    .StartAt(DateTimeOffset.UtcNow.AddSeconds(i * 5))
             );
         }
 

@@ -83,6 +83,19 @@ public class VendorProductAndProductCreationService(
             product.UpdateMissingData(incomingData);
         }
 
+        var existingVendorProduct = await vendorProductRepository.GetByVendorIdAndProductId(
+            vendorId,
+            productId.Value,
+            cancellationToken
+        );
+
+        if (existingVendorProduct != null)
+        {
+            throw new BusinessRuleException(
+                $"Vendor product already exists for vendor {vendorId.Value} and product {productId.Value}"
+            );
+        }
+
         if (model.Product.Media is not null)
         {
             var media = await productRepository.GetMediaAsync(productId.Value, cancellationToken);

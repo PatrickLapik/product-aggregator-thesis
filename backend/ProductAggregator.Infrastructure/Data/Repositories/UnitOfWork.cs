@@ -11,6 +11,7 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
     private readonly AppDbContext _db = context;
     private readonly IPublisher _publisher = publisher;
     private readonly List<IApplicationEvent> _applicationEvents = [];
+    private readonly Dictionary<string, List<IApplicationEvent>> _eventsSavepoints = [];
     public IReadOnlyCollection<IApplicationEvent> ApplicationEvents => _applicationEvents;
 
     public void AddApplicationEvent(IApplicationEvent @event) => _applicationEvents.Add(@event);
@@ -20,6 +21,20 @@ public class UnitOfWork(AppDbContext context, IPublisher publisher) : IUnitOfWor
         await PublishDomainEvents();
         await AddApplicationEventsToOutbox();
         await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public void CreateEventsSavepoint(string name)
+    {
+        _eventsSavepoints.Add(name, ApplicationEvents.ToList());
+    }
+
+    public void RollbackToEventsSavepoint(string name)
+    {
+        if (!_eventsSavepoints.TryGetValue(name, out var eventsAtSavepoint))
+            throw new ArgumentException($"No savepoint found with name {name}", nameof(name));
+
+        _applicationEvents.Clear();
+        _applicationEvents.AddRange(eventsAtSavepoint); 
     }
 
     private async Task PublishDomainEvents()
