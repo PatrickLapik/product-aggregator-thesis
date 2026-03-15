@@ -28,7 +28,7 @@ const CartItemQuantitySelector: React.FunctionComponent<
     if (cartItem) {
       setInputValue(cartItem.quantity);
     }
-  }, [cartItem?.quantity]);
+  }, [cartItem, cartItem?.quantity]);
 
   if (!cartItem) return null;
 

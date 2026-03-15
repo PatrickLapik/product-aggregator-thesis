@@ -91,10 +91,11 @@ export const SearchInput: React.FunctionComponent<SearchInputProps> = ({
           <Input
             ref={searchRef}
             id="search-input"
-            type="text"
+            type="search"
             placeholder="Ctrl+K Otsi tooteid..."
             className="expand mobile"
             value={value}
+            autoComplete="off"
             onChange={(e) => onChange(e.target.value)}
             onFocus={() => setIsFocused(true)}
           />
