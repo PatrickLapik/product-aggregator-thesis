@@ -131,6 +131,10 @@ export const ShoppingCartProvider: React.FunctionComponent<
       onSettled: invalidateCart,
     },
   });
+  
+  const debouncedRemoveItemFromCart = useDebouncer(removeItemFromCart, {
+    wait: 500,
+  });
 
   const removeCartItem = async (itemId: string) => {
     await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
@@ -156,7 +160,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     );
 
     try {
-      await removeItemFromCart({ itemId: itemId });
+      debouncedRemoveItemFromCart.maybeExecute({ itemId: itemId });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,

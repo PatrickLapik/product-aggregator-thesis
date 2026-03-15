@@ -11,6 +11,7 @@ import Image from '../ui/Image/Image';
 import Button from '../ui/Button/Button';
 import { ShoppingCart } from 'lucide-react';
 import useShoppingCart from '../Providers/ShoppingCartProviders';
+import CartItemQuantitySelector from '../CartItemQuantitySelector/CartItemQuantitySelector';
 
 interface ProductCardProps {
   product: ProductListItem;
@@ -26,7 +27,10 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
 } = ({ product, label, className }) => {
   const hasDiscount = product.priceBaseAmount > product.priceFinalAmount;
 
-  const { addProduct: addItem } = useShoppingCart();
+  const { addProduct: addItem, getItemByProductId } = useShoppingCart();
+  const [focusQuantity, setFocusQuantity] = React.useState(false);
+  
+  const cartItem = getItemByProductId(product.productId);
 
   return (
     <Link href={`/products/${product.productId}`}>
@@ -83,19 +87,36 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             vendors={product.otherVendors as VendorName[]}
           />
         </div>
-        <Button
-          leftIcon={ShoppingCart}
-          theme="ghost"
-          fullWidth
-          fullHeight
+        <div
+          className="product-card__action-area"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            addItem(product.productId);
           }}
         >
-          Lisa korvi
-        </Button>
+          {cartItem ? (
+            <div className="product-card__action-switch" key="quantity">
+              <CartItemQuantitySelector productId={product.productId} autoFocus={focusQuantity} />
+            </div>
+          ) : (
+            <div className="product-card__action-switch" key="button">
+              <Button
+                leftIcon={ShoppingCart}
+                theme="ghost"
+                fullWidth
+                fullHeight
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setFocusQuantity(e.nativeEvent.detail === 0);
+                  addItem(product.productId);
+                }}
+              >
+                Lisa korvi
+              </Button>
+            </div>
+          )}
+        </div>
       </article>
     </Link>
   );

@@ -213,3 +213,26 @@ html.dark .product-card__price-area__wrapper--discount .price__unit {
   align-items: center;
   gap: var(--space-sm);
 }
+
+.product-card__action-area {
+  display: flex;
+  height: 2.5rem;
+  width: 100%;
+}
+
+.product-card__action-switch {
+  width: 100%;
+  animation: switch-in 0.15s ease-out forwards;
+}
+
+@keyframes switch-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+

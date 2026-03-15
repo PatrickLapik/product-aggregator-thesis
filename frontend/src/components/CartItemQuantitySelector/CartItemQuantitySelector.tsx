@@ -11,22 +11,49 @@ type InputWidth = 'full' | 'sm' | 'md' | 'lg';
 interface CartItemQuantitySelectorProps {
   productId: string;
   inputWidth?: InputWidth;
+  autoFocus?: boolean;
 }
 
 const CartItemQuantitySelector: React.FunctionComponent<
   CartItemQuantitySelectorProps
-> = ({ productId, inputWidth }) => {
+> = ({ productId, inputWidth, autoFocus }) => {
   const { updateCartItemQuantity, getItemByProductId } = useShoppingCart();
   const cartItem = getItemByProductId(productId);
 
+  const [inputValue, setInputValue] = React.useState<string | number>(
+    cartItem?.quantity || 1
+  );
+
+  React.useEffect(() => {
+    if (cartItem) {
+      setInputValue(cartItem.quantity);
+    }
+  }, [cartItem?.quantity]);
+
   if (!cartItem) return null;
+
+  const handleBlur = () => {
+    const parsed = parseInt(String(inputValue), 10);
+    const newQuantity = isNaN(parsed) ? 0 : parsed;
+    if (newQuantity !== cartItem.quantity) {
+      updateCartItemQuantity(cartItem.id, newQuantity);
+    } else {
+      setInputValue(cartItem.quantity);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur();
+    }
+  };
 
   return (
     <div
       className={clsx('cart-item__quantity', `input__${inputWidth || 'full'}`)}
     >
       <button
-        className="cart-item__quantity-button"
+        className="cart-item__quantity-button__left cart-item__quantity-button"
         onClick={() =>
           updateCartItemQuantity(cartItem.id, cartItem.quantity - 1)
         }
@@ -37,13 +64,14 @@ const CartItemQuantitySelector: React.FunctionComponent<
       <input
         className="cart-item__quantity-value"
         type="number"
-        value={cartItem.quantity}
-        onChange={(e) =>
-          updateCartItemQuantity(cartItem.id, parseInt(e.target.value) || 0)
-        }
+        autoFocus={autoFocus}
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       />
       <button
-        className="cart-item__quantity-button"
+        className="cart-item__quantity-button__right cart-item__quantity-button"
         onClick={() =>
           updateCartItemQuantity(cartItem.id, cartItem.quantity + 1)
         }
