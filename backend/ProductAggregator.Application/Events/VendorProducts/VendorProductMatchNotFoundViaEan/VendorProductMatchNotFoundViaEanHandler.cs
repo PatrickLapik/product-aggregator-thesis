@@ -1,12 +1,16 @@
 using MediatR;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
+using Pgvector;
 using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Abstractions.Services;
 using ProductAggregator.Application.AI.VendorProductMatching;
+using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Common;
 using ProductAggregator.Domain.Entities.ProductAggregate;
+using DomainUnit = ProductAggregator.Domain.Entities.MeasurementUnitAggregate.Unit;
 
 namespace ProductAggregator.Application.Events.VendorProducts.VendorProductMatchNotFoundViaEan;
 
@@ -20,7 +24,8 @@ public class VendorProductMatchNotFoundViaEanHandler(
     IPrompt<VendorProductMatchRequest> promptBuilder,
     IChatClient chatClient,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
-    IVendorProductCreationService vendorProductCreationService
+    IVendorProductCreationService vendorProductCreationService,
+    IMeasurementUnitRepository measurementUnitRepository
 ) : INotificationHandler<VendorProductMatchNotFoundViaEanEvent>
 {
     public async Task Handle(
@@ -28,15 +33,7 @@ public class VendorProductMatchNotFoundViaEanHandler(
         CancellationToken cancellationToken
     )
     {
-        var existingVendorProduct = await vendorProductRepository.GetBySkuAsync(
-            Text.From(notification.Model.Sku),
-            cancellationToken
-        );
-
-        if (existingVendorProduct is not null)
-            throw new InvalidOperationException(
-                $"Vendor product with SKU {notification.Model.Sku} already exists for vendor {notification.VendorId}"
-            );
+        await Validate(notification, cancellationToken);
 
         var generatedEmbedding = await embeddingGenerator.GenerateAsync(
             notification.Model.ToEmbeddingFormat(),
@@ -45,14 +42,29 @@ public class VendorProductMatchNotFoundViaEanHandler(
 
         var embedding = generatedEmbedding.ToPgVector();
 
-        var targetWithEmbedding = new VendorProductContextRequest(
-            notification.VendorId,
-            notification.Model,
-            embedding
-        );
+        var possibleProductId = await FindPossibleMatch(notification, embedding, cancellationToken);
 
+        var existingProduct = possibleProductId.HasValue
+            ? await productRepository.GetById(possibleProductId.Value, cancellationToken)
+            : null;
+
+        await vendorProductCreationService.CreateVendorProductAsync(
+            notification.VendorId,
+            existingProduct?.Id,
+            notification.Model,
+            embedding,
+            cancellationToken
+        );
+    }
+
+    private async Task<ProductId?> FindPossibleMatch(
+        VendorProductMatchNotFoundViaEanEvent notification,
+        Vector embedding,
+        CancellationToken cancellationToken
+    )
+    {
         var candidates = await contextProviderService.GetContextAsync(
-            targetWithEmbedding,
+            new VendorProductContextRequest(notification.VendorId, notification.Model, embedding),
             cancellationToken
         );
 
@@ -72,31 +84,34 @@ public class VendorProductMatchNotFoundViaEanHandler(
             cancellationToken: cancellationToken
         );
 
-        ProductId? possibleProductId = match.Result.ProductId.HasValue
+        return match.Result.ProductId.HasValue
             ? ProductId.From(match.Result.ProductId.Value)
             : null;
+    }
 
-        existingVendorProduct = possibleProductId.HasValue
-            ? await vendorProductRepository.GetByVendorIdAndProductId(
-                notification.VendorId,
-                possibleProductId.Value,
-                cancellationToken
-            )
-            : null;
+    private async Task Validate(
+        VendorProductMatchNotFoundViaEanEvent notification,
+        CancellationToken cancellationToken
+    )
+    {
+        var productId = ProductId.From(Guid.NewGuid());
 
-        if (existingVendorProduct is not null)
-            return;
+        var unit = DomainUnit.From(notification.Model.Product.UnitAmount.MeasurementUnit);
 
-        var existingProduct = possibleProductId.HasValue
-            ? await productRepository.GetById(possibleProductId.Value, cancellationToken)
-            : null;
+        var measurementUnit =
+            await measurementUnitRepository.GetByUnitAsync(unit, cancellationToken)
+            ?? throw new BusinessRuleException($"No specified unit found {unit.Value}");
 
-        await vendorProductCreationService.CreateVendorProductAsync(
-            notification.VendorId,
-            existingProduct?.Id,
-            notification.Model,
-            embedding,
+        notification.Model.Product.ToProductAggregate(productId, measurementUnit.Id);
+
+        var existingVendorProduct = await vendorProductRepository.GetBySkuAsync(
+            Text.From(notification.Model.Sku),
             cancellationToken
         );
+
+        if (existingVendorProduct is not null)
+            throw new InvalidOperationException(
+                $"Vendor product with SKU {notification.Model.Sku} already exists for vendor {notification.VendorId}"
+            );
     }
 }
