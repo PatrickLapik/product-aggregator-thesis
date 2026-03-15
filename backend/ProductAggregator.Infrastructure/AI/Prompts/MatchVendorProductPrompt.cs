@@ -24,7 +24,30 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 
             {string.Join(
                 Environment.NewLine,
-                request.VendorProductContext.Candidates.Select(c => JsonSerializer.Serialize(c))
+                request.VendorProductContext.Candidates.Select(c => JsonSerializer.Serialize(new
+                {
+                    c.VendorId,
+                    c.ProductId,
+                    c.Title,
+                    c.Description,
+                    c.BaseAmount,
+                    c.MeasurementUnit,
+                    c.MeasurementAmount,
+                    c.Rank,
+                    c.RawSemanticDistance,
+                    c.RawTitleScore,
+                    c.RawDescriptionScore,
+                    c.Fat,
+                    c.SaturatedFat,
+                    c.Carbohydrates,
+                    c.Sugars,
+                    c.Fiber,
+                    c.Proteins,
+                    c.Salt,
+                    c.Sodium,
+                    c.Alcohol,
+                    c.Calories,
+                }))
             )}
 
             ## TARGET:

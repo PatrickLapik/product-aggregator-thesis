@@ -22,6 +22,8 @@ public static class DependencyInjection
 
         services.AddScoped<IImageComparisonService, ImageComparisonService>();
 
+        services.AddScoped<IVendorProductMatchingService, VendorProductMatchingService>();
+
         return services;
     }
 }

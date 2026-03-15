@@ -38,4 +38,18 @@ public class ProductMediaRepository(AppDbContext context) : IProductMediaReposit
 
         return media;
     }
+
+    public Task<List<Media>> GetByProductIdAsync(
+        ProductId productId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var media = context
+            .Set<ProductMediaEF>()
+            .Where(pm => pm.ProductId == productId)
+            .Join(context.Media, pm => pm.MediaId, m => m.Id, (pm, m) => m)
+            .ToListAsync(cancellationToken);
+
+        return media;
+    }
 }

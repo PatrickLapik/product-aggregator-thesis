@@ -1,10 +1,5 @@
 using MediatR;
-using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Options;
-using Pgvector;
-using ProductAggregator.Application.Abstractions.AI;
 using ProductAggregator.Application.Abstractions.Services;
-using ProductAggregator.Application.AI.VendorProductMatching;
 using ProductAggregator.Application.Exceptions;
 using ProductAggregator.Application.Extensions;
 using ProductAggregator.Domain.Abstractions.Repositories;
@@ -17,15 +12,9 @@ namespace ProductAggregator.Application.Events.VendorProducts.VendorProductMatch
 public class VendorProductMatchNotFoundViaEanHandler(
     IProductRepository productRepository,
     IVendorProductRepository vendorProductRepository,
-    IContextProviderService<
-        VendorProductContextRequest,
-        VendorProductContextResponse
-    > contextProviderService,
-    IPrompt<VendorProductMatchRequest> promptBuilder,
-    IChatClient chatClient,
-    IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     IVendorProductCreationService vendorProductCreationService,
-    IMeasurementUnitRepository measurementUnitRepository
+    IMeasurementUnitRepository measurementUnitRepository,
+    IVendorProductMatchingService vendorProductMatchingService
 ) : INotificationHandler<VendorProductMatchNotFoundViaEanEvent>
 {
     public async Task Handle(
@@ -35,18 +24,19 @@ public class VendorProductMatchNotFoundViaEanHandler(
     {
         await Validate(notification, cancellationToken);
 
-        var generatedEmbedding = await embeddingGenerator.GenerateAsync(
-            notification.Model.ToEmbeddingFormat(),
-            cancellationToken: cancellationToken
+        var possibleProductId = await vendorProductMatchingService.FindMatchAsync(
+            notification,
+            cancellationToken
         );
-
-        var embedding = generatedEmbedding.ToPgVector();
-
-        var possibleProductId = await FindPossibleMatch(notification, embedding, cancellationToken);
 
         var existingProduct = possibleProductId.HasValue
             ? await productRepository.GetById(possibleProductId.Value, cancellationToken)
             : null;
+
+        var embedding = await vendorProductMatchingService.GetVendorProductEmbeddingAsync(
+            notification,
+            cancellationToken
+        );
 
         await vendorProductCreationService.CreateVendorProductAsync(
             notification.VendorId,
@@ -55,38 +45,6 @@ public class VendorProductMatchNotFoundViaEanHandler(
             embedding,
             cancellationToken
         );
-    }
-
-    private async Task<ProductId?> FindPossibleMatch(
-        VendorProductMatchNotFoundViaEanEvent notification,
-        Vector embedding,
-        CancellationToken cancellationToken
-    )
-    {
-        var candidates = await contextProviderService.GetContextAsync(
-            new VendorProductContextRequest(notification.VendorId, notification.Model, embedding),
-            cancellationToken
-        );
-
-        var promptData = new VendorProductMatchRequest(notification.Model, candidates);
-
-        var prompt = promptBuilder.BuildMessages(promptData);
-
-        var chatOptions = new ChatOptions
-        {
-            MaxOutputTokens = 8000,
-            Reasoning = new ReasoningOptions { Effort = ReasoningEffort.Medium },
-        };
-
-        var match = await chatClient.GetResponseAsync<VendorProductMatchResponse>(
-            prompt,
-            chatOptions,
-            cancellationToken: cancellationToken
-        );
-
-        return match.Result.ProductId.HasValue
-            ? ProductId.From(match.Result.ProductId.Value)
-            : null;
     }
 
     private async Task Validate(

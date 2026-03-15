@@ -4,5 +4,6 @@ namespace ProductAggregator.Application.AI.VendorProductMatching;
 
 public record VendorProductMatchRequest(
     VendorProductModel Target,
-    VendorProductContextResponse VendorProductContext
+    VendorProductContextResponse VendorProductContext,
+    decimal ManualMatchScore
 );

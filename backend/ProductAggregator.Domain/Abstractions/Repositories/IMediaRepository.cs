@@ -11,4 +11,9 @@ public interface IProductMediaRepository
         CancellationToken cancellationToken = default
     );
     Task<Media?> GetByIdAsync(MediaId mediaId, CancellationToken cancellationToken = default);
+
+    Task<List<Media>> GetByProductIdAsync(
+        ProductId productId,
+        CancellationToken cancellationToken = default
+    );
 }
