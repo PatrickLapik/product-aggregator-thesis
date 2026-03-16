@@ -42,6 +42,9 @@ public static class DependencyInjection
         services.AddOptionsWithValidateOnStart<R2Options>().BindConfiguration("R2");
         services.AddOptionsWithValidateOnStart<RabbitMQOptions>().BindConfiguration("RabbitMQ");
         services.AddOptionsWithValidateOnStart<OutboxOptions>().BindConfiguration("Outbox");
+        services
+            .AddOptionsWithValidateOnStart<MatchingEngineOptions>()
+            .BindConfiguration("MatchingEngine");
 
         services
             .AddOptionsWithValidateOnStart<List<string>>()

@@ -26,6 +26,7 @@ public class VendorProductMatchingService(
     > contextProviderService,
     IImageComparisonService imageComparisonService,
     IOptions<R2Options> r2Options,
+    IOptions<MatchingEngineOptions> matchingEngineOptions,
     IMeasurementUnitRepository measurementUnitRepository,
     IMemoryCache memoryCache
 ) : IVendorProductMatchingService
@@ -33,6 +34,7 @@ public class VendorProductMatchingService(
     private Vector? VendorProductEmbedding { get; set; }
     private readonly string R2ObjBaseUrl = r2Options.Value.ObjectAccessBaseUrl;
     private readonly IMemoryCache _memoryCache = memoryCache;
+    private readonly MatchingEngineOptions _matchingEngineOptions = matchingEngineOptions.Value;
 
     public async Task<ProductId?> FindMatchAsync(
         VendorProductMatchNotFoundViaEanEvent notification,
@@ -51,7 +53,10 @@ public class VendorProductMatchingService(
         if (result.ProductId.HasValue)
             return result.ProductId;
 
-        if (result.Score > 0.3m && result.FilteredCandidates is not null)
+        if (
+            result.Score > _matchingEngineOptions.AiTakeoverScoreThreshold
+            && result.FilteredCandidates is not null
+        )
             return await FindPossibleMatchViaLLM(
                 notification,
                 result.FilteredCandidates,
@@ -113,7 +118,7 @@ public class VendorProductMatchingService(
         if (bestMatch is null)
             return new MatchResult(null, 0m);
 
-        if (bestMatch.Score > 0.65m)
+        if (bestMatch.Score > _matchingEngineOptions.MatchAcceptanceScoreThreshold)
             return new MatchResult(ProductId.From(bestMatch.Candidate.ProductId), bestMatch.Score);
 
         return new MatchResult(
@@ -147,15 +152,17 @@ public class VendorProductMatchingService(
 
         var signals = new List<(decimal score, decimal weight)>
         {
-            (candidate.RawSemanticDistance, 0.30m),
-            (candidate.RawTitleScore, 0.30m),
+            (candidate.RawSemanticDistance, _matchingEngineOptions.SemanticDistanceScoreWeight),
+            (candidate.RawTitleScore, _matchingEngineOptions.TitleSimilarityScoreWeight),
         };
 
         if (targetProduct.Nutrition is not null)
         {
             var nutritionScore = CompareNutritionInfo(targetProduct.Nutrition, candidate);
             if (nutritionScore > 0m)
-                signals.Add((nutritionScore, 0.20m));
+                signals.Add(
+                    (nutritionScore, _matchingEngineOptions.NutritionComparisonScoreWeight)
+                );
         }
 
         if (targetProduct.Media?.Url is not null && candidate.ImageKey is not null)
@@ -167,7 +174,7 @@ public class VendorProductMatchingService(
             );
 
             if (imgScore is not null)
-                signals.Add(((decimal)imgScore, 0.20m));
+                signals.Add(((decimal)imgScore, _matchingEngineOptions.ImageComparisonScoreWeight));
         }
 
         var totalWeight = signals.Sum(s => s.weight);
