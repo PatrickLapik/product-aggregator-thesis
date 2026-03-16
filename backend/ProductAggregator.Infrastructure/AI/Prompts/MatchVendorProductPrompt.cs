@@ -56,5 +56,11 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
             """;
 
         yield return new ChatMessage(ChatRole.User, userContent);
+
+        yield return new ChatMessage(
+            ChatRole.User,
+            "This is the manual code matching score which is calculated based on semantic distance, title similarity, nutrition comparison and image comparison. Here is the score: "
+                + request.ManualMatchScore
+        );
     }
 }

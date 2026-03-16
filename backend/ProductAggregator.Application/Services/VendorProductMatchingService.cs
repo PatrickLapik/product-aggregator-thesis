@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Pgvector;
 using ProductAggregator.Application.Abstractions.AI;
@@ -28,12 +29,14 @@ public class VendorProductMatchingService(
     IOptions<R2Options> r2Options,
     IOptions<MatchingEngineOptions> matchingEngineOptions,
     IMeasurementUnitRepository measurementUnitRepository,
-    IMemoryCache memoryCache
+    IMemoryCache memoryCache,
+    ILogger<VendorProductMatchingService> logger
 ) : IVendorProductMatchingService
 {
     private Vector? VendorProductEmbedding { get; set; }
     private readonly string R2ObjBaseUrl = r2Options.Value.ObjectAccessBaseUrl;
     private readonly IMemoryCache _memoryCache = memoryCache;
+    private readonly ILogger<VendorProductMatchingService> _logger = logger;
     private readonly MatchingEngineOptions _matchingEngineOptions = matchingEngineOptions.Value;
 
     public async Task<ProductId?> FindMatchAsync(
@@ -51,18 +54,45 @@ public class VendorProductMatchingService(
         MatchResult result = await FindPossibleMatchViaMatchingEngine(notification, candidates);
 
         if (result.ProductId.HasValue)
+        {
+            _logger.LogInformation(
+                "Vendor product {VendorProductSku} matched with product {ProductId} with score {Score}",
+                notification.Model.Sku,
+                result.ProductId.Value,
+                result.Score
+            );
             return result.ProductId;
+        }
 
         if (
             result.Score > _matchingEngineOptions.AiTakeoverScoreThreshold
             && result.FilteredCandidates is not null
         )
-            return await FindPossibleMatchViaLLM(
+        {
+            var aiResult = await FindPossibleMatchViaLLM(
                 notification,
                 result.FilteredCandidates,
                 cancellationToken,
                 result.Score
             );
+
+            if (aiResult.HasValue)
+            {
+                _logger.LogInformation(
+                    "Vendor product {VendorProductSku} matched via LLM with product {ProductId} with score {Score}",
+                    notification.Model.Sku,
+                    aiResult.Value,
+                    result.Score
+                );
+                return aiResult.Value;
+            }
+        }
+
+        _logger.LogInformation(
+            "Vendor product {VendorProductSku} has no good match. Best score was {Score}",
+            notification.Model.Sku,
+            result.Score
+        );
 
         return null;
     }
@@ -107,9 +137,16 @@ public class VendorProductMatchingService(
 
         var scoredCandidates = new List<ScoredCandidate>();
 
-        foreach (var candidate in filteredCandidates)
+        string? groupedImageKey = null;
+
+        for (var i = 0; i < filteredCandidates.Count; i++)
         {
-            var score = await CalculateMatchScore(target, candidate);
+            var candidate = filteredCandidates[i];
+
+            if (i % 3 == 0)
+                groupedImageKey = candidate.ImageKey;
+
+            var score = await CalculateMatchScore(target, candidate, groupedImageKey);
             scoredCandidates.Add(new ScoredCandidate(candidate, score));
         }
 
@@ -130,7 +167,8 @@ public class VendorProductMatchingService(
 
     private async Task<decimal> CalculateMatchScore(
         VendorProductMatchNotFoundViaEanEvent target,
-        VendorProductContext candidate
+        VendorProductContext candidate,
+        string? imageKeyOverride = null
     )
     {
         var targetProduct = target.Model.Product;
@@ -165,9 +203,11 @@ public class VendorProductMatchingService(
                 );
         }
 
-        if (targetProduct.Media?.Url is not null && candidate.ImageKey is not null)
+        var imageKey = imageKeyOverride ?? candidate.ImageKey;
+
+        if (targetProduct.Media?.Url is not null && imageKey is not null)
         {
-            var candidateImageUrl = $"{R2ObjBaseUrl}/{candidate.ImageKey}";
+            var candidateImageUrl = $"{R2ObjBaseUrl}/{imageKey}";
             var imgScore = await imageComparisonService.ByPhashAndColorSim(
                 targetProduct.Media.Url,
                 candidateImageUrl
