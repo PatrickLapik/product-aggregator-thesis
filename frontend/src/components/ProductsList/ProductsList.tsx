@@ -36,7 +36,7 @@ const ProductsList: ProductList = ({ products, isFetching, isLoading }) => {
           <ProductCard
             key={product.productId}
             product={product}
-            label="Soodsaim valik"
+            label="Soodsaim"
           />
         );
       })}

@@ -29,12 +29,12 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
 
   const { addProduct: addItem, getItemByProductId } = useShoppingCart();
   const [focusQuantity, setFocusQuantity] = React.useState(false);
-  
+
   const cartItem = getItemByProductId(product.productId);
 
   return (
-    <Link href={`/products/${product.productId}`}>
-      <article className={clsx('product-card', 'hover-lift', className)}>
+    <article className={clsx('product-card', 'hover-lift', className)}>
+      <Link href={`/products/${product.productId}`} className='product-card__link-section'>
         <div className="product-card__top">
           <div className="product-card__image-wrapper">
             {product.imageUrl && (
@@ -47,7 +47,10 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             )}
           </div>
           <div className="product-card__info">
-            <h6 className="product-card__name">{product.name.slice(0, 50)}{product.name.length > 50 ? '...' : ''}</h6>
+            <h6 className="product-card__name">
+              {product.name.slice(0, 50)}
+              {product.name.length > 50 ? '...' : ''}
+            </h6>
           </div>
         </div>
 
@@ -87,38 +90,41 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
             vendors={product.otherVendors as VendorName[]}
           />
         </div>
-        <div
-          className="product-card__action-area"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          {cartItem ? (
-            <div className="product-card__action-switch" key="quantity">
-              <CartItemQuantitySelector productId={product.productId} autoFocus={focusQuantity} />
-            </div>
-          ) : (
-            <div className="product-card__action-switch" key="button">
-              <Button
-                leftIcon={ShoppingCart}
-                theme="ghost"
-                fullWidth
-                fullHeight
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setFocusQuantity(e.nativeEvent.detail === 0);
-                  addItem(product.productId);
-                }}
-              >
-                Lisa korvi
-              </Button>
-            </div>
-          )}
-        </div>
-      </article>
-    </Link>
+      </Link>
+      <div
+        className="product-card__action-area"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        {cartItem ? (
+          <div className="product-card__action-switch" key="quantity">
+            <CartItemQuantitySelector
+              productId={product.productId}
+              autoFocus={focusQuantity}
+            />
+          </div>
+        ) : (
+          <div className="product-card__action-switch" key="button">
+            <Button
+              leftIcon={ShoppingCart}
+              theme="ghost"
+              fullWidth
+              fullHeight
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setFocusQuantity(e.nativeEvent.detail === 0);
+                addItem(product.productId);
+              }}
+            >
+              Lisa korvi
+            </Button>
+          </div>
+        )}
+      </div>
+    </article>
   );
 };
 
@@ -144,15 +150,44 @@ const SearchResultSkeleton: React.FunctionComponent = () => {
   return (
     <div className="product__search-result" style={{ pointerEvents: 'none' }}>
       <div className="product__search-result__image__wrapper skeleton" />
-      <div className="product__search-result__price-area" style={{ gap: '0.5rem', width: '100%' }}>
-        <div className="product__search-result__prices" style={{ display: 'flex', gap: '1rem', alignItems: 'center', width: '100%' }}>
-          <div className="skeleton" style={{ width: '60px', height: '1.5rem', borderRadius: '4px' }} />
-          <div className="skeleton" style={{ width: '40%', height: '1rem', borderRadius: '4px' }} />
+      <div
+        className="product__search-result__price-area"
+        style={{ gap: '0.5rem', width: '100%' }}
+      >
+        <div
+          className="product__search-result__prices"
+          style={{
+            display: 'flex',
+            gap: '1rem',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+          <div
+            className="skeleton"
+            style={{ width: '60px', height: '1.5rem', borderRadius: '4px' }}
+          />
+          <div
+            className="skeleton"
+            style={{ width: '40%', height: '1rem', borderRadius: '4px' }}
+          />
         </div>
-        <div className="skeleton" style={{ width: '40px', height: '1rem', borderRadius: '4px' }} />
-        <div className="product__search-result__vendors" style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-          <div className="skeleton" style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }} />
-          <div className="skeleton" style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }} />
+        <div
+          className="skeleton"
+          style={{ width: '40px', height: '1rem', borderRadius: '4px' }}
+        />
+        <div
+          className="product__search-result__vendors"
+          style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}
+        >
+          <div
+            className="skeleton"
+            style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }}
+          />
+          <div
+            className="skeleton"
+            style={{ width: '45px', height: '1.25rem', borderRadius: '500px' }}
+          />
         </div>
       </div>
     </div>
