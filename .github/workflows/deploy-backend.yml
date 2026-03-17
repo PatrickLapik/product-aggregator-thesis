@@ -42,4 +42,4 @@ jobs:
       - name: Restart stack
         working-directory: ${{ env.BACKEND_STACK_PATH }}
         run: |
-          docker compose -f compose.yaml up --force-recreate -d
+          docker compose -f compose.yaml up -d --force-recreate --no-deps backend
