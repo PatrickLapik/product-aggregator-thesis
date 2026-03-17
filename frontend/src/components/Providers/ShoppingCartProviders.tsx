@@ -9,7 +9,7 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import { useDebouncer } from '@tanstack/react-pacer';
+import { useBatchedCallback, useDebouncer } from '@tanstack/react-pacer';
 import {
   keepPreviousData,
   useQueryClient,
@@ -131,7 +131,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
       onSettled: invalidateCart,
     },
   });
-  
+
   const debouncedRemoveItemFromCart = useDebouncer(removeItemFromCart, {
     wait: 500,
   });
@@ -176,13 +176,33 @@ export const ShoppingCartProvider: React.FunctionComponent<
     },
   });
 
-  const debouncedUpdateItemInCart = useDebouncer(updateItemInCart, {
-    wait: 500,
-  });
+  type UpdateItemInCartType = Parameters<typeof updateItemInCart>[0];
+
+  const canceledUpdates = React.useRef(new Set<string>());
+
+  const cartItemUpdateBatcher = useBatchedCallback<UpdateItemInCartType>(
+    (updates) => {
+      const latestUpdate = new Map<string, UpdateItemInCartType>();
+      updates.forEach((update) => {
+        latestUpdate.set(update.itemId, update);
+      });
+
+      latestUpdate.forEach(({ itemId, data }) => {
+        if (canceledUpdates.current.has(itemId)) {
+          canceledUpdates.current.delete(itemId);
+          return;
+        }
+        updateItemInCart({ itemId, data });
+      });
+    },
+    {
+      wait: 500,
+    },
+  );
 
   const updateCartItemQuantity = async (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      debouncedUpdateItemInCart.cancel();
+      canceledUpdates.current.add(itemId);
       await removeCartItem(itemId);
       return;
     }
@@ -215,7 +235,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     );
 
     try {
-      debouncedUpdateItemInCart.maybeExecute({ itemId: itemId, data: { quantity } });
+      cartItemUpdateBatcher({ itemId, data: { quantity } });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
