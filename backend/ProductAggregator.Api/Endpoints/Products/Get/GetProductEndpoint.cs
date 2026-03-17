@@ -32,6 +32,7 @@ public class GetProductVendor
     public decimal PriceFinalAmount { get; init; }
     public decimal UnitPriceBaseAmount { get; init; }
     public decimal UnitPriceFinalAmount { get; init; }
+    public DateTime LastUpdated { get; init; }
 }
 
 public class GetProductEndpoint(IMediator mediator)
@@ -84,6 +85,7 @@ public static class ProductsResponseMapper
                     PriceFinalAmount = vp.PriceFinalAmount,
                     UnitPriceBaseAmount = vp.UnitPriceBaseAmount,
                     UnitPriceFinalAmount = vp.UnitPriceFinalAmount,
+                    LastUpdated = vp.LastUpdated,
                 })
                 .ToList(),
         };

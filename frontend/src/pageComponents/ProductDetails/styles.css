@@ -29,4 +29,5 @@
   border-radius: var(--radius);
   padding: var(--space-md);
   box-shadow: var(--shadow);
+  overflow-y: scroll;
 }

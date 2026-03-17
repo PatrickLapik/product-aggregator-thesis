@@ -1,0 +1,16 @@
+@layer utilities {
+  .hover-lift {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0px 12px 18px oklch(0% 0 0 / 0.1) !important;
+    }
+
+    html.dark &:hover {
+      box-shadow: 0px 4px 12px oklch(80.78% 0.00009 271.152 / 0.1) !important;
+    }
+  }
+}

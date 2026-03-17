@@ -34,7 +34,7 @@ const ProductCard: React.FunctionComponent<ProductCardProps> & {
 
   return (
     <Link href={`/products/${product.productId}`}>
-      <article className={clsx('product-card', className)}>
+      <article className={clsx('product-card', 'hover-lift', className)}>
         <div className="product-card__top">
           <div className="product-card__image-wrapper">
             {product.imageUrl && (

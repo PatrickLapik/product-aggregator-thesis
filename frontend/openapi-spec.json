@@ -629,7 +629,8 @@
           "priceBaseAmount",
           "priceFinalAmount",
           "unitPriceBaseAmount",
-          "unitPriceFinalAmount"
+          "unitPriceFinalAmount",
+          "lastUpdated"
         ],
         "properties": {
           "vendor": {
@@ -653,6 +654,10 @@
           "unitPriceFinalAmount": {
             "type": "number",
             "format": "decimal"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

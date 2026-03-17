@@ -12,10 +12,10 @@
   box-shadow: var(--shadow);
   padding: var(--space-md);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   gap: var(--space-md);
-  align-items: center;
   background-color: var(--bg-light);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &.discount {
     background-color: var(--discount);
@@ -26,4 +26,19 @@
       color: #fff !important;
     }
   }
+}
+
+.vendor-link-list__last-updated {
+  font-size: 1rem;
+  align-self: start;
+  gap: var(--space-xs);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  color: var(--danger);
+  background-color: var(--bg);
+  border-radius: var(--radius);
+  padding: var(--space-xs);
+  width: fit-content;
+  box-shadow: var(--shadow);
 }

@@ -15,7 +15,8 @@ public record VendorProductDto(
     decimal PriceBaseAmount,
     decimal PriceFinalAmount,
     decimal UnitPriceBaseAmount,
-    decimal UnitPriceFinalAmount
+    decimal UnitPriceFinalAmount,
+    DateTime LastUpdated
 );
 
 public record ProductDto(
@@ -55,7 +56,8 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                 pr."BaseAmount" AS "PriceBaseAmount",
                 ROUND(pr."BaseAmount" * pr."DiscountMultiplier", 2) AS "PriceFinalAmount",
                 pr."UnitPrice" AS "UnitPriceBaseAmount",
-                ROUND(pr."UnitPrice" * pr."DiscountMultiplier", 2) AS "UnitPriceFinalAmount"
+                ROUND(pr."UnitPrice" * pr."DiscountMultiplier", 2) AS "UnitPriceFinalAmount",
+                pr."CreatedAt" AS "LastUpdated"
             FROM "Products" p
             LEFT JOIN "VendorProducts" vp ON p."Id" = vp."ProductId"
             LEFT JOIN "Vendors" v ON vp."VendorId" = v."Id"
@@ -111,7 +113,8 @@ public class GetProductHandler(IDbConnection db, IOptions<R2Options> options)
                     PriceBaseAmount: vp.PriceBaseAmount,
                     PriceFinalAmount: vp.PriceFinalAmount,
                     UnitPriceBaseAmount: vp.UnitPriceBaseAmount,
-                    UnitPriceFinalAmount: vp.UnitPriceFinalAmount
+                    UnitPriceFinalAmount: vp.UnitPriceFinalAmount,
+                    LastUpdated: vp.LastUpdated
                 ))
                 .ToList()
         );
@@ -137,4 +140,5 @@ public class VendorProductRow
     public decimal PriceFinalAmount { get; set; }
     public decimal UnitPriceBaseAmount { get; set; }
     public decimal UnitPriceFinalAmount { get; set; }
+    public DateTime LastUpdated { get; set; }
 }
