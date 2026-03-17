@@ -16,20 +16,33 @@ public class CleanOutboxMessagesJob(
     private readonly IDbConnection _db = db;
     private readonly ILogger<CleanOutboxMessagesJob> _logger = logger;
 
-    private readonly string cleanInterval = options.Value.MessagesCleanInterval;
+    private readonly string _successfulCleanInterval = options
+        .Value
+        .SuccessfulMessagesCleanInterval;
+    private readonly string _failedCleanInterval = options.Value.FailedMessagesCleanInterval;
+    private readonly int _maxRetryCount = options.Value.MaxRetryCount;
 
     public async Task Execute(IJobExecutionContext context)
     {
         var sql = $"""
-                DELETE FROM "OutboxMessages"
-                WHERE "SuccessfullyProcessedOn" < NOW() - INTERVAL '{cleanInterval}';
+            DELETE FROM "OutboxMessages"
+            WHERE "SuccessfullyProcessedOn" < NOW() - (@SuccessfulCleanInterval::INTERVAL);
+
+            DELETE FROM "OutboxMessages"
+            WHERE "RetryCount" >= @MaxRetryCount
+                AND "NextRetryAttemptOn" < NOW() - (@FailedCleanInterval::INTERVAL);
             """;
 
-        _logger.LogInformation(
-            "Cleaning successfully processed outbox messages older than {Interval}",
-            cleanInterval
-        );
+        _logger.LogInformation("Cleaning outbox messages");
 
-        await _db.ExecuteAsync(sql);
+        await _db.ExecuteAsync(
+            sql,
+            new
+            {
+                SuccessfulCleanInterval = _successfulCleanInterval,
+                MaxRetryCount = _maxRetryCount,
+                FailedCleanInterval = _failedCleanInterval,
+            }
+        );
     }
 }

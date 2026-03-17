@@ -8,5 +8,6 @@ public class OutboxOptions
     public double MinPollDelaySeconds { get; init; } = 0.5;
     public double MaxPollDelaySeconds { get; init; } = 60;
     public int JobConcurrentInstances { get; init; } = 2;
-    public string MessagesCleanInterval { get; init; } = "3 days";
+    public string SuccessfulMessagesCleanInterval { get; init; } = "3 days";
+    public string FailedMessagesCleanInterval { get; init; } = "7 days";
 }
