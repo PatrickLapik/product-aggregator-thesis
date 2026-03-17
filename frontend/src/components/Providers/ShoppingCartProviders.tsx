@@ -9,7 +9,11 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import { useBatchedCallback, useDebouncer } from '@tanstack/react-pacer';
+import {
+  useBatchedCallback,
+  useDebouncedCallback,
+  useDebouncer,
+} from '@tanstack/react-pacer';
 import {
   keepPreviousData,
   useQueryClient,
@@ -38,9 +42,12 @@ export const ShoppingCartProvider: React.FunctionComponent<
 
   const queryClient = useQueryClient();
 
-  const invalidateCart = async () => {
-    await queryClient.invalidateQueries({ queryKey: shoppingCartQueryKey });
-  };
+  const debouncedInvalidateCart = useDebouncer(
+    async () => {
+      await queryClient.invalidateQueries({ queryKey: shoppingCartQueryKey });
+    },
+    { wait: 300 },
+  );
 
   const shoppingCart = useGetShoppingCart({
     fetch: { credentials: 'include' },
@@ -66,7 +73,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
   const { mutateAsync: addItemToCart } = useAddShoppingCartItem({
     fetch: { credentials: 'include' },
     mutation: {
-      onSettled: invalidateCart,
+      onSettled: debouncedInvalidateCart.maybeExecute,
     },
   });
 
@@ -128,13 +135,27 @@ export const ShoppingCartProvider: React.FunctionComponent<
   const { mutateAsync: removeItemFromCart } = useRemoveShoppingCartItem({
     fetch: { credentials: 'include' },
     mutation: {
-      onSettled: invalidateCart,
+      onSettled: debouncedInvalidateCart.maybeExecute,
     },
   });
 
-  const debouncedRemoveItemFromCart = useDebouncer(removeItemFromCart, {
-    wait: 500,
-  });
+  type RemoveItemFromCartType = Parameters<typeof removeItemFromCart>[0];
+
+  const cartItemDeleteBatcher = useBatchedCallback<RemoveItemFromCartType>(
+    (deletes) => {
+      const latestDeletes = new Map<string, RemoveItemFromCartType>();
+      deletes.forEach((deleteAction) => {
+        latestDeletes.set(deleteAction.itemId, deleteAction);
+      });
+
+      latestDeletes.forEach(({ itemId }) => {
+        removeItemFromCart({ itemId });
+      });
+    },
+    {
+      wait: 500,
+    },
+  );
 
   const removeCartItem = async (itemId: string) => {
     await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
@@ -160,7 +181,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     );
 
     try {
-      debouncedRemoveItemFromCart.maybeExecute({ itemId: itemId });
+      cartItemDeleteBatcher({ itemId: itemId });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
@@ -172,7 +193,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
   const { mutateAsync: updateItemInCart } = useUpdateShoppingCartItem({
     fetch: { credentials: 'include' },
     mutation: {
-      onSettled: invalidateCart,
+      onSettled: debouncedInvalidateCart.maybeExecute,
     },
   });
 
