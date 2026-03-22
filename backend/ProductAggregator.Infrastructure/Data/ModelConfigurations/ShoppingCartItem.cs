@@ -21,6 +21,8 @@ public class ShoppingCartItemTypeConfiguration : IEntityTypeConfiguration<Shoppi
 
         builder.Property(x => x.Quantity).HasColumnType("decimal(9,3)").IsRequired();
 
+        builder.HasIndex(x => x.ShoppingCartId);
+
         builder.HasShadowTimestamps();
     }
 }

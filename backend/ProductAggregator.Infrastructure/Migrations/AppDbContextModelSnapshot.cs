@@ -22,6 +22,7 @@ namespace ProductAggregator.Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gin");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -366,6 +367,8 @@ namespace ProductAggregator.Infrastructure.Migrations
 
                     b.HasIndex("ProductId");
 
+                    b.HasIndex("ShoppingCartId");
+
                     b.HasIndex("ShoppingCartId", "ProductId")
                         .IsUnique();
 
@@ -508,15 +511,22 @@ namespace ProductAggregator.Infrastructure.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
 
+                    b.HasIndex("Embedding");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Embedding"), "hnsw");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Embedding"), new[] { "vector_cosine_ops" });
+
                     b.HasIndex("ProductId");
 
                     b.HasIndex("Sku")
                         .IsUnique();
 
-                    b.HasIndex("Title");
+                    b.HasIndex("VendorId");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Title"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Title"), new[] { "gin_trgm_ops" });
+                    b.HasIndex("Title", "VendorId");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Title", "VendorId"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Title", "VendorId"), new[] { "gin_trgm_ops" });
 
                     b.ToTable("VendorProducts");
                 });

@@ -32,7 +32,7 @@ public static class DependencyInjection
     )
     {
         services.AddDbContext<AppDbContext>(opts =>
-            opts.UseNpgsql(connectionString, o => o.UseVector())
+            opts.UseNpgsql(connectionString, o => o.UseVector().CommandTimeout(600))
         );
 
         services.AddScoped<IDbConnection>(_ => new NpgsqlConnection(connectionString));

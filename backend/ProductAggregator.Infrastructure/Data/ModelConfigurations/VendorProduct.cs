@@ -17,11 +17,18 @@ public class VendroProductTypeConfiguration : IEntityTypeConfiguration<VendorPro
 
         builder.HasOne<Product>().WithMany().HasForeignKey(vp => vp.ProductId);
 
-        builder.HasIndex(e => e.Title).HasMethod("gin").HasOperators("gin_trgm_ops");
-
         builder.HasIndex(e => e.Description).HasMethod("gin").HasOperators("gin_trgm_ops");
 
         builder.Property(e => e.Embedding).HasColumnType("vector(768)");
+
+        builder.HasIndex(e => e.Embedding).HasMethod("hnsw").HasOperators("vector_cosine_ops");
+
+        builder.HasIndex(e => e.VendorId);
+
+        builder
+            .HasIndex(e => new { e.Title, e.VendorId })
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops");
 
         builder.HasIndex(e => e.Sku).IsUnique();
 
