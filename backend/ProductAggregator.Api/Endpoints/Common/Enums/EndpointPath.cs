@@ -7,4 +7,5 @@ public static class EndpointPath
     public const string Product = "products/{Id}";
     public const string Cart = "cart";
     public const string CartItem = "cart/item/{ItemId}";
+    public const string Checkout = "checkout";
 }
