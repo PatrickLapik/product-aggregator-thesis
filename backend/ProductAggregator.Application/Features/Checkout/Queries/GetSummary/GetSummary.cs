@@ -286,12 +286,7 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
         var cartItemDict = new Dictionary<Guid, CartItemDto>();
         var vendorSummaryDict = new Dictionary<Guid, VendorSummaryDto>();
 
-        await _db.QueryAsync<
-            CartItemRow,
-            VendorSummaryRow,
-            CartItemVendorMatchRow,
-            CartItemRow
-        >(
+        await _db.QueryAsync<CartItemRow, VendorSummaryRow, CartItemVendorMatchRow, CartItemRow>(
             sql,
             (itemRow, vendorRow, matchRow) =>
             {
@@ -326,18 +321,20 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                     cartItemDict[itemRow.CartItemId] = existingItem;
                 }
 
-                existingItem.Vendors.Add(new CartItemVendorDto(
-                    VendorId: vendorRow.VendorId,
-                    VendorName: vendorRow.VendorName,
-                    VendorRank: vendorRow.VendorRank,
-                    MatchType: matchRow.MatchType,
-                    ProductId: matchRow.ProductId,
-                    ProductUrl: matchRow.ProductUrl,
-                    PriceBaseAmount: matchRow.PriceBaseAmount,
-                    PriceFinalAmount: matchRow.PriceFinalAmount,
-                    UnitPriceBaseAmount: matchRow.UnitPriceBaseAmount,
-                    UnitPriceFinalAmount: matchRow.UnitPriceFinalAmount
-                ));
+                existingItem.Vendors.Add(
+                    new CartItemVendorDto(
+                        VendorId: vendorRow.VendorId,
+                        VendorName: vendorRow.VendorName,
+                        VendorRank: vendorRow.VendorRank,
+                        MatchType: matchRow.MatchType,
+                        ProductId: matchRow.ProductId,
+                        ProductUrl: matchRow.ProductUrl,
+                        PriceBaseAmount: matchRow.PriceBaseAmount,
+                        PriceFinalAmount: matchRow.PriceFinalAmount,
+                        UnitPriceBaseAmount: matchRow.UnitPriceBaseAmount,
+                        UnitPriceFinalAmount: matchRow.UnitPriceFinalAmount
+                    )
+                );
 
                 return itemRow;
             },
