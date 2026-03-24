@@ -25,7 +25,7 @@ public record CartItemVendorDto(
     Guid VendorId,
     string VendorName,
     int VendorRank,
-    MatchType MatchType,
+    CartItemMatchType MatchType,
     Guid ProductId,
     string ProductUrl,
     decimal? PriceBaseAmount,
@@ -371,7 +371,7 @@ public class VendorSummaryRow
 
 public class CartItemVendorMatchRow
 {
-    public MatchType MatchType { get; set; }
+    public CartItemMatchType MatchType { get; set; }
     public Guid ProductId { get; set; }
     public string ProductUrl { get; set; } = null!;
     public string? ProductImageKey { get; set; }
@@ -381,7 +381,7 @@ public class CartItemVendorMatchRow
     public decimal? UnitPriceFinalAmount { get; set; }
 }
 
-public enum MatchType
+public enum CartItemMatchType
 {
     Exact,
     Substitute,

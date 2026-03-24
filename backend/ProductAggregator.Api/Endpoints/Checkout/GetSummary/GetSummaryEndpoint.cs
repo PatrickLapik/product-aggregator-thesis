@@ -14,6 +14,44 @@ public class GetSummaryResponse
     public List<CartItemDto> CartItems { get; init; } = null!;
 }
 
+[DisplayName("VendorSummary")]
+public class VendorSummaryDto
+{
+    public Guid VendorId { get; init; }
+    public string VendorName { get; init; } = null!;
+    public int VendorRank { get; init; }
+    public int CoveredItems { get; init; }
+    public int TotalItems { get; init; }
+    public int ExactCount { get; init; }
+    public int SubstituteCount { get; init; }
+    public decimal TotalCost { get; init; }
+}
+
+[DisplayName("CheckoutSummaryCartItem")]
+public class CartItemDto
+{
+    public Guid CartItemId { get; init; }
+    public decimal Quantity { get; init; }
+    public string Name { get; init; } = null!;
+    public string? ImageUrl { get; init; }
+    public List<CartItemVendorDto> Vendors { get; init; } = null!;
+}
+
+[DisplayName("CheckoutSummaryCartItemVendor")]
+public class CartItemVendorDto
+{
+    public Guid VendorId { get; init; }
+    public string VendorName { get; init; } = null!;
+    public int VendorRank { get; init; }
+    public CartItemMatchType MatchType { get; init; }
+    public Guid ProductId { get; init; }
+    public string ProductUrl { get; init; } = null!;
+    public decimal? PriceBaseAmount { get; init; }
+    public decimal? PriceFinalAmount { get; init; }
+    public decimal? UnitPriceBaseAmount { get; init; }
+    public decimal? UnitPriceFinalAmount { get; init; }
+}
+
 public class GetSummaryEndpoint(IMediator mediator, ICartCookieAccessor cartCookieAccessor)
     : Endpoint<EmptyRequest, GetSummaryResponse>
 {
@@ -40,8 +78,43 @@ public class GetSummaryEndpoint(IMediator mediator, ICartCookieAccessor cartCook
         await Send.OkAsync(
             new GetSummaryResponse
             {
-                VendorSummaries = product.VendorSummaries,
-                CartItems = product.CartItems,
+                VendorSummaries = product
+                    .VendorSummaries.Select(v => new VendorSummaryDto
+                    {
+                        VendorId = v.VendorId,
+                        VendorName = v.VendorName,
+                        VendorRank = v.VendorRank,
+                        CoveredItems = v.CoveredItems,
+                        TotalItems = v.TotalItems,
+                        ExactCount = v.ExactCount,
+                        SubstituteCount = v.SubstituteCount,
+                        TotalCost = v.TotalCost,
+                    })
+                    .ToList(),
+                CartItems = product
+                    .CartItems.Select(c => new CartItemDto
+                    {
+                        CartItemId = c.CartItemId,
+                        Quantity = c.Quantity,
+                        Name = c.Name,
+                        ImageUrl = c.ImageUrl,
+                        Vendors = c
+                            .Vendors.Select(v => new CartItemVendorDto
+                            {
+                                VendorId = v.VendorId,
+                                VendorName = v.VendorName,
+                                VendorRank = v.VendorRank,
+                                MatchType = v.MatchType,
+                                ProductId = v.ProductId,
+                                ProductUrl = v.ProductUrl,
+                                PriceBaseAmount = v.PriceBaseAmount,
+                                PriceFinalAmount = v.PriceFinalAmount,
+                                UnitPriceBaseAmount = v.UnitPriceBaseAmount,
+                                UnitPriceFinalAmount = v.UnitPriceFinalAmount,
+                            })
+                            .ToList(),
+                    })
+                    .ToList(),
             },
             ct
         );
