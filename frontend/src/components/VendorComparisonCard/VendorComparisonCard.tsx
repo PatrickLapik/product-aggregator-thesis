@@ -27,10 +27,6 @@ const VendorComparisonCard: VendorComparisonCardComponent = ({
 }) => {
   const vendorKey = vendor.vendorName.toLowerCase().replace(/\s+/g, '');
   const rankLabel = `${vendor.vendorRank}.`;
-  const coveragePercent =
-    vendor.totalItems > 0
-      ? Math.round((vendor.coveredItems / vendor.totalItems) * 100)
-      : 0;
   const missingItems = Math.max(vendor.totalItems - vendor.coveredItems, 0);
 
   return (
@@ -56,7 +52,7 @@ const VendorComparisonCard: VendorComparisonCardComponent = ({
         <div className="vendor-comparison-card__metric">
           <span className="vendor-comparison-card__metric-label">Kaetus</span>
           <span className="vendor-comparison-card__metric-value">
-            {vendor.coveredItems}/{vendor.totalItems} ({coveragePercent}%)
+            {vendor.coveredItems}/{vendor.totalItems}
           </span>
         </div>
 
