@@ -8,6 +8,7 @@ import Image from '../ui/Image/Image';
 import Sidebar from '../ui/Sidebar/Sidebar';
 import useShoppingCart from '../Providers/ShoppingCartProviders';
 import CartItemQuantitySelector from '../CartItemQuantitySelector/CartItemQuantitySelector';
+import Link from 'next/link';
 
 interface ShoppingCartProps {
   isOpen: boolean;
@@ -71,7 +72,9 @@ const CartItem: React.FunctionComponent<CartItemProps> = ({
         )}
       </div>
       <div className="cart-item__details">
-        <h6 className="cart-item__name">{item.name}</h6>
+        <Link href={`/products/${item.productId}`}>
+          <h6 className="cart-item__name">{item.name}</h6>
+        </Link>
         <div className="cart-item__actions">
           <CartItemQuantitySelector
             productId={item.productId}

@@ -16,6 +16,8 @@ interface VendorLinkListProps {
   isLoading?: boolean;
 }
 
+const SHOW_LAST_UPDATED_WARNING_DAYS = 31;
+
 const VendorLinkList: React.FunctionComponent<VendorLinkListProps> & {
   Skeleton: React.FunctionComponent<VendorLinkListSkeletonProps>;
 } = ({ vendorData, unit, isLoading }) => {
@@ -29,41 +31,41 @@ const VendorLinkList: React.FunctionComponent<VendorLinkListProps> & {
           new Date(vp.lastUpdated),
         );
 
-        const showWarning = lastUpdated >= 7;
+        const showWarning = lastUpdated >= SHOW_LAST_UPDATED_WARNING_DAYS;
 
         const hasDiscount = vp.priceBaseAmount > vp.priceFinalAmount;
 
         return (
-          <Link
-            href={vp.url}
-            key={vp.vendor}
-            className={clsx(
-              'vendor-link-list__item',
-              'hover-lift',
-              hasDiscount && 'discount',
-            )}
-          >
-            <VendorPill vendor={vp.vendor as VendorName} />
-            <div>
-              <Price
-                direction="row"
-                baseAmount={vp.priceBaseAmount}
-                finalAmount={vp.priceFinalAmount}
-              />
-              <Price.Unit amount={vp.unitPriceFinalAmount} unit={unit!} />
-            </div>
-            <div>
+          <div className="vendor-link-list__item" key={vp.vendor}>
+            <Link
+              href={vp.url}
+              className={clsx(
+                'vendor-link-list__main-link',
+                'hover-lift',
+                hasDiscount && 'discount',
+              )}
+            >
+              <VendorPill vendor={vp.vendor as VendorName} />
+              <div className="vendor-link-list__price-block">
+                <Price
+                  direction="row"
+                  baseAmount={vp.priceBaseAmount}
+                  finalAmount={vp.priceFinalAmount}
+                />
+                <Price.Unit amount={vp.unitPriceFinalAmount} unit={unit!} />
+              </div>
+              <ExternalLink className="vendor-link-list__external-icon" />
+            </Link>
+
+            <div className="vendor-link-list__meta-row">
               {showWarning && (
                 <div className="vendor-link-list__last-updated">
-                  <React.Fragment>
-                    <TriangleAlert size={12} />
-                    <span>Viimati uuendatud {lastUpdated} päeva tagasi</span>
-                  </React.Fragment>
+                  <TriangleAlert size={12} />
+                  <span>Viimati uuendatud {lastUpdated} päeva tagasi</span>
                 </div>
               )}
             </div>
-            <ExternalLink />
-          </Link>
+          </div>
         );
       })}
     </div>
@@ -79,7 +81,9 @@ const Skeleton: React.FunctionComponent<VendorLinkListSkeletonProps> = ({
 }) => (
   <div className="vendor-link-list">
     {Array.from({ length: count }).map((_, i) => (
-      <div className="vendor-link-list__item skeleton" key={i} />
+      <div className="vendor-link-list__item" key={i}>
+        <div className="vendor-link-list__main-link skeleton" />
+      </div>
     ))}
   </div>
 );
