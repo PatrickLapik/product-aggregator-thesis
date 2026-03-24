@@ -1,0 +1,48 @@
+services:
+  dockstats-hub:
+    image: krstak21/dockstats-hub:latest
+    depends_on:
+      dockstats-redis:
+        condition: service_healthy
+    restart: always
+    ports:
+      - "${VPN_HOST}:${DOCKSTATS_PORT:-19001}:19001"
+    environment:
+      - APP_NAME=dockstats-hub
+      - APP_ENV=prod
+      - APP_BASE_URL=${DOCKSTATS_APP_BASE_URL:-http://localhost}
+      - APP_PORT=19001
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASS=${POSTGRES_PASSWORD}
+      - DB_NAME=${POSTGRES_DB}
+      - DB_HOST=agregator-database
+      - DB_PORT=${POSTGRES_PORT}
+      - REDIS_ADDR=dockstats-redis:6379
+      - CORS_ALLOWED_ORIGINS=${DOCKSTATS_CORS_ALLOWED_ORIGINS:-http://localhost:19001}
+      - INIT_USER_EMAIL=${DOCKSTATS_INIT_USER_EMAIL}
+      - INIT_USER_PASSWORD=${DOCKSTATS_INIT_USER_PASSWORD}
+      - LOGS_PER_DAY=${DOCKSTATS_LOGS_PER_DAY:-100000}
+      - LOG_RETENTION=${DOCKSTATS_LOG_RETENTION:-60}
+      - METRIC_RETENTION=${DOCKSTATS_METRIC_RETENTION:-60}
+    networks:
+      - default
+
+  dockstats-redis:
+    image: redis:8.0.2
+    container_name: dockstats-redis
+    restart: always
+    expose:
+      - "6379"
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - default
+
+networks:
+  default:
+    name: odavamalt-production_default
+    external: true

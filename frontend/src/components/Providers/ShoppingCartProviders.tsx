@@ -9,11 +9,7 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import {
-  useBatchedCallback,
-  useDebouncedCallback,
-  useDebouncer,
-} from '@tanstack/react-pacer';
+import { useBatchedCallback, useDebouncer } from '@tanstack/react-pacer';
 import {
   keepPreviousData,
   useQueryClient,

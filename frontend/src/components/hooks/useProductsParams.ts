@@ -19,16 +19,17 @@ export function useProductsParams() {
       .withDefault(1)
       .withOptions({ history: 'push', shallow: false }),
   );
+
   // Read page from useSearchParams so it reacts to browser back/forward navigation
   const page = Number(searchParams.get('page')) || 1;
   const order = useQueryState(
     'order',
-    parseAsStringEnum(Object.values(SortOrder)).withDefault(SortOrder.Asc),
+    parseAsStringEnum(Object.values(SortOrder)).withDefault(SortOrder.Desc),
   );
   const field = useQueryState(
     'field',
     parseAsStringEnum(Object.values(ProductSortableFields)).withDefault(
-      ProductSortableFields.Price,
+      ProductSortableFields.Importance,
     ),
   );
   const search = useQueryState('search', parseAsString.withDefault(''));

@@ -129,7 +129,7 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                       AND vp."ProductId" <> m."ProductId"
 
                     ORDER BY "VectorDistance"
-                    LIMIT 40
+                    LIMIT 60
                 ) lat ON true
             ),
             title_candidates AS (
@@ -153,7 +153,7 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
 
                       AND vp."Title" % re."Title"
                     ORDER BY "TitleSimilarity" DESC
-                    LIMIT 40
+                    LIMIT 60
                 ) lat ON true
             ),
             all_candidates AS (

@@ -35,6 +35,8 @@ const VendorLinkList: React.FunctionComponent<VendorLinkListProps> & {
 
         const hasDiscount = vp.priceBaseAmount > vp.priceFinalAmount;
 
+        const showMetaRow = showWarning;
+
         return (
           <div className="vendor-link-list__item" key={vp.vendor}>
             <Link
@@ -57,14 +59,16 @@ const VendorLinkList: React.FunctionComponent<VendorLinkListProps> & {
               <ExternalLink className="vendor-link-list__external-icon" />
             </Link>
 
-            <div className="vendor-link-list__meta-row">
-              {showWarning && (
-                <div className="vendor-link-list__last-updated">
-                  <TriangleAlert size={12} />
-                  <span>Viimati uuendatud {lastUpdated} päeva tagasi</span>
-                </div>
-              )}
-            </div>
+            {showMetaRow && (
+              <div className="vendor-link-list__meta-row">
+                {showWarning && (
+                  <div className="vendor-link-list__last-updated">
+                    <TriangleAlert size={12} />
+                    <span>Viimati uuendatud {lastUpdated} päeva tagasi</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         );
       })}
