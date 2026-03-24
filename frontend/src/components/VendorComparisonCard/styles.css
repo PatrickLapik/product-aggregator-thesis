@@ -14,6 +14,10 @@
 	min-height: 12rem;
 }
 
+.vendor-comparison-card--skeleton::after {
+	background: var(--border-muted);
+}
+
 .vendor-comparison-card::after {
 	content: '';
 	position: absolute;
@@ -106,6 +110,23 @@
 	line-height: 1.2;
 	font-weight: 600;
 	color: var(--text);
+}
+
+.vendor-comparison-card__name-skeleton {
+	height: 1.35rem;
+	width: min(11rem, 72%);
+	border-radius: calc(var(--radius) - 2px) !important;
+}
+
+.vendor-comparison-card__price-skeleton {
+	height: 2.2rem;
+	width: min(8.5rem, 58%);
+	border-radius: calc(var(--radius) - 2px) !important;
+}
+
+.vendor-comparison-card__metric-skeleton {
+	height: 2.7rem;
+	border-radius: calc(var(--radius) - 2px) !important;
 }
 
 

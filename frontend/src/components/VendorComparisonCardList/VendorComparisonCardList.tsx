@@ -7,16 +7,24 @@ import VendorComparisonCard from '../VendorComparisonCard/VendorComparisonCard';
 
 interface VendorComparisonCardProps {
   vendorComparisons: VendorSummary[];
+  isLoading?: boolean;
 }
 
 const VendorComparisonCardList: React.FunctionComponent<
   VendorComparisonCardProps
-> = ({ vendorComparisons }) => {
+> = ({ vendorComparisons, isLoading }) => {
+    
   return (
     <div className="vendor-comparison-card-list">
-      {vendorComparisons.map((vendor) => (
-        <VendorComparisonCard key={vendor.vendorName} vendor={vendor} />
-      ))}
+      {!isLoading ? (
+        vendorComparisons.map((vendor) => (
+          <VendorComparisonCard key={vendor.vendorName} vendor={vendor} />
+        ))
+      ) : (
+        Array.from({ length: 4 }, (_, i) => (
+          <VendorComparisonCard.Skeleton key={i} />
+        ))
+      )}
     </div>
   );
 };

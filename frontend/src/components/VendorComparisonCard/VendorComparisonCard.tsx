@@ -8,12 +8,23 @@ import Price from '../Price/Price';
 
 interface VendorComparisonCardProps {
   vendor: VendorSummary;
+  isLoading?: boolean;
   className?: string;
 }
 
-const VendorComparisonCard: React.FunctionComponent<
-  VendorComparisonCardProps
-> = ({ vendor, className }) => {
+interface VendorComparisonCardSkeletonProps {
+  className?: string;
+}
+
+type VendorComparisonCardComponent =
+  React.FunctionComponent<VendorComparisonCardProps> & {
+    Skeleton: React.FunctionComponent<VendorComparisonCardSkeletonProps>;
+  };
+
+const VendorComparisonCard: VendorComparisonCardComponent = ({
+  vendor,
+  className,
+}) => {
   const vendorKey = vendor.vendorName.toLowerCase().replace(/\s+/g, '');
   const rankLabel = `${vendor.vendorRank}.`;
   const coveragePercent =
@@ -32,7 +43,9 @@ const VendorComparisonCard: React.FunctionComponent<
       }
     >
       <header className="vendor-comparison-card__head">
-        <h5 className="vendor-comparison-card__name">{rankLabel} {vendor.vendorName}</h5>
+        <h5 className="vendor-comparison-card__name">
+          {rankLabel} {vendor.vendorName}
+        </h5>
       </header>
 
       <div className="vendor-comparison-card__price-wrap">
@@ -48,14 +61,18 @@ const VendorComparisonCard: React.FunctionComponent<
         </div>
 
         <div className="vendor-comparison-card__metric">
-          <span className="vendor-comparison-card__metric-label">Täpsed vasted</span>
+          <span className="vendor-comparison-card__metric-label">
+            Täpsed vasted
+          </span>
           <span className="vendor-comparison-card__metric-value">
             {vendor.exactCount}
           </span>
         </div>
 
         <div className="vendor-comparison-card__metric">
-          <span className="vendor-comparison-card__metric-label">Asendused</span>
+          <span className="vendor-comparison-card__metric-label">
+            Asendused
+          </span>
           <span className="vendor-comparison-card__metric-value">
             {vendor.substituteCount}
           </span>
@@ -63,11 +80,45 @@ const VendorComparisonCard: React.FunctionComponent<
 
         <div className="vendor-comparison-card__metric">
           <span className="vendor-comparison-card__metric-label">Puuduvad</span>
-          <span className="vendor-comparison-card__metric-value">{missingItems}</span>
+          <span className="vendor-comparison-card__metric-value">
+            {missingItems}
+          </span>
         </div>
       </div>
     </article>
   );
 };
+
+const Skeleton: React.FunctionComponent<VendorComparisonCardSkeletonProps> = ({
+  className,
+}) => {
+  return (
+    <article
+      className={clsx(
+        'vendor-comparison-card',
+        'vendor-comparison-card--skeleton',
+        className,
+      )}
+      aria-hidden="true"
+    >
+      <header className="vendor-comparison-card__head">
+        <div className="vendor-comparison-card__name-skeleton skeleton" />
+      </header>
+
+      <div className="vendor-comparison-card__price-skeleton skeleton" />
+
+      <div className="vendor-comparison-card__metrics">
+        <div className="vendor-comparison-card__metric-skeleton skeleton" />
+        <div className="vendor-comparison-card__metric-skeleton skeleton" />
+        <div className="vendor-comparison-card__metric-skeleton skeleton" />
+        <div className="vendor-comparison-card__metric-skeleton skeleton" />
+      </div>
+    </article>
+  );
+};
+
+VendorComparisonCard.Skeleton = Skeleton;
+
+VendorComparisonCard.Skeleton.displayName = 'VendorComparisonCard.Skeleton';
 
 export default VendorComparisonCard;

@@ -7,14 +7,19 @@ import VendorComparisonCardList from '@/components/VendorComparisonCardList/Vend
 import * as React from 'react';
 
 const Checkout: React.FunctionComponent = () => {
-  const { data } = useGetCheckoutSummary({ fetch: { credentials: 'include' } });
+  const { data, isLoading } = useGetCheckoutSummary({
+    fetch: { credentials: 'include' },
+  });
 
   const vendorSummaries = data?.data.vendorSummaries || [];
 
   return (
     <Block>
       <Well>
-        <VendorComparisonCardList vendorComparisons={vendorSummaries} />
+        <VendorComparisonCardList
+          vendorComparisons={vendorSummaries}
+          isLoading={isLoading}
+        />
       </Well>
     </Block>
   );
