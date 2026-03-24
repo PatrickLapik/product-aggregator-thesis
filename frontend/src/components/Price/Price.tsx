@@ -9,15 +9,24 @@ interface PriceProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
+const formatTotalCost = (amount: number) => {
+  return new Intl.NumberFormat('et-EE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+};
+
 const Price: React.FunctionComponent<PriceProps> & {
   Unit: React.FunctionComponent<UnitPriceProps>;
 } = ({ baseAmount, finalAmount, direction = 'row', className, ...rest }) => {
   const hasDiscount = baseAmount > finalAmount;
   return (
     <div className={clsx('price', `price__${direction}`, className)} {...rest}>
-      <span className="price__final">€{finalAmount.toFixed(2)}</span>
+      <span className="price__final">{formatTotalCost(finalAmount)}</span>
       {hasDiscount && (
-        <span className="price__base">€{baseAmount.toFixed(2)}</span>
+        <span className="price__base">{formatTotalCost(baseAmount)}</span>
       )}
     </div>
   );
@@ -35,7 +44,7 @@ const Unit: React.FunctionComponent<UnitPriceProps> = ({
   className,
 }) => (
   <span className={clsx('price__unit', className)}>
-    {amount.toFixed(2)}/{unit}
+    {formatTotalCost(amount)}/{unit}
   </span>
 );
 

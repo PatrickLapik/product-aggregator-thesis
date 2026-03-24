@@ -290,6 +290,26 @@
           }
         }
       }
+    },
+    "/api/checkout": {
+      "get": {
+        "tags": [
+          "Checkout"
+        ],
+        "operationId": "GetCheckoutSummary",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSummary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -664,6 +684,175 @@
       "GetProductEndpointRequest": {
         "type": "object",
         "additionalProperties": false
+      },
+      "CheckoutSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vendorSummaries",
+          "cartItems"
+        ],
+        "properties": {
+          "vendorSummaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorSummary"
+            }
+          },
+          "cartItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutSummaryCartItem"
+            }
+          }
+        }
+      },
+      "VendorSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vendorId",
+          "vendorName",
+          "vendorRank",
+          "coveredItems",
+          "totalItems",
+          "exactCount",
+          "substituteCount",
+          "totalCost"
+        ],
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "vendorRank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "coveredItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exactCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "substituteCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCost": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "CheckoutSummaryCartItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cartItemId",
+          "quantity",
+          "name",
+          "vendors"
+        ],
+        "properties": {
+          "cartItemId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "name": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutSummaryCartItemVendor"
+            }
+          }
+        }
+      },
+      "CheckoutSummaryCartItemVendor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vendorId",
+          "vendorName",
+          "vendorRank",
+          "matchType",
+          "productId",
+          "productUrl"
+        ],
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "vendorRank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchType": {
+            "$ref": "#/components/schemas/CartItemMatchType"
+          },
+          "productId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "productUrl": {
+            "type": "string"
+          },
+          "priceBaseAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "priceFinalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "unitPriceBaseAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "unitPriceFinalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          }
+        }
+      },
+      "CartItemMatchType": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Exact",
+          "Substitute"
+        ],
+        "enum": [
+          "Exact",
+          "Substitute"
+        ]
       }
     },
     "securitySchemes": {
