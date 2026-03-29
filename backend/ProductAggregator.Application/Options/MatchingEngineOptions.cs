@@ -8,4 +8,5 @@ public class MatchingEngineOptions
     public decimal NutritionComparisonScoreWeight { get; set; } = 0.2m;
     public decimal SemanticDistanceScoreWeight { get; set; } = 0.3m;
     public decimal TitleSimilarityScoreWeight { get; set; } = 0.3m;
+    public decimal UnitAmountComparisonScoreWeight { get; set; } = 0.2m;
 }

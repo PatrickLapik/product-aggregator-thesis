@@ -56,52 +56,55 @@ public class ContextProviderService(AppDbContext context)
                 UNION
                 SELECT "VendorId", "ProductId" FROM desc_match
             )
-            SELECT 
-                vp."VendorId", 
-                vp."ProductId", 
-                COALESCE(vp."Title", '') as "Title", 
-                COALESCE(vp."Description", '') as "Description", 
-                COALESCE(pri."BaseAmount", 0) as "BaseAmount",
-                COALESCE(mu."BaseUnit", '') as "MeasurementUnit",
-                ua."Amount" * mu."ConversionFactor" as "MeasurementAmount",
+            SELECT * FROM (
+                SELECT DISTINCT ON (vp."ProductId", vp."VendorId")
+                    vp."VendorId", 
+                    vp."ProductId", 
+                    COALESCE(vp."Title", '') as "Title", 
+                    COALESCE(vp."Description", '') as "Description", 
+                    COALESCE(pri."BaseAmount", 0) as "BaseAmount",
+                    COALESCE(mu."BaseUnit", '') as "MeasurementUnit",
+                    ua."Amount" * mu."ConversionFactor" as "MeasurementAmount",
 
-                COALESCE(s.raw_semantic_distance, 0) as "RawSemanticDistance",
-                COALESCE(t.raw_title_score, 0) as "RawTitleScore",
-                COALESCE(d.raw_desc_score, 0) as "RawDescriptionScore",
-                
-                pn."Fat" as "Fat",
-                pn."SaturatedFat" as "SaturatedFat",
-                pn."Carbohydrates" as "Carbohydrates",
-                pn."Sugars" as "Sugars",
-                pn."Fiber" as "Fiber",
-                pn."Proteins" as "Proteins",
-                pn."Salt" as "Salt",
-                pn."Sodium" as "Sodium",
-                pn."Alcohol" as "Alcohol",
-                pn."Calories" as "Calories",
+                    COALESCE(s.raw_semantic_distance, 0) as "RawSemanticDistance",
+                    COALESCE(t.raw_title_score, 0) as "RawTitleScore",
+                    COALESCE(d.raw_desc_score, 0) as "RawDescriptionScore",
+                    
+                    pn."Fat" as "Fat",
+                    pn."SaturatedFat" as "SaturatedFat",
+                    pn."Carbohydrates" as "Carbohydrates",
+                    pn."Sugars" as "Sugars",
+                    pn."Fiber" as "Fiber",
+                    pn."Proteins" as "Proteins",
+                    pn."Salt" as "Salt",
+                    pn."Sodium" as "Sodium",
+                    pn."Alcohol" as "Alcohol",
+                    pn."Calories" as "Calories",
 
-                img."Key" as "ImageKey",
+                    img."Key" as "ImageKey",
 
-                (COALESCE(1.5 / (60 + s.rank_semantic), 0) +
-                 COALESCE(1.0 / (60 + t.rank_title), 0) +
-                 COALESCE(1.0 / (60 + d.rank_desc), 0)) as "Rank"
-            FROM all_ids a
-                JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
-                LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
-                LEFT JOIN "ProductNutritions" pn ON p."Id" = pn."ProductId"
-                LEFT JOIN "UnitAmounts" ua ON p."Id" = ua."ProductId"
-                LEFT JOIN "Prices" pri ON a."VendorId" = pri."VendorId" AND a."ProductId" = pri."ProductId"
-                LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
-                LEFT JOIN LATERAL (
-                    SELECT m."Key"
-                    FROM "ProductMedia" pm
-                    JOIN "Media" m ON pm."MediaId" = m."Id"
-                    WHERE pm."ProductId" = vp."ProductId"
-                    LIMIT 1
-                ) img ON true
-                LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
-                LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
-                LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
+                    (COALESCE(1.5 / (60 + s.rank_semantic), 0) +
+                     COALESCE(1.0 / (60 + t.rank_title), 0) +
+                     COALESCE(1.0 / (60 + d.rank_desc), 0)) as "Rank"
+                FROM all_ids a
+                    JOIN "VendorProducts" vp ON a."VendorId" = vp."VendorId" AND a."ProductId" = vp."ProductId"
+                    LEFT JOIN "Products" p ON vp."ProductId" = p."Id"
+                    LEFT JOIN "ProductNutritions" pn ON p."Id" = pn."ProductId"
+                    LEFT JOIN "UnitAmounts" ua ON p."Id" = ua."ProductId"
+                    LEFT JOIN "Prices" pri ON a."VendorId" = pri."VendorId" AND a."ProductId" = pri."ProductId"
+                    LEFT JOIN "MeasurementUnits" mu ON ua."MeasurementUnitId" = mu."Id"
+                    LEFT JOIN LATERAL (
+                        SELECT m."Key"
+                        FROM "ProductMedia" pm
+                        JOIN "Media" m ON pm."MediaId" = m."Id"
+                        WHERE pm."ProductId" = vp."ProductId"
+                        LIMIT 1
+                    ) img ON true
+                    LEFT JOIN semantic s ON a."VendorId" = s."VendorId" AND a."ProductId" = s."ProductId"
+                    LEFT JOIN title_match t ON a."VendorId" = t."VendorId" AND a."ProductId" = t."ProductId"
+                    LEFT JOIN desc_match d ON a."VendorId" = d."VendorId" AND a."ProductId" = d."ProductId"
+                ORDER BY vp."ProductId", vp."VendorId", "Rank" DESC
+            ) deduped
             ORDER BY "Rank" DESC
             LIMIT 15
             """

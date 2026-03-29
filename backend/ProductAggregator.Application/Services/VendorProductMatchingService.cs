@@ -72,8 +72,7 @@ public class VendorProductMatchingService(
             var aiResult = await FindPossibleMatchViaLLM(
                 notification,
                 result.FilteredCandidates,
-                cancellationToken,
-                result.Score
+                cancellationToken
             );
 
             if (aiResult.HasValue)
@@ -173,6 +172,12 @@ public class VendorProductMatchingService(
     {
         var targetProduct = target.Model.Product;
 
+        var signals = new List<(decimal score, decimal weight)>
+        {
+            (candidate.RawSemanticDistance, _matchingEngineOptions.SemanticDistanceScoreWeight),
+            (candidate.RawTitleScore, _matchingEngineOptions.TitleSimilarityScoreWeight),
+        };
+
         if (targetProduct.UnitAmount.Amount is not null && candidate.MeasurementAmount is not null)
         {
             var targetUnit = await GetMeasurementUnitAsync(
@@ -183,16 +188,17 @@ public class VendorProductMatchingService(
 
             if (
                 targetAmount.HasValue
-                && Math.Abs(targetAmount.Value - (decimal)candidate.MeasurementAmount.Value) > 0.01m
+                && Math.Abs(targetAmount.Value - (decimal)candidate.MeasurementAmount.Value)
+                    <= 0.01m
             )
-                return 0m;
+            {
+                signals.Add((1m, _matchingEngineOptions.UnitAmountComparisonScoreWeight));
+            }
+            else
+            {
+                signals.Add((0m, _matchingEngineOptions.UnitAmountComparisonScoreWeight));
+            }
         }
-
-        var signals = new List<(decimal score, decimal weight)>
-        {
-            (candidate.RawSemanticDistance, _matchingEngineOptions.SemanticDistanceScoreWeight),
-            (candidate.RawTitleScore, _matchingEngineOptions.TitleSimilarityScoreWeight),
-        };
 
         if (targetProduct.Nutrition is not null)
         {
@@ -224,15 +230,10 @@ public class VendorProductMatchingService(
     private async Task<ProductId?> FindPossibleMatchViaLLM(
         VendorProductMatchNotFoundViaEanEvent notification,
         VendorProductContextResponse candidates,
-        CancellationToken cancellationToken,
-        decimal manualMatchScore = 0m
+        CancellationToken cancellationToken
     )
     {
-        var promptData = new VendorProductMatchRequest(
-            notification.Model,
-            candidates,
-            manualMatchScore
-        );
+        var promptData = new VendorProductMatchRequest(notification.Model, candidates);
 
         var prompt = promptBuilder.BuildMessages(promptData);
 

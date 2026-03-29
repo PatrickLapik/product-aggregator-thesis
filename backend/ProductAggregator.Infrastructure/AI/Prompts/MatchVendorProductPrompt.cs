@@ -11,14 +11,16 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
     {
         yield return new ChatMessage(
             ChatRole.System,
-            "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product. You must make quick decisions and NEVER use thinking mode"
+            "You are a precision data matching engine. Your task is to identify if any CANDIDATE product is an exact match for the TARGET product"
         );
 
         var userContent = $"""
             # STRICT RULES
             1. A "REALLY CLOSE" match requires the Title, Description and anyother similar fields to align.
             2. If no candidate is close enough match for the TARGET, you must return exactly: "ProductId": null.
-            3. YOU MUST MAKE QUICK DECISIONS AND NEVER USE THINKING MODE. If you are not sure, it's better to return "ProductId": null than to make a wrong match.
+            3. Null values between TARGET and CANDIDATE fields are to be ignored in the comparison, and should not count as mismatches.
+            4. Multiple candidates may share the same ProductId they are the same product sold by different vendors. Return the shared ProductId if any 
+               of them match.
 
             ## CANDIDATES:
 
@@ -30,13 +32,8 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
                     c.ProductId,
                     c.Title,
                     c.Description,
-                    c.BaseAmount,
                     c.MeasurementUnit,
                     c.MeasurementAmount,
-                    c.Rank,
-                    c.RawSemanticDistance,
-                    c.RawTitleScore,
-                    c.RawDescriptionScore,
                     c.Fat,
                     c.SaturatedFat,
                     c.Carbohydrates,
@@ -52,15 +49,27 @@ public class MatchVendorProductPrompt : IPrompt<VendorProductMatchRequest>
 
             ## TARGET:
 
-            {JsonSerializer.Serialize(request.Target)}
+            {
+                JsonSerializer.Serialize(new
+                {
+                    request.Target.Title,
+                    request.Target.Description,
+                    request.Target.Product.UnitAmount.MeasurementUnit,
+                    request.Target.Product.UnitAmount.Amount,
+                    request.Target.Product.Nutrition?.Fat,
+                    request.Target.Product.Nutrition?.SaturatedFat,
+                    request.Target.Product.Nutrition?.Carbohydrates,
+                    request.Target.Product.Nutrition?.Sugars,
+                    request.Target.Product.Nutrition?.Fiber,
+                    request.Target.Product.Nutrition?.Proteins,
+                    request.Target.Product.Nutrition?.Salt,
+                    request.Target.Product.Nutrition?.Sodium,
+                    request.Target.Product.Nutrition?.Alcohol,
+                    request.Target.Product.Nutrition?.Calories,
+                })
+            }
             """;
 
         yield return new ChatMessage(ChatRole.User, userContent);
-
-        yield return new ChatMessage(
-            ChatRole.User,
-            "This is the manual code matching score which is calculated based on semantic distance, title similarity, nutrition comparison and image comparison. Here is the score: "
-                + request.ManualMatchScore
-        );
     }
 }
