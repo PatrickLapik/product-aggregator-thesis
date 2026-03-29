@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Copy n8n scrapers to stack
-        run: cp -r n8n-scrapers/* ${{ env.STACK_PATH }}/n8n-scrapers/
+        run: |
+          mkdir -p ${{ env.STACK_PATH }}/n8n-scrapers/
+          cp -r n8n-scrapers/* ${{ env.STACK_PATH }}/n8n-scrapers/
 
       - name: Copy publish script to stack
         run: cp docker/scripts/n8n-publish-workflows.prod.mjs ${{ env.STACK_PATH }}/scripts/n8n-publish-workflows.prod.mjs
