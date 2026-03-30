@@ -31,7 +31,7 @@ const VendorComparisonCard: VendorComparisonCardComponent = ({
 
   return (
     <article
-      className={clsx('vendor-comparison-card', 'hover-lift', className)}
+      className={clsx('vendor-comparison-card', className)}
       style={
         {
           '--vendor-bg': `var(--${vendorKey}-bg)`,

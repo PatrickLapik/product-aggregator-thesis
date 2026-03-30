@@ -7,7 +7,7 @@ import './styles.css';
 type GapType = 'sm' | 'md' | 'lg';
 type AlignType = 'stretch' | 'center' | 'start' | 'end';
 
-interface RowProps extends React.PropsWithChildren {
+interface RowProps extends React.HTMLAttributes<HTMLDivElement> {
   gap?: GapType;
   align?: AlignType;
   justify?: AlignType;
@@ -22,9 +22,11 @@ const Row: React.FunctionComponent<RowProps> = ({
   nowrap = false,
   className,
   children,
+  ...rest
 }) => {
   return (
     <div
+      {...rest}
       className={clsx(
         'row__container',
         `gap-${gap}`,

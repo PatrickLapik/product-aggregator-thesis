@@ -45,7 +45,10 @@ public class CartItemVendorDto
     public int VendorRank { get; init; }
     public CartItemMatchType MatchType { get; init; }
     public Guid ProductId { get; init; }
+    public string ProductName { get; init; } = null!;
+    public string? ImageUrl { get; init; }
     public string ProductUrl { get; init; } = null!;
+    public string BaseUnit { get; init; } = null!;
     public decimal? PriceBaseAmount { get; init; }
     public decimal? PriceFinalAmount { get; init; }
     public decimal? UnitPriceBaseAmount { get; init; }
@@ -101,12 +104,15 @@ public class GetSummaryEndpoint(IMediator mediator, ICartCookieAccessor cartCook
                         Vendors = c
                             .Vendors.Select(v => new CartItemVendorDto
                             {
+                                BaseUnit = v.BaseUnit,
                                 VendorId = v.VendorId,
+                                ProductName = v.ProductName,
                                 VendorName = v.VendorName,
                                 VendorRank = v.VendorRank,
                                 MatchType = v.MatchType,
                                 ProductId = v.ProductId,
                                 ProductUrl = v.ProductUrl,
+                                ImageUrl = v.ImageUrl,
                                 PriceBaseAmount = v.PriceBaseAmount,
                                 PriceFinalAmount = v.PriceFinalAmount,
                                 UnitPriceBaseAmount = v.UnitPriceBaseAmount,

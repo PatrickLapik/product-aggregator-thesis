@@ -12,6 +12,7 @@
 	background: var(--bg-light);
 	box-shadow: var(--shadow);
 	min-height: 12rem;
+	width: 100%;
 }
 
 .vendor-comparison-card--skeleton::after {

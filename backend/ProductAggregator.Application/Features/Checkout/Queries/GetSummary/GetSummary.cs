@@ -27,7 +27,10 @@ public record CartItemVendorDto(
     int VendorRank,
     CartItemMatchType MatchType,
     Guid ProductId,
+    string ProductName,
     string ProductUrl,
+    string? ImageUrl,
+    string BaseUnit,
     decimal? PriceBaseAmount,
     decimal? PriceFinalAmount,
     decimal? UnitPriceBaseAmount,
@@ -240,7 +243,9 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                 c."MatchType",
                 vp."ProductId",
                 vp."Url" AS "ProductUrl",
+                vp."Title" AS "Name",
                 m."Key" AS "ProductImageKey",
+                mu."BaseUnit" AS "BaseUnit",
                 pr."BaseAmount"                                             AS "PriceBaseAmount",
                 ROUND(pr."BaseAmount" * pr."DiscountMultiplier", 2)         AS "PriceFinalAmount",
                 pr."UnitPrice"                                              AS "UnitPriceBaseAmount",
@@ -277,6 +282,10 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                 ON pr."ProductId" = c."ProductId"
                AND pr."VendorId"  = c."VendorId"
                AND pr."ValidTo" IS NULL
+            LEFT JOIN "UnitAmounts" ua
+                ON ua."ProductId" = c."ProductId"
+            LEFT JOIN "MeasurementUnits" mu
+                ON mu."Id" = ua."MeasurementUnitId"
             ORDER BY c."CartItemId", vt."VendorRank";
             """;
 
@@ -320,6 +329,14 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
 
                 existingItem.Vendors.Add(
                     new CartItemVendorDto(
+                        BaseUnit: matchRow.BaseUnit,
+                        ImageUrl: string.IsNullOrEmpty(matchRow.ProductImageKey)
+                            ? null
+                            : new UriBuilder(_objectAccessBaseUrl)
+                            {
+                                Path = matchRow.ProductImageKey,
+                            }.Uri.ToString(),
+                        ProductName: matchRow.Name,
                         VendorId: vendorRow.VendorId,
                         VendorName: vendorRow.VendorName,
                         VendorRank: vendorRow.VendorRank,
@@ -371,6 +388,8 @@ public class CartItemVendorMatchRow
     public CartItemMatchType MatchType { get; set; }
     public Guid ProductId { get; set; }
     public string ProductUrl { get; set; } = null!;
+    public string Name { get; set; } = null!;
+    public string BaseUnit { get; set; } = null!;
     public string? ProductImageKey { get; set; }
     public decimal? PriceBaseAmount { get; set; }
     public decimal? PriceFinalAmount { get; set; }

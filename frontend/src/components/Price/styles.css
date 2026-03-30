@@ -32,6 +32,7 @@
 
 .price__unit {
   font-size: clamp(0.75rem, 2vw + 0.25rem, 1rem);
+  width: fit-content;
   color: var(--text-muted);
   font-weight: 500;
   margin-top: 2px;
