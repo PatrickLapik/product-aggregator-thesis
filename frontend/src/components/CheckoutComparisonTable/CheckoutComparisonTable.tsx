@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { CheckoutSummary } from '@/api/model';
+import { CartItemMatchType, type CheckoutSummary } from '@/api/model';
 import Price from '@/components/Price/Price';
 import Table from '@/components/ui/Table/Table';
 import VendorPill, { VendorName } from '@/components/VendorPill/VendorPill';
@@ -9,9 +9,6 @@ import VendorPill, { VendorName } from '@/components/VendorPill/VendorPill';
 interface CheckoutComparisonTableProps {
   summary: CheckoutSummary;
 }
-
-const toVendorPillName = (name: string) =>
-  name.toLowerCase().replace(/\s+/g, '') as VendorName;
 
 const CheckoutComparisonTable: React.FunctionComponent<
   CheckoutComparisonTableProps
@@ -58,7 +55,7 @@ const CheckoutComparisonTable: React.FunctionComponent<
               contentAlign="center"
               key={vendor.vendorId}
             >
-              <VendorPill vendor={toVendorPillName(vendor.vendorName)} />
+              <VendorPill vendor={vendor.vendorName as VendorName} />
             </Table.Header>
           ))}
         </Table.Row>
@@ -118,7 +115,9 @@ const CheckoutComparisonTable: React.FunctionComponent<
                 }
 
                 const matchLabel =
-                  itemVendor.matchType === 'Exact' ? 'Täpne vaste' : 'Asendus';
+                  itemVendor.matchType === CartItemMatchType.Exact
+                    ? 'Täpne vaste'
+                    : 'Asendus';
 
                 return (
                   <Table.Cell

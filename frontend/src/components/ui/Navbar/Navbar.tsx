@@ -18,6 +18,7 @@ import useShoppingCart from '@/components/Providers/ShoppingCartProviders';
 const NAV_LINKS = [
   { id: '1', label: 'Avaleht', href: '/' },
   { id: '2', label: 'Tooted', href: '/products' },
+  { id: '3', label: 'Võrdle', href: '/checkout' },
 ];
 
 interface NavbarProps {

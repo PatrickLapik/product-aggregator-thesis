@@ -150,8 +150,7 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                     FROM "VendorProducts" vp
                     WHERE vp."VendorId"   = m."VendorId"
                       AND vp."ProductId" <> m."ProductId"
-
-                      AND vp."Title" % re."Title"
+                      AND SIMILARITY(vp."Title", re."Title") > 0.1
                     ORDER BY "TitleSimilarity" DESC
                     LIMIT 60
                 ) lat ON true
@@ -184,18 +183,16 @@ public class GetSummaryHandler(IDbConnection db, IOptions<R2Options> options)
                 SELECT DISTINCT ON (rrf."VendorId", rrf."CartProductId")
                     vp."ProductId",
                     rrf."VendorId",
-                    sc."CartItemId",
-                    sc."Quantity",
-                    'substitute'::text   AS "MatchType"
+                    m."CartItemId",       -- from missing, not semantic_candidates
+                    m."Quantity",
+                    'substitute'::text AS "MatchType"
                 FROM rrf_scored rrf
-                JOIN semantic_candidates sc
-                    ON sc."VendorId"      = rrf."VendorId"
-                   AND sc."CartProductId" = rrf."CartProductId"
-                   AND sc."SubProductId"  = rrf."SubProductId"
+                JOIN missing m
+                    ON m."VendorId"   = rrf."VendorId"
+                   AND m."ProductId"  = rrf."CartProductId"
                 JOIN "VendorProducts" vp
                     ON vp."VendorId"  = rrf."VendorId"
                    AND vp."ProductId" = rrf."SubProductId"
-                WHERE rrf."RRFScore" >= 0.03
                 ORDER BY rrf."VendorId", rrf."CartProductId", rrf."RRFScore" DESC
             ),
             combined AS (

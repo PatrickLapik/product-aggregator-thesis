@@ -1,0 +1,21 @@
+.carousel__viewport {
+  overflow: hidden;
+}
+
+.carousel__container {
+  display: flex;
+  gap: var(--space-sm);
+  touch-action: pan-y pinch-zoom;
+  padding-block: var(--space-sm);
+}
+
+.carousel__slide {
+  flex: 0 0 calc(100% / var(--slides-per-view));
+  min-width: 0;
+}
+
+.carousel__component {
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
