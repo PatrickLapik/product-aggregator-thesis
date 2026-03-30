@@ -2,7 +2,7 @@
 
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import * as React from 'react';
-import useShoppingCart from '../Providers/ShoppingCartProviders';
+import useShoppingCart from '../Providers/ShoppingCartProvider';
 import './styles.css';
 import clsx from 'clsx';
 

@@ -13,7 +13,7 @@ import {
   SearchTrigger,
 } from '@/components/SearchOverlay/SearchOverlay';
 import Button from '../Button/Button';
-import useShoppingCart from '@/components/Providers/ShoppingCartProviders';
+import useShoppingCart from '@/components/Providers/ShoppingCartProvider';
 
 const NAV_LINKS = [
   { id: '1', label: 'Avaleht', href: '/' },

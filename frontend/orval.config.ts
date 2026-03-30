@@ -23,7 +23,6 @@ export default defineConfig({
           useSuspenseQuery: true,
         },
       },
-
     },
     input: {
       target: openApiSpec,

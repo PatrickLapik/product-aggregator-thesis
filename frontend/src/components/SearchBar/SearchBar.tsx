@@ -38,7 +38,7 @@ export const SearchBar: React.FunctionComponent<SearchBarProps> = (props) => {
   };
 
   const handleSearchSubmit = () => {
-    router.replace(
+    router.push(
       `/products?search=${encodeURIComponent(searchBar)}&searchBar=${encodeURIComponent(searchBar)}&field=${ProductSortableFields.Importance}`,
     );
     props.onSubmit?.();

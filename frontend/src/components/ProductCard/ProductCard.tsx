@@ -10,7 +10,7 @@ import Price from '../Price/Price';
 import Image from '../ui/Image/Image';
 import Button from '../ui/Button/Button';
 import { ShoppingCart } from 'lucide-react';
-import useShoppingCart from '../Providers/ShoppingCartProviders';
+import useShoppingCart from '../Providers/ShoppingCartProvider';
 import CartItemQuantitySelector from '../CartItemQuantitySelector/CartItemQuantitySelector';
 
 interface ProductCardProps {

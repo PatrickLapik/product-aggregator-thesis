@@ -1,5 +1,7 @@
 using MediatR;
+using Microsoft.Extensions.Options;
 using ProductAggregator.Application.Exceptions;
+using ProductAggregator.Application.Options;
 using ProductAggregator.Domain.Abstractions;
 using ProductAggregator.Domain.Abstractions.Repositories;
 using ProductAggregator.Domain.Entities.ProductAggregate;
@@ -14,7 +16,8 @@ public class AddItemCommandHandler(
     IUnitOfWork uow,
     IShoppingCartRepository shoppingCartRepository,
     IProductRepository productRepository,
-    IMeasurementUnitRepository measurementUnitRepository
+    IMeasurementUnitRepository measurementUnitRepository,
+    IOptions<GeneralOptions> generalOptions
 ) : IRequestHandler<AddItemCommand>
 {
     private readonly IUnitOfWork uow = uow;
@@ -22,6 +25,7 @@ public class AddItemCommandHandler(
     private readonly IProductRepository productRepository = productRepository;
     private readonly IMeasurementUnitRepository measurementUnitRepository =
         measurementUnitRepository;
+    private readonly IOptions<GeneralOptions> _generalOptions = generalOptions;
 
     public async Task Handle(AddItemCommand request, CancellationToken cancellationToken)
     {
@@ -57,6 +61,11 @@ public class AddItemCommandHandler(
             if (!measurementUnit.DoesSupportFractionalQuantities())
                 throw new BusinessRuleException("Product does not support whole quantities");
         }
+
+        if (shoppingCart.Items.Count >= _generalOptions.Value.MaxItemsPerCart)
+            throw new BusinessRuleException(
+                $"Cannot add more than {_generalOptions.Value.MaxItemsPerCart} items to the cart"
+            );
 
         var shoppingCartItem = new ShoppingCartItem(
             id: ShoppingCartItemId.From(Guid.NewGuid()),

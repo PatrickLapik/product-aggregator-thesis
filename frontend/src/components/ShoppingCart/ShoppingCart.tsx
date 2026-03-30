@@ -6,7 +6,7 @@ import { ShoppingCartIcon, Trash2Icon } from 'lucide-react';
 import { ShoppingCartItem } from '@/api/model';
 import Image from '../ui/Image/Image';
 import Sidebar from '../ui/Sidebar/Sidebar';
-import useShoppingCart from '../Providers/ShoppingCartProviders';
+import useShoppingCart from '../Providers/ShoppingCartProvider';
 import CartItemQuantitySelector from '../CartItemQuantitySelector/CartItemQuantitySelector';
 import Link from 'next/link';
 
