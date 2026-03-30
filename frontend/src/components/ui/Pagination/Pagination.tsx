@@ -118,7 +118,18 @@ const PageButtons: React.FunctionComponent<PageButtonsProps> = ({
         ),
       )}
       <span className="pagination__mobile-indicator">
-        {page} / {totalPages}
+        <input
+          className="pagination__mobile-input"
+          onBlur={(e) => onPageChange(Number(e.target.value))}
+          onKeyDown={(e) =>
+            e.key === 'Enter' && onPageChange(Number(e.currentTarget.value))
+          }
+          defaultValue={page}
+          type="number"
+          min="1"
+          max={totalPages}
+        />{' '}
+        / {totalPages}
       </span>
       <Pagination.NextPage />
     </nav>
@@ -127,7 +138,7 @@ const PageButtons: React.FunctionComponent<PageButtonsProps> = ({
 
 const NextPage: React.FunctionComponent = () => {
   const { page, totalPages, onPageChange } = usePaginationContext();
-  
+
   return (
     <Button
       leftIcon={ArrowRight}
