@@ -9,7 +9,7 @@ import {
 } from '@/api/cart/cart';
 import type { getShoppingCartResponse } from '@/api/cart/cart';
 import { ShoppingCartItem } from '@/api/model';
-import { useBatchedCallback, useDebouncer } from '@tanstack/react-pacer';
+import { useBatcher, useDebouncer } from '@tanstack/react-pacer';
 import {
   keepPreviousData,
   useQueryClient,
@@ -68,26 +68,37 @@ export const ShoppingCartProvider: React.FunctionComponent<
 
   const { mutateAsync: addItemToCart } = useAddShoppingCartItem({
     fetch: { credentials: 'include' },
-    mutation: {
-      onSettled: debouncedInvalidateCart.maybeExecute,
-    },
   });
 
+  type AddItemToCartType = Parameters<typeof addItemToCart>[0];
+
+  const cancelledAdds = React.useRef(new Set<string>());
+
+  const addProductToCartBatcher = useBatcher(
+    (items: AddItemToCartType[]) => {
+      const latestItems = new Map<string, AddItemToCartType>();
+      items.forEach((item) => {
+        latestItems.set(item.data.productId, item);
+      });
+
+      latestItems.forEach(({ data }) => {
+        if (cancelledAdds.current.has(data.productId)) {
+          cancelledAdds.current.delete(data.productId);
+          return;
+        }
+
+        addItemToCart({ data });
+      });
+    },
+    {
+      wait: 1000,
+    },
+    (state) => ({
+      status: state.status,
+    }),
+  );
+
   const addProduct = async (productId: string, quantity?: number) => {
-    const { data } = shoppingCart;
-
-    if (data?.data) {
-      const existingItem = getItemByProductId(productId);
-
-      if (existingItem) {
-        await updateCartItemQuantity(
-          existingItem.id,
-          existingItem.quantity + (quantity ?? 1),
-        );
-        return;
-      }
-    }
-
     await queryClient.cancelQueries({ queryKey: shoppingCartQueryKey });
 
     const prevShoppingCart =
@@ -99,7 +110,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
         if (!oldData) return oldData;
 
         const optimisticItem: ShoppingCartItem = {
-          id: crypto.randomUUID(),
+          id: `optimistic:${productId}`,
           productId,
           quantity: quantity ?? 1,
           name: '',
@@ -117,7 +128,7 @@ export const ShoppingCartProvider: React.FunctionComponent<
     );
 
     try {
-      await addItemToCart({
+      addProductToCartBatcher.addItem({
         data: { productId: productId, quantity: quantity ?? 1 },
       });
     } catch {
@@ -130,15 +141,12 @@ export const ShoppingCartProvider: React.FunctionComponent<
 
   const { mutateAsync: removeItemFromCart } = useRemoveShoppingCartItem({
     fetch: { credentials: 'include' },
-    mutation: {
-      onSettled: debouncedInvalidateCart.maybeExecute,
-    },
   });
 
   type RemoveItemFromCartType = Parameters<typeof removeItemFromCart>[0];
 
-  const cartItemDeleteBatcher = useBatchedCallback<RemoveItemFromCartType>(
-    (deletes) => {
+  const cartItemDeleteBatcher = useBatcher(
+    (deletes: RemoveItemFromCartType[]) => {
       const latestDeletes = new Map<string, RemoveItemFromCartType>();
       deletes.forEach((deleteAction) => {
         latestDeletes.set(deleteAction.itemId, deleteAction);
@@ -149,8 +157,11 @@ export const ShoppingCartProvider: React.FunctionComponent<
       });
     },
     {
-      wait: 500,
+      wait: 1000,
     },
+    (state) => ({
+      status: state.status,
+    }),
   );
 
   const removeCartItem = async (itemId: string) => {
@@ -175,9 +186,13 @@ export const ShoppingCartProvider: React.FunctionComponent<
         };
       },
     );
+    if (itemId.startsWith('optimistic:')) {
+      cancelledAdds.current.add(itemId.replace('optimistic:', ''));
+      return;
+    }
 
     try {
-      cartItemDeleteBatcher({ itemId: itemId });
+      cartItemDeleteBatcher.addItem({ itemId: itemId });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
@@ -188,38 +203,38 @@ export const ShoppingCartProvider: React.FunctionComponent<
 
   const { mutateAsync: updateItemInCart } = useUpdateShoppingCartItem({
     fetch: { credentials: 'include' },
-    mutation: {
-      onSettled: debouncedInvalidateCart.maybeExecute,
-    },
   });
 
   type UpdateItemInCartType = Parameters<typeof updateItemInCart>[0];
 
-  const canceledUpdates = React.useRef(new Set<string>());
+  const cancelledUpdates = React.useRef(new Set<string>());
 
-  const cartItemUpdateBatcher = useBatchedCallback<UpdateItemInCartType>(
-    (updates) => {
+  const cartItemUpdateBatcher = useBatcher(
+    (updates: UpdateItemInCartType[]) => {
       const latestUpdate = new Map<string, UpdateItemInCartType>();
       updates.forEach((update) => {
         latestUpdate.set(update.itemId, update);
       });
 
       latestUpdate.forEach(({ itemId, data }) => {
-        if (canceledUpdates.current.has(itemId)) {
-          canceledUpdates.current.delete(itemId);
+        if (cancelledUpdates.current.has(itemId)) {
+          cancelledUpdates.current.delete(itemId);
           return;
         }
         updateItemInCart({ itemId, data });
       });
     },
     {
-      wait: 500,
+      wait: 1000,
     },
+    (state) => ({
+      status: state.status,
+    }),
   );
 
   const updateCartItemQuantity = async (itemId: string, quantity: number) => {
     if (quantity <= 0) {
-      canceledUpdates.current.add(itemId);
+      cancelledUpdates.current.add(itemId);
       await removeCartItem(itemId);
       return;
     }
@@ -251,8 +266,13 @@ export const ShoppingCartProvider: React.FunctionComponent<
       },
     );
 
+    if (itemId.startsWith('optimistic:')) {
+      addProduct(itemId.replace('optimistic:', ''), quantity);
+      return;
+    }
+
     try {
-      cartItemUpdateBatcher({ itemId, data: { quantity } });
+      cartItemUpdateBatcher.addItem({ itemId, data: { quantity } });
     } catch {
       queryClient.setQueryData<getShoppingCartResponse>(
         shoppingCartQueryKey,
@@ -260,6 +280,25 @@ export const ShoppingCartProvider: React.FunctionComponent<
       );
     }
   };
+  const hasPendingWork = React.useRef(false);
+
+  const allIdle =
+    cartItemDeleteBatcher.state.status === 'idle' &&
+    addProductToCartBatcher.state.status === 'idle' &&
+    cartItemUpdateBatcher.state.status === 'idle';
+
+  React.useEffect(() => {
+    if (!allIdle) {
+      hasPendingWork.current = true;
+      debouncedInvalidateCart.cancel();
+      return;
+    }
+
+    if (hasPendingWork.current) {
+      hasPendingWork.current = false;
+      debouncedInvalidateCart.maybeExecute();
+    }
+  }, [allIdle, debouncedInvalidateCart]);
 
   return (
     <ShoppingCartContext.Provider
