@@ -6,8 +6,15 @@
   gap: var(--space-sm);
   width: 100%;
   grid-template-columns: auto 1fr;
+  min-height: 7rem;
   text-decoration: none;
   transition: background-color 0.2s ease;
+
+  &.align-center {
+    grid-template-columns: auto;
+    align-items: center;
+    justify-items: center !important;
+  }
 }
 
 .cart-item-vendor-card__image-wrapper {
@@ -55,4 +62,8 @@
   &.substitute {
     color: var(--warning);
   }
+}
+
+.cart-item-vendor-card__x {
+  color: var(--danger);
 }

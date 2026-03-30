@@ -7,6 +7,7 @@ import Link from 'next/link';
 import './styles.css';
 import Image from '../ui/Image/Image';
 import clsx from 'clsx';
+import { CircleX } from 'lucide-react';
 
 interface CartItemVendorCardProps {
   vendor: CheckoutSummaryCartItemVendor;
@@ -14,6 +15,7 @@ interface CartItemVendorCardProps {
 
 const CartItemVendorCard: React.FunctionComponent<CartItemVendorCardProps> & {
   Skeleton: React.FunctionComponent;
+  NoSubstitute: React.FunctionComponent;
 } = ({ vendor }) => {
   const finalAmount = vendor.priceFinalAmount ?? vendor.priceBaseAmount;
   const baseAmount = vendor.priceBaseAmount ?? vendor.priceFinalAmount;
@@ -74,6 +76,15 @@ const CartItemVendorCardSkeleton: React.FunctionComponent = () => {
   );
 };
 
+const CartItemVendorCardNoSubstitute: React.FunctionComponent = () => {
+  return (
+    <div className="cart-item-vendor-card align-center">
+      <CircleX size={32} className='cart-item-vendor-card__x' />
+    </div>
+  );
+};
+
 CartItemVendorCard.Skeleton = CartItemVendorCardSkeleton;
+CartItemVendorCard.NoSubstitute = CartItemVendorCardNoSubstitute;
 
 export default CartItemVendorCard;

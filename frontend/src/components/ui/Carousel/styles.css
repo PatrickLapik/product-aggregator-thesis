@@ -19,3 +19,15 @@
   display: grid;
   grid-template-rows: auto 1fr;
 }
+
+@media (max-width: 1280px) {
+   .carousel__slide {
+     flex: 0 0 50%;
+   } 
+}
+
+@media (max-width: 1028px) {
+   .carousel__slide {
+     flex: 0 0 100%;
+   } 
+}
