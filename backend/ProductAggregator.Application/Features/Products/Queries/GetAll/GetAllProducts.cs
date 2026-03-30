@@ -98,7 +98,7 @@ public class GetAllProductsHandler(IDbConnection db, IOptions<R2Options> r2opts)
                 mu."BaseUnit" AS "VolumeUnit",
                 v."Name" AS "VendorName",
                 (
-                    SELECT STRING_AGG(v2."Name", ', ' ORDER BY pr2."BaseAmount" * pr2."DiscountMultiplier" DESC)
+                    SELECT STRING_AGG(v2."Name", ', ' ORDER BY pr2."BaseAmount" * pr2."DiscountMultiplier" ASC)
                     FROM "VendorProducts" vp2
                     JOIN "Vendors" v2 ON vp2."VendorId" = v2."Id"
                     LEFT JOIN "Prices" pr2 ON vp2."ProductId" = pr2."ProductId"
