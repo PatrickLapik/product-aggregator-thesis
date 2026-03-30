@@ -20,7 +20,9 @@ interface CheckoutComparisonTableProps {
 const VendorTable: React.FunctionComponent<{
   cartItems: CheckoutSummaryCartItem[];
   vendorSummary: VendorSummary;
-}> = ({ cartItems, vendorSummary }) => {
+}> & {
+  Skeleton: React.FunctionComponent<{ rowCount: number }>;
+} = ({ cartItems, vendorSummary }) => {
   return (
     <Table>
       <tbody>
@@ -32,24 +34,7 @@ const VendorTable: React.FunctionComponent<{
           if (!itemVendor) {
             return (
               <Table.Row key={item.cartItemId}>
-                <Table.Cell>
-                  -
-                </Table.Cell>
-              </Table.Row>
-            );
-          }
-
-          const finalAmount =
-            itemVendor.priceFinalAmount ?? itemVendor.priceBaseAmount;
-          const baseAmount =
-            itemVendor.priceBaseAmount ?? itemVendor.priceFinalAmount;
-
-          if (finalAmount == null || baseAmount == null) {
-            return (
-              <Table.Row key={item.cartItemId}>
-                <Table.Cell>
-                  -
-                </Table.Cell>
+                <Table.Cell>-</Table.Cell>
               </Table.Row>
             );
           }
@@ -67,17 +52,48 @@ const VendorTable: React.FunctionComponent<{
   );
 };
 
+const VendorTableSkeleton: React.FunctionComponent<{ rowCount: number }> = ({
+  rowCount,
+}) => {
+  return (
+    <Table>
+      <tbody>
+        {Array.from({ length: rowCount }).map((_, i) => (
+          <Table.Row key={i}>
+            <Table.Cell>
+              <CartItemVendorCard.Skeleton />
+            </Table.Cell>
+          </Table.Row>
+        ))}
+      </tbody>
+    </Table>
+  );
+};
+
+VendorTable.Skeleton = VendorTableSkeleton;
+
 const VendorComparisonCarousel: React.FunctionComponent<
   CheckoutComparisonTableProps
-> = ({ summary }) => {
+> = ({ summary, isLoading }) => {
+
   return (
     <Carousel slideCount={3}>
-      {summary.vendorSummaries.map((vendor) => (
-        <Row key={vendor.vendorId}>
-          <VendorComparisonCard vendor={vendor} />
-          <VendorTable vendorSummary={vendor} cartItems={summary.cartItems} />
-        </Row>
-      ))}
+      {!isLoading
+        ? summary.vendorSummaries.map((vendor) => (
+            <Row key={vendor.vendorId}>
+              <VendorComparisonCard vendor={vendor} />
+              <VendorTable
+                vendorSummary={vendor}
+                cartItems={summary.cartItems}
+              />
+            </Row>
+          ))
+        : Array.from({ length: 5 }).map((_, i) => (
+            <Row key={i}>
+              <VendorComparisonCard.Skeleton />
+              <VendorTable.Skeleton rowCount={6} />
+            </Row>
+          ))}
     </Carousel>
   );
 };

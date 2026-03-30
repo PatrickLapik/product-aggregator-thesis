@@ -31,10 +31,10 @@ public record CartItemVendorDto(
     string ProductUrl,
     string? ImageUrl,
     string BaseUnit,
-    decimal? PriceBaseAmount,
-    decimal? PriceFinalAmount,
-    decimal? UnitPriceBaseAmount,
-    decimal? UnitPriceFinalAmount
+    decimal PriceBaseAmount,
+    decimal PriceFinalAmount,
+    decimal UnitPriceBaseAmount,
+    decimal UnitPriceFinalAmount
 );
 
 public record VendorSummaryDto(
@@ -391,10 +391,10 @@ public class CartItemVendorMatchRow
     public string Name { get; set; } = null!;
     public string BaseUnit { get; set; } = null!;
     public string? ProductImageKey { get; set; }
-    public decimal? PriceBaseAmount { get; set; }
-    public decimal? PriceFinalAmount { get; set; }
-    public decimal? UnitPriceBaseAmount { get; set; }
-    public decimal? UnitPriceFinalAmount { get; set; }
+    public decimal PriceBaseAmount { get; set; }
+    public decimal PriceFinalAmount { get; set; }
+    public decimal UnitPriceBaseAmount { get; set; }
+    public decimal UnitPriceFinalAmount { get; set; }
 }
 
 public enum CartItemMatchType

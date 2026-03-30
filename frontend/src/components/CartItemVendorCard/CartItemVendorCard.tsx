@@ -12,13 +12,13 @@ interface CartItemVendorCardProps {
   vendor: CheckoutSummaryCartItemVendor;
 }
 
-const CartItemVendorCard: React.FunctionComponent<CartItemVendorCardProps> = ({
-  vendor,
-}) => {
-  const finalAmount = vendor.priceFinalAmount ?? vendor.priceBaseAmount ?? 0;
-  const baseAmount = vendor.priceBaseAmount ?? vendor.priceFinalAmount ?? 0;
+const CartItemVendorCard: React.FunctionComponent<CartItemVendorCardProps> & {
+  Skeleton: React.FunctionComponent;
+} = ({ vendor }) => {
+  const finalAmount = vendor.priceFinalAmount ?? vendor.priceBaseAmount;
+  const baseAmount = vendor.priceBaseAmount ?? vendor.priceFinalAmount;
   const unitFinalAmount =
-    vendor.unitPriceFinalAmount ?? vendor.unitPriceBaseAmount ?? 0;
+    vendor.unitPriceFinalAmount ?? vendor.unitPriceBaseAmount;
 
   const matchLabel =
     vendor.matchType === CartItemMatchType.Exact ? 'Täpne vaste' : 'Asendus';
@@ -60,5 +60,20 @@ const CartItemVendorCard: React.FunctionComponent<CartItemVendorCardProps> = ({
     </Link>
   );
 };
+
+const CartItemVendorCardSkeleton: React.FunctionComponent = () => {
+  return (
+    <div className="cart-item-vendor-card skeleton">
+      <div className="cart-item-vendor-card__image-wrapper skeleton" />
+      <div className="cart-item-vendor-card__content skeleton">
+        <div className="cart-item-vendor-card__prices skeleton" />
+        <h6 className="cart-item-vendor-card__name skeleton" />
+      </div>
+      <small className="cart-item-vendor-card__match-label skeleton" />
+    </div>
+  );
+};
+
+CartItemVendorCard.Skeleton = CartItemVendorCardSkeleton;
 
 export default CartItemVendorCard;

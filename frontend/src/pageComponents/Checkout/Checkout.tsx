@@ -17,7 +17,7 @@ const Checkout: React.FunctionComponent = () => {
       <Block>
         <Well direction="column">
           <h1>Hinna võrdlus</h1>
-          <VendorComparisonCarousel summary={summary} />
+          <VendorComparisonCarousel summary={summary} isLoading={isLoading} />
         </Well>
       </Block>
     </React.Fragment>

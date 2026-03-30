@@ -798,7 +798,11 @@
           "productId",
           "productName",
           "productUrl",
-          "baseUnit"
+          "baseUnit",
+          "priceBaseAmount",
+          "priceFinalAmount",
+          "unitPriceBaseAmount",
+          "unitPriceFinalAmount"
         ],
         "properties": {
           "vendorId": {
@@ -834,23 +838,19 @@
           },
           "priceBaseAmount": {
             "type": "number",
-            "format": "decimal",
-            "nullable": true
+            "format": "decimal"
           },
           "priceFinalAmount": {
             "type": "number",
-            "format": "decimal",
-            "nullable": true
+            "format": "decimal"
           },
           "unitPriceBaseAmount": {
             "type": "number",
-            "format": "decimal",
-            "nullable": true
+            "format": "decimal"
           },
           "unitPriceFinalAmount": {
             "type": "number",
-            "format": "decimal",
-            "nullable": true
+            "format": "decimal"
           }
         }
       },

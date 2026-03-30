@@ -49,10 +49,10 @@ public class CartItemVendorDto
     public string? ImageUrl { get; init; }
     public string ProductUrl { get; init; } = null!;
     public string BaseUnit { get; init; } = null!;
-    public decimal? PriceBaseAmount { get; init; }
-    public decimal? PriceFinalAmount { get; init; }
-    public decimal? UnitPriceBaseAmount { get; init; }
-    public decimal? UnitPriceFinalAmount { get; init; }
+    public decimal PriceBaseAmount { get; init; }
+    public decimal PriceFinalAmount { get; init; }
+    public decimal UnitPriceBaseAmount { get; init; }
+    public decimal UnitPriceFinalAmount { get; init; }
 }
 
 public class GetSummaryEndpoint(IMediator mediator, ICartCookieAccessor cartCookieAccessor)
