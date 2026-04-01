@@ -71,13 +71,13 @@ public class PublishOutboxMessagesJob(
 
     private async Task ProcessMessagesAsync(List<OutboxMessagesEF> messages)
     {
-        using var scope = _serviceScopeFactory.CreateScope();
-        var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-        var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
         foreach (var m in messages)
         {
+            using var scope = _serviceScopeFactory.CreateScope();
+            var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var scopedPublisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+            var scopedUow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
             try
             {
                 var messageType =
